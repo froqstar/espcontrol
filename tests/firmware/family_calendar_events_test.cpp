@@ -71,6 +71,13 @@ static void local_days() {
   const auto repeated_hour = parse("2026-10-25T01:30:00+01:00", "2026-10-25T01:30:00+00:00");
   assert(repeated_hour.interval.end - repeated_hour.interval.start == 3600);
   assert(repeated_hour.occurs_on(autumn));
+  assert(!repeated_hour.active_at(repeated_hour.interval.start - 1, autumn.date));
+  assert(repeated_hour.active_at(repeated_hour.interval.start, autumn.date));
+  assert(repeated_hour.active_at(repeated_hour.interval.end - 1, autumn.date));
+  assert(!repeated_hour.active_at(repeated_hour.interval.end, autumn.date));
+  const auto all_day = parse("2026-03-28", "2026-03-30");
+  assert(all_day.active_at(spring.instants.start, spring.date));
+  assert(!all_day.active_at(spring.instants.end, {spring.date.day + 1}));
 }
 
 static void bounded_rows() {

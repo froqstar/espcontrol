@@ -815,6 +815,11 @@ void source_styles() {
   assert(!styles.resolve(store,0,token,config,climate));
   auto stale=token;--stale.configuration;
   assert(!styles.resolve(store,1,stale,config,climate));
+  assert(styles.calendar_on_color(config)==climate.accent_color);
+  config.options="card_off_color=224466,card_active_color=custom,card_on_color=EEBB77";
+  assert(styles.calendar_on_color(config)==0x77BB77);
+  config.options="card_off_color=224466,card_active_color=theme";
+  assert(styles.calendar_on_color(config)==climate.accent_color);
   config.options="card_off_color=224466,card_active_color=custom,card_on_color=884422";
   PageOptionSelectModalEnvironment options;
   assert(styles.resolve(store,1,token,config,options));

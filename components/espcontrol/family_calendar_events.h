@@ -42,6 +42,11 @@ struct Event {
   uint8_t source{0}, profiles{0}, slices{0};
   bool all_day{false}, tentative{false};
 
+  bool active_at(int64_t now, Date today) const {
+    const int64_t point = all_day ? today.day : now;
+    return interval.start <= point && point < interval.end;
+  }
+
   bool occurs_on(LocalDay day) const {
     const int64_t civil = day.date.day;
     return interval.overlaps(all_day ? Interval{civil, civil + 1} : day.instants);

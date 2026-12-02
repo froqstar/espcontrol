@@ -6,6 +6,7 @@ namespace espcontrol::pages {
 
 struct PageFamilyCalendarStyle {
   void *owner{nullptr};
+  uint32_t (*on_color)(void *, const ParsedCfg &){nullptr};
   const lv_font_t *(*font)(void *, PageModalToken, bool secondary){nullptr};
 };
 
@@ -67,7 +68,9 @@ class PageFamilyCalendarModal final : public PageModalPort {
     family_calendar::ui::log_memory("before open");
 #endif
     const auto *row = store.card(card);
-    const std::string options(store.field(*row, CardField::OPTIONS));
+    ParsedCfg config;
+    auto &options = config.options;
+    options = store.field(*row, CardField::OPTIONS);
     auto *view = family_calendar::ui::allocate<family_calendar::ui::View>();
     if (!view) return nullptr;
     const auto main_calendar = store.field(*row, CardField::ENTITY);
@@ -95,6 +98,7 @@ class PageFamilyCalendarModal final : public PageModalPort {
       view->schedule_limit = schedule_days[0] - '0';
     view->profiles.load(cfg_option_value(options, "calendar_profiles"),
                         cfg_option_value(options, "calendar_source_profiles"));
+    if (style_.on_color) view->on_color = style_.on_color(style_.owner, config);
     view->font = font;
     view->secondary_font = style_.font(style_.owner, token, true);
     view->use_12h = calendar_date_state().use_12h;
@@ -107,7 +111,7 @@ class PageFamilyCalendarModal final : public PageModalPort {
       const auto &modal = *static_cast<PageFamilyCalendarModal *>(owner);
       modal.runtime_->notify_closed(modal.token_);
     };
-    view->time_valid = local_today(view->today);
+    view->time_valid = local_today(view->event_now, view->today);
     view->date = view->today;
     modal_label_ = store.field(*row, CardField::LABEL);
     if (modal_label_.empty()) modal_label_ = espcontrol_i18n("Family Calendar");
@@ -140,7 +144,9 @@ class PageFamilyCalendarModal final : public PageModalPort {
       family_calendar::ui::render(*view_);
     }
     family_calendar::Date today;
-    if (!local_today(today)) return;
+    const auto now = std::time(nullptr);
+    if (!local_today(now, today)) return;
+    family_calendar::ui::update_event_clock(*view_, now);
     const auto connection = ha_read_coordinator().connection_generation();
     const bool day_changed = today.day != view_->today.day;
     const bool refresh_due = view_->cache && !view_->pager.active() && !view_->slices_remaining &&
@@ -163,7 +169,7 @@ class PageFamilyCalendarModal final : public PageModalPort {
       else family_calendar::ui::show_range(*view_);
     }
     if (family_calendar::ui::shows_timeline(*view_))
-      family_calendar::ui::update_schedule_clock(*view_, family_calendar::local_minute(std::time(nullptr)));
+      family_calendar::ui::update_schedule_clock(*view_, family_calendar::local_minute(now));
   }
   ControlModalDismissPolicy dismiss_policy(void *) const override { return ControlModalDismissPolicy::DISMISS; }
   void retire(void *, PageModalClose reason) override {
@@ -192,8 +198,7 @@ class PageFamilyCalendarModal final : public PageModalPort {
         heap_caps_get_largest_free_block(memory) < sizeof(CacheBank);
   }
 
-  static bool local_today(family_calendar::Date &result) {
-    const time_t now = std::time(nullptr);
+  static bool local_today(time_t now, family_calendar::Date &result) {
     std::tm local{};
     if (!localtime_r(&now, &local) || local.tm_year < 119) return false;
     result = family_calendar::civil_date(local.tm_year + 1900, local.tm_mon + 1, local.tm_mday);

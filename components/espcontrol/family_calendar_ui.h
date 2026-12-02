@@ -5,6 +5,7 @@
 #include <optional>
 #include <utility>
 
+#include "button_grid_style.h"
 #include "family_calendar_agenda.h"
 #include "family_calendar_bench.h"
 #include "family_calendar_cache.h"
@@ -46,6 +47,8 @@ struct View {
   CompactSnapshot *fixture{nullptr};
   std::optional<CompactEventCache> cache;
   Date today, date, return_date;
+  int64_t event_now{std::time(nullptr)}, next_event_change{INT64_MAX};
+  uint32_t on_color{current_button_primary_color()};
   Window window;
   CalendarView mode{CalendarView::DAY};
   CalendarView return_view{CalendarView::DAY};
@@ -563,7 +566,35 @@ inline void layout_footer(View &view, const char *status, bool action) {
   lv_obj_set_height(view.detail_panel, view.pane_bottom - lv_obj_get_style_y(view.detail_panel, LV_PART_MAIN));
 }
 
+// Recompute only after a snapshot/view change or a timed event boundary.
+inline void schedule_event_change(View &view) {
+  view.next_event_change = INT64_MAX;
+  auto scan = [&](const auto &events) {
+    for (size_t i = 0; i < events.count(); ++i) {
+      const auto &event = events.event(i);
+      if (event.all_day || event.interval.end <= view.event_now) continue;
+      const auto change = event.interval.start > view.event_now ? event.interval.start : event.interval.end;
+      view.next_event_change = std::min(view.next_event_change, change);
+    }
+  };
+  if (view.pager.active()) {
+    if (view.pager.state == AgendaPageState::READY && view.cache && view.cache->storage().incoming)
+      scan(*view.cache->storage().incoming);
+  } else if (view.cache) scan(view.cache->snapshot());
+  else if (view.fixture) scan(*view.fixture);
+}
+
+inline void update_event_clock(View &view, int64_t now) {
+  const bool crossed = now < view.event_now || now >= view.next_event_change;
+  view.event_now = now;
+  if (crossed) {
+    schedule_event_change(view);
+    lv_obj_invalidate(view.date_grid);
+  }
+}
+
 inline void render(View &view) {
+  schedule_event_change(view);
   const auto date = civil_fields(view.date);
   const bool month = view.mode == CalendarView::MONTH;
   const bool schedule = shows_timeline(view);
@@ -1080,7 +1111,11 @@ inline void draw_fill(lv_layer_t *layer, const lv_area_t &area, lv_color_t color
 }
 
 inline void draw_event_title(const View &view, lv_layer_t *layer, const Event &event, const char *title,
-                             lv_area_t area, lv_color_t colour) {
+                             lv_area_t area, lv_color_t colour, bool active) {
+  if (active) {
+    draw_fill(layer, area, lv_color_hex(view.on_color), 3);
+    colour = lv_color_hex(display_text_color_for_bg(view.on_color));
+  }
   const auto *profile = display_profile(view, event);
   if (profile && lv_area_get_width(&area) > 12) {
     draw_fill(layer, {area.x1, area.y1, area.x1 + 2, area.y2}, lv_color_hex(profile->colour));
@@ -1114,8 +1149,10 @@ void draw_agenda_rows(const View &view, lv_layer_t *layer, const lv_area_t &area
     const int32_t first = std::max(top, y);
     const int32_t last = std::min<int32_t>(area.y2, y + view.row_height - 1);
     if (first > last) continue;
-    draw_fill(layer, {area.x1 + 1, first, area.x2 - 1, last}, background, 8);
     const auto &event = events.event(row.event);
+    const bool active = view.date.day == view.today.day && event.active_at(view.event_now, view.today);
+    const auto on_text = lv_color_hex(display_text_color_for_bg(view.on_color));
+    draw_fill(layer, {area.x1 + 1, first, area.x2 - 1, last}, active ? lv_color_hex(view.on_color) : background, 8);
     const auto *profile = display_profile(view, event);
     if (profile) draw_fill(layer, {area.x1 + 1, first, area.x1 + 4, last}, lv_color_hex(profile->colour), 2);
     if (!visible_text) continue;
@@ -1125,11 +1162,11 @@ void draw_agenda_rows(const View &view, lv_layer_t *layer, const lv_area_t &area
       format_time(time, sizeof(time), event.interval.start, view.use_12h);
       const int gutter = view.use_12h ? 120 : 90;
       std::snprintf(when, sizeof(when), "%s%s", event.interval.start < view.agenda_midnight ? "‹ " : "", time);
-      draw_text(layer, view.secondary_font, when, {text_area.x1, text_y, text_area.x1 + gutter - 3, text_area.y2}, secondary, LV_TEXT_ALIGN_LEFT);
+      draw_text(layer, view.secondary_font, when, {text_area.x1, text_y, text_area.x1 + gutter - 3, text_area.y2}, active ? on_text : secondary, LV_TEXT_ALIGN_LEFT);
       title_area.x1 += gutter;
     }
     char caption[MAX_TITLE_BYTES + 33];
-    draw_text(layer, view.secondary_font, profile_caption(view, event, events.title(event), caption), title_area, foreground, LV_TEXT_ALIGN_LEFT);
+    draw_text(layer, view.secondary_font, profile_caption(view, event, events.title(event), caption), title_area, active ? on_text : foreground, LV_TEXT_ALIGN_LEFT);
   }
 }
 
@@ -1226,7 +1263,8 @@ inline void draw_month(const View &view, lv_layer_t *layer, const lv_area_t &are
         const int row_y = y + line + row * event_line;
         const auto &event = events.event(cell.events[row]);
         draw_event_title(view, layer, event, events.title(event),
-                         {left + 4, row_y, right - 4, row_y + event_line - 1}, color);
+                         {left + 4, row_y, right - 4, row_y + event_line - 1}, color,
+                         date.day == view.today.day && event.active_at(view.event_now, view.today));
       }
       if (!cell.complete)
         draw_text(layer, view.secondary_font, "…", {left + 4, y, right - 4, y + line - 1}, secondary, LV_TEXT_ALIGN_RIGHT);
@@ -1385,13 +1423,13 @@ inline void measure_schedule_band(View &view) {
 }
 
 inline void draw_schedule_card(const View &view, lv_layer_t *layer, const lv_area_t &box, const Event &event,
-                               const char *title, bool before, bool after) {
+                               const char *title, bool active, bool before, bool after) {
   if (!intersects_clip(layer, box)) return;
   const auto &theme = current_theme();
   const auto *profile = display_profile(view, event);
   const auto base = theme.surface_card;
-  const auto rgb = profile ? calendar_tint(base, profile->colour, 42) : theme.control_neutral;
-  const auto text = lv_color_hex(display_relative_luminance(rgb) >= 179000 ? 0x101617 : 0xFFFFFF);
+  const auto rgb = active ? view.on_color : profile ? calendar_tint(base, profile->colour, 42) : theme.control_neutral;
+  const auto text = lv_color_hex(active ? display_text_color_for_bg(rgb) : display_relative_luminance(rgb) >= 179000 ? 0x101617 : 0xFFFFFF);
   const auto marker = lv_color_hex(profile ? profile->colour : theme.text_muted);
   draw_fill(layer, box, lv_color_hex(rgb), 8);
   if (lv_area_get_height(&box) >= 6) {
@@ -1474,6 +1512,7 @@ inline void draw_schedule(const View &view, lv_layer_t *layer, const lv_area_t &
       }
       const auto &event = events.event(block.index);
       draw_schedule_card(view, layer, box, event, events.title(event),
+                         today && event.active_at(view.event_now, view.today),
                          block.continues_before && box.y1 == first_y,
                          block.continues_after && box.y2 < area.y2 && minute_y(view, MINUTES_PER_DAY, area) <= area.y2);
     }
@@ -1497,6 +1536,7 @@ inline void draw_schedule(const View &view, lv_layer_t *layer, const lv_area_t &
   for (const auto &span : view.schedule_band) {
     const auto &event = events.event(span.event);
     draw_schedule_card(view, layer, schedule_span_box(view, area, span), event, events.title(event),
+                       view.date.day + span.first <= view.today.day && view.today.day < view.date.day + span.end,
                        event.interval.start < view.date.day + span.first, event.interval.end > view.date.day + span.end);
   }
   layer->_clip_area = original_clip;
