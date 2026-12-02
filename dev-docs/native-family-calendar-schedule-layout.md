@@ -50,6 +50,16 @@ A later comparison on the same 10-inch V3 alternated the previous and updated sc
 
 The renderer compares the card bounds at the two displayed offsets. A shift covering the viewport keeps its visible shape and centred title, so only moving content needs a repaint. This uses the existing draw buffer. An unchanged automatic calendar refresh also keeps the published event data and skips the grid repaint and spare-bank allocation. In a 1280 × 800 host render, a reply changing one week in Month sent 203,056 pixels, compared with 770,338 for a full render of the same state.
 
+Month builds each date’s event count and first two titles one calendar slice at a time. It calculates local midnight only for slices with timed events and reuses those boundaries across replies for the same grid and timezone. On the 10-inch V3, the calendar view allocation fell from 5,568 to 5,504 bytes after compacting the stored tile indices and timeline lane fields.
+
+| Six-week Month grid | Previous layout | Updated, first pass | Updated, repeat pass |
+| --- | ---: | ---: | ---: |
+| Empty | 398 µs | 5 µs | 1 µs |
+| Four events in one week | 406 µs | 90 µs | 11 µs |
+| 128 events across six weeks | 808 µs | 492 µs | 106 µs |
+
+The panel ran both implementations against the same synthetic March 2026 events on ESPHome 2026.11.2. Each run recorded the first pass with an empty date cache and averaged five repeat passes. The table gives the median of three runs. Every date produced the same count and title indices. Timings cover event placement from an in-memory snapshot. Home Assistant requests, drawing and panel transfers happen outside that measurement.
+
 | Fixture | Expected result |
 | --- | --- |
 | Three overlapping events and another event starting at one of their end times | All three are separately tappable. The event that starts at the boundary can reuse a free lane. |
