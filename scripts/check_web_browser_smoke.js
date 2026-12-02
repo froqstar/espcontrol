@@ -6600,7 +6600,7 @@ async function assertFamilyCalendarEditor(browser, testCase) {
       await additional.first().dispatchEvent("change");
       await additional.nth(1).fill("calendar.work");
       await additional.nth(1).dispatchEvent("change");
-      await page.getByLabel("Starting view", { exact: true }).selectOption("month");
+      await page.getByLabel("Starting view", { exact: true }).selectOption("schedule");
       await page.locator(".sp-settings-modal .sp-save-btn").click();
       await waitForNativeState(nativeState, () => nativeState.puts.length > 0, "Family Calendar save");
       const fields = Object.values(nativeState.document.buttons).map(value => value.startsWith("~")
@@ -6609,7 +6609,7 @@ async function assertFamilyCalendarEditor(browser, testCase) {
       assert(saved, "Family Calendar is stored as a separate card type");
       assert.strictEqual(saved[0], "calendar.family");
       assert(saved[8].includes("calendar_sources=calendar.school%7Ccalendar.work"), saved[8]);
-      assert(saved[8].includes("calendar_view=month"), saved[8]);
+      assert(saved[8].includes("calendar_view=schedule"), saved[8]);
       await page.reload({ waitUntil: "domcontentloaded" });
       await page.waitForSelector("#sp-app");
       await seedNativeDocument(page, nativeState);
@@ -6618,7 +6618,7 @@ async function assertFamilyCalendarEditor(browser, testCase) {
       assert.strictEqual(await page.getByLabel("Calendar", { exact: true }).inputValue(), "calendar.family");
       assert.deepStrictEqual(await page.getByLabel("Additional calendar", { exact: true }).evaluateAll(inputs =>
         inputs.map(input => input.value)), ["calendar.school", "calendar.work", ""]);
-      assert.strictEqual(await page.getByLabel("Starting view", { exact: true }).inputValue(), "month");
+      assert.strictEqual(await page.getByLabel("Starting view", { exact: true }).inputValue(), "schedule");
     } finally {
       await context.close();
     }

@@ -49,6 +49,7 @@ class PageFamilyCalendarModal final : public PageModalPort {
     const auto start_view = cfg_option_value(options, "calendar_view");
     if (start_view == "week") view->mode = family_calendar::CalendarView::WEEK;
     if (start_view == "month") view->mode = family_calendar::CalendarView::MONTH;
+    if (start_view == "schedule") view->mode = family_calendar::CalendarView::SCHEDULE;
     view->automatic_view = start_view.empty();
     view->font = font;
     view->use_12h = calendar_date_state().use_12h;
@@ -89,7 +90,8 @@ class PageFamilyCalendarModal final : public PageModalPort {
     const bool day_changed = today.day != view_->today.day;
     const bool refresh_due = view_->cache && !view_->slices_remaining && tick - view_->last_read >= 120000;
     if (!view_->time_valid || day_changed || connection != connection_ || refresh_due) {
-      if (!view_->time_valid || (day_changed && view_->date.day == view_->today.day)) {
+      const bool move_to_today = !view_->time_valid || (day_changed && view_->date.day == view_->today.day);
+      if (move_to_today) {
         view_->date = today;
         view_->selected = family_calendar::ui::NO_EVENT;
         view_->offset = 0;
@@ -97,8 +99,12 @@ class PageFamilyCalendarModal final : public PageModalPort {
       view_->time_valid = true;
       view_->today = today;
       connection_ = connection;
+      if (move_to_today && view_->mode == family_calendar::CalendarView::SCHEDULE)
+        family_calendar::ui::center_schedule(*view_);
       family_calendar::ui::show_range(*view_);
     }
+    if (view_->mode == family_calendar::CalendarView::SCHEDULE)
+      family_calendar::ui::update_schedule_clock(*view_, family_calendar::local_minute(std::time(nullptr)));
   }
   ControlModalDismissPolicy dismiss_policy(void *) const override { return ControlModalDismissPolicy::DISMISS; }
   void retire(void *, PageModalClose) override { family_calendar::ui::retire(*view_); }

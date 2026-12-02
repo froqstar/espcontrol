@@ -77,7 +77,7 @@ export function registerFamilyCalendarCard(registry: CardRegistry, supported: ()
         mode: {
           label: "Starting view",
           idSuffix: "calendar-view",
-          options: [["", "Automatic"], ["day", "Day"], ["week", "Week"], ["month", "Month"]],
+          options: [["", "Automatic"], ["day", "Day"], ["week", "Week"], ["month", "Month"], ["schedule", "Schedule"]],
           value: configOptionValue(button.options, START_VIEW),
           onChange(this: HTMLSelectElement) {
             button.options = setConfigOptionValue(button.options, START_VIEW, this.value);

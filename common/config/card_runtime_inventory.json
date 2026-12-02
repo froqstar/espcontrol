@@ -27,6 +27,13 @@
             "entity": "calendar.family",
             "options": "calendar_sources=calendar.school,calendar_view=week"
           }
+        },
+        {
+          "name": "schedule launcher",
+          "config": {
+            "entity": "calendar.family",
+            "options": "calendar_sources=calendar.school,calendar_view=schedule"
+          }
         }
       ]
     },

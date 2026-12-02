@@ -317,6 +317,8 @@ inline const char *espcontrol_i18n_cs(const char *text) {
   if (std::strcmp(text, "Day") == 0) return "Den";
   if (std::strcmp(text, "Week") == 0) return "Týden";
   if (std::strcmp(text, "Month") == 0) return "Měsíc";
+  if (std::strcmp(text, "Schedule") == 0) return "Rozvrh";
+  if (std::strcmp(text, "1 hour") == 0) return "1 hod";
   if (std::strcmp(text, "All day") == 0) return "Celý den";
   if (std::strcmp(text, "No events") == 0) return "Žádné události";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Neúplná data kalendáře";
@@ -623,6 +625,8 @@ inline const char *espcontrol_i18n_da(const char *text) {
   if (std::strcmp(text, "Day") == 0) return "Dag";
   if (std::strcmp(text, "Week") == 0) return "Uge";
   if (std::strcmp(text, "Month") == 0) return "Måned";
+  if (std::strcmp(text, "Schedule") == 0) return "Tidsplan";
+  if (std::strcmp(text, "1 hour") == 0) return "1 time";
   if (std::strcmp(text, "All day") == 0) return "Hele dagen";
   if (std::strcmp(text, "No events") == 0) return "Ingen begivenheder";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Ufuldstændige kalenderdata";
@@ -924,6 +928,9 @@ inline const char *espcontrol_i18n_de(const char *text) {
   if (std::strcmp(text, "Day") == 0) return "Tag";
   if (std::strcmp(text, "Week") == 0) return "Woche";
   if (std::strcmp(text, "Month") == 0) return "Monat";
+  if (std::strcmp(text, "Schedule") == 0) return "Zeitplan";
+  if (std::strcmp(text, "1 hour") == 0) return "1 Std.";
+  if (std::strcmp(text, "30 min") == 0) return "30 Min.";
   if (std::strcmp(text, "All day") == 0) return "Ganztägig";
   if (std::strcmp(text, "No events") == 0) return "Keine Termine";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Unvollständige Kalenderdaten";
@@ -1235,6 +1242,8 @@ inline const char *espcontrol_i18n_es(const char *text) {
   if (std::strcmp(text, "Day") == 0) return "Día";
   if (std::strcmp(text, "Week") == 0) return "Semana";
   if (std::strcmp(text, "Month") == 0) return "Mes";
+  if (std::strcmp(text, "Schedule") == 0) return "Horario";
+  if (std::strcmp(text, "1 hour") == 0) return "1 hora";
   if (std::strcmp(text, "All day") == 0) return "Todo el día";
   if (std::strcmp(text, "No events") == 0) return "Sin eventos";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Datos de calendario incompletos";
@@ -1549,6 +1558,8 @@ inline const char *espcontrol_i18n_fi(const char *text) {
   if (std::strcmp(text, "Day") == 0) return "Päivä";
   if (std::strcmp(text, "Week") == 0) return "Viikko";
   if (std::strcmp(text, "Month") == 0) return "Kuukausi";
+  if (std::strcmp(text, "Schedule") == 0) return "Aikataulu";
+  if (std::strcmp(text, "1 hour") == 0) return "1 tunti";
   if (std::strcmp(text, "All day") == 0) return "Koko päivä";
   if (std::strcmp(text, "No events") == 0) return "Ei tapahtumia";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Kalenteritiedot puutteelliset";
@@ -1853,6 +1864,8 @@ inline const char *espcontrol_i18n_fr(const char *text) {
   if (std::strcmp(text, "Day") == 0) return "Jour";
   if (std::strcmp(text, "Week") == 0) return "Semaine";
   if (std::strcmp(text, "Month") == 0) return "Mois";
+  if (std::strcmp(text, "Schedule") == 0) return "Planning";
+  if (std::strcmp(text, "1 hour") == 0) return "1 heure";
   if (std::strcmp(text, "All day") == 0) return "Toute la journée";
   if (std::strcmp(text, "No events") == 0) return "Aucun événement";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Données du calendrier incomplètes";
@@ -2169,6 +2182,9 @@ inline const char *espcontrol_i18n_he(const char *text) {
   if (std::strcmp(text, "Day") == 0) return "יום";
   if (std::strcmp(text, "Week") == 0) return "שבוע";
   if (std::strcmp(text, "Month") == 0) return "חודש";
+  if (std::strcmp(text, "Schedule") == 0) return "לוח זמנים";
+  if (std::strcmp(text, "1 hour") == 0) return "שעה אחת";
+  if (std::strcmp(text, "30 min") == 0) return "30 דקות";
   if (std::strcmp(text, "All day") == 0) return "כל היום";
   if (std::strcmp(text, "No events") == 0) return "אין אירועים";
   if (std::strcmp(text, "Partial calendar data") == 0) return "נתוני לוח שנה חלקיים";
@@ -2483,6 +2499,9 @@ inline const char *espcontrol_i18n_hu(const char *text) {
   if (std::strcmp(text, "Day") == 0) return "Nap";
   if (std::strcmp(text, "Week") == 0) return "Hét";
   if (std::strcmp(text, "Month") == 0) return "Hónap";
+  if (std::strcmp(text, "Schedule") == 0) return "Időbeosztás";
+  if (std::strcmp(text, "1 hour") == 0) return "1 óra";
+  if (std::strcmp(text, "30 min") == 0) return "30 perc";
   if (std::strcmp(text, "All day") == 0) return "Egész nap";
   if (std::strcmp(text, "No events") == 0) return "Nincsenek események";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Hiányos naptáradatok";
@@ -2790,6 +2809,8 @@ inline const char *espcontrol_i18n_it(const char *text) {
   if (std::strcmp(text, "Day") == 0) return "Giorno";
   if (std::strcmp(text, "Week") == 0) return "Settimana";
   if (std::strcmp(text, "Month") == 0) return "Mese";
+  if (std::strcmp(text, "Schedule") == 0) return "Orario";
+  if (std::strcmp(text, "1 hour") == 0) return "1 ora";
   if (std::strcmp(text, "All day") == 0) return "Tutto il giorno";
   if (std::strcmp(text, "No events") == 0) return "Nessun evento";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Dati del calendario incompleti";
@@ -3099,6 +3120,8 @@ inline const char *espcontrol_i18n_nb(const char *text) {
   if (std::strcmp(text, "Day") == 0) return "Dag";
   if (std::strcmp(text, "Week") == 0) return "Uke";
   if (std::strcmp(text, "Month") == 0) return "Måned";
+  if (std::strcmp(text, "Schedule") == 0) return "Tidsplan";
+  if (std::strcmp(text, "1 hour") == 0) return "1 time";
   if (std::strcmp(text, "All day") == 0) return "Hele dagen";
   if (std::strcmp(text, "No events") == 0) return "Ingen hendelser";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Ufullstendige kalenderdata";
@@ -3405,6 +3428,8 @@ inline const char *espcontrol_i18n_nl(const char *text) {
   if (std::strcmp(text, "Family Calendar") == 0) return "Gezinsagenda";
   if (std::strcmp(text, "Day") == 0) return "Dag";
   if (std::strcmp(text, "Month") == 0) return "Maand";
+  if (std::strcmp(text, "Schedule") == 0) return "Planning";
+  if (std::strcmp(text, "1 hour") == 0) return "1 uur";
   if (std::strcmp(text, "All day") == 0) return "Hele dag";
   if (std::strcmp(text, "No events") == 0) return "Geen afspraken";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Onvolledige agendagegevens";
@@ -3715,6 +3740,8 @@ inline const char *espcontrol_i18n_pl(const char *text) {
   if (std::strcmp(text, "Day") == 0) return "Dzień";
   if (std::strcmp(text, "Week") == 0) return "Tydzień";
   if (std::strcmp(text, "Month") == 0) return "Miesiąc";
+  if (std::strcmp(text, "Schedule") == 0) return "Harmonogram";
+  if (std::strcmp(text, "1 hour") == 0) return "1 godz.";
   if (std::strcmp(text, "All day") == 0) return "Cały dzień";
   if (std::strcmp(text, "No events") == 0) return "Brak wydarzeń";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Niepełne dane kalendarza";
@@ -4026,6 +4053,8 @@ inline const char *espcontrol_i18n_pt_br(const char *text) {
   if (std::strcmp(text, "Day") == 0) return "Dia";
   if (std::strcmp(text, "Week") == 0) return "Semana";
   if (std::strcmp(text, "Month") == 0) return "Mês";
+  if (std::strcmp(text, "Schedule") == 0) return "Horários";
+  if (std::strcmp(text, "1 hour") == 0) return "1 hora";
   if (std::strcmp(text, "All day") == 0) return "Dia inteiro";
   if (std::strcmp(text, "No events") == 0) return "Sem eventos";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Dados do calendário incompletos";
@@ -4338,6 +4367,8 @@ inline const char *espcontrol_i18n_pt(const char *text) {
   if (std::strcmp(text, "Day") == 0) return "Dia";
   if (std::strcmp(text, "Week") == 0) return "Semana";
   if (std::strcmp(text, "Month") == 0) return "Mês";
+  if (std::strcmp(text, "Schedule") == 0) return "Horários";
+  if (std::strcmp(text, "1 hour") == 0) return "1 hora";
   if (std::strcmp(text, "All day") == 0) return "Dia inteiro";
   if (std::strcmp(text, "No events") == 0) return "Sem eventos";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Dados do calendário incompletos";
@@ -4652,6 +4683,8 @@ inline const char *espcontrol_i18n_ro(const char *text) {
   if (std::strcmp(text, "Day") == 0) return "Zi";
   if (std::strcmp(text, "Week") == 0) return "Săptămână";
   if (std::strcmp(text, "Month") == 0) return "Lună";
+  if (std::strcmp(text, "Schedule") == 0) return "Program";
+  if (std::strcmp(text, "1 hour") == 0) return "1 oră";
   if (std::strcmp(text, "All day") == 0) return "Toată ziua";
   if (std::strcmp(text, "No events") == 0) return "Niciun eveniment";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Date calendaristice incomplete";
@@ -4967,6 +5000,9 @@ inline const char *espcontrol_i18n_ru(const char *text) {
   if (std::strcmp(text, "Day") == 0) return "День";
   if (std::strcmp(text, "Week") == 0) return "Неделя";
   if (std::strcmp(text, "Month") == 0) return "Месяц";
+  if (std::strcmp(text, "Schedule") == 0) return "Расписание";
+  if (std::strcmp(text, "1 hour") == 0) return "1 час";
+  if (std::strcmp(text, "30 min") == 0) return "30 мин";
   if (std::strcmp(text, "All day") == 0) return "Весь день";
   if (std::strcmp(text, "No events") == 0) return "Нет событий";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Неполные данные календаря";
@@ -5280,6 +5316,8 @@ inline const char *espcontrol_i18n_sk(const char *text) {
   if (std::strcmp(text, "Day") == 0) return "Deň";
   if (std::strcmp(text, "Week") == 0) return "Týždeň";
   if (std::strcmp(text, "Month") == 0) return "Mesiac";
+  if (std::strcmp(text, "Schedule") == 0) return "Rozvrh";
+  if (std::strcmp(text, "1 hour") == 0) return "1 hod";
   if (std::strcmp(text, "All day") == 0) return "Celý deň";
   if (std::strcmp(text, "No events") == 0) return "Žiadne udalosti";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Neúplné údaje kalendára";
@@ -5590,6 +5628,8 @@ inline const char *espcontrol_i18n_sl(const char *text) {
   if (std::strcmp(text, "Day") == 0) return "Dan";
   if (std::strcmp(text, "Week") == 0) return "Teden";
   if (std::strcmp(text, "Month") == 0) return "Mesec";
+  if (std::strcmp(text, "Schedule") == 0) return "Urnik";
+  if (std::strcmp(text, "1 hour") == 0) return "1 ura";
   if (std::strcmp(text, "All day") == 0) return "Ves dan";
   if (std::strcmp(text, "No events") == 0) return "Ni dogodkov";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Nepopolni podatki koledarja";
@@ -5899,6 +5939,8 @@ inline const char *espcontrol_i18n_sv(const char *text) {
   if (std::strcmp(text, "Day") == 0) return "Dag";
   if (std::strcmp(text, "Week") == 0) return "Vecka";
   if (std::strcmp(text, "Month") == 0) return "Månad";
+  if (std::strcmp(text, "Schedule") == 0) return "Schema";
+  if (std::strcmp(text, "1 hour") == 0) return "1 timme";
   if (std::strcmp(text, "All day") == 0) return "Hela dagen";
   if (std::strcmp(text, "No events") == 0) return "Inga händelser";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Ofullständiga kalenderdata";
@@ -6213,6 +6255,9 @@ inline const char *espcontrol_i18n_tr(const char *text) {
   if (std::strcmp(text, "Day") == 0) return "Gün";
   if (std::strcmp(text, "Week") == 0) return "Hafta";
   if (std::strcmp(text, "Month") == 0) return "Ay";
+  if (std::strcmp(text, "Schedule") == 0) return "Program";
+  if (std::strcmp(text, "1 hour") == 0) return "1 saat";
+  if (std::strcmp(text, "30 min") == 0) return "30 dk";
   if (std::strcmp(text, "All day") == 0) return "Tüm gün";
   if (std::strcmp(text, "No events") == 0) return "Etkinlik yok";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Takvim verileri eksik";
@@ -6529,6 +6574,9 @@ inline const char *espcontrol_i18n_uk(const char *text) {
   if (std::strcmp(text, "Day") == 0) return "День";
   if (std::strcmp(text, "Week") == 0) return "Тиждень";
   if (std::strcmp(text, "Month") == 0) return "Місяць";
+  if (std::strcmp(text, "Schedule") == 0) return "Розклад";
+  if (std::strcmp(text, "1 hour") == 0) return "1 год";
+  if (std::strcmp(text, "30 min") == 0) return "30 хв";
   if (std::strcmp(text, "All day") == 0) return "Весь день";
   if (std::strcmp(text, "No events") == 0) return "Немає подій";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Неповні дані календаря";
@@ -6854,6 +6902,9 @@ inline const char *espcontrol_i18n_key_en(const char *key) {
   if (std::strcmp(key, "calendar_view_day") == 0) return "Day";
   if (std::strcmp(key, "calendar_view_week") == 0) return "Week";
   if (std::strcmp(key, "calendar_view_month") == 0) return "Month";
+  if (std::strcmp(key, "calendar_view_schedule") == 0) return "Schedule";
+  if (std::strcmp(key, "calendar_scale_hour") == 0) return "1 hour";
+  if (std::strcmp(key, "calendar_scale_half_hour") == 0) return "30 min";
   if (std::strcmp(key, "calendar_all_day") == 0) return "All day";
   if (std::strcmp(key, "calendar_no_events") == 0) return "No events";
   if (std::strcmp(key, "calendar_partial") == 0) return "Partial calendar data";
@@ -7174,6 +7225,8 @@ inline const char *espcontrol_i18n_key_cs(const char *key) {
   if (std::strcmp(key, "calendar_view_day") == 0) return "Den";
   if (std::strcmp(key, "calendar_view_week") == 0) return "Týden";
   if (std::strcmp(key, "calendar_view_month") == 0) return "Měsíc";
+  if (std::strcmp(key, "calendar_view_schedule") == 0) return "Rozvrh";
+  if (std::strcmp(key, "calendar_scale_hour") == 0) return "1 hod";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Celý den";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Žádné události";
   if (std::strcmp(key, "calendar_partial") == 0) return "Neúplná data kalendáře";
@@ -7486,6 +7539,8 @@ inline const char *espcontrol_i18n_key_da(const char *key) {
   if (std::strcmp(key, "calendar_view_day") == 0) return "Dag";
   if (std::strcmp(key, "calendar_view_week") == 0) return "Uge";
   if (std::strcmp(key, "calendar_view_month") == 0) return "Måned";
+  if (std::strcmp(key, "calendar_view_schedule") == 0) return "Tidsplan";
+  if (std::strcmp(key, "calendar_scale_hour") == 0) return "1 time";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Hele dagen";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Ingen begivenheder";
   if (std::strcmp(key, "calendar_partial") == 0) return "Ufuldstændige kalenderdata";
@@ -7793,6 +7848,9 @@ inline const char *espcontrol_i18n_key_de(const char *key) {
   if (std::strcmp(key, "calendar_view_day") == 0) return "Tag";
   if (std::strcmp(key, "calendar_view_week") == 0) return "Woche";
   if (std::strcmp(key, "calendar_view_month") == 0) return "Monat";
+  if (std::strcmp(key, "calendar_view_schedule") == 0) return "Zeitplan";
+  if (std::strcmp(key, "calendar_scale_hour") == 0) return "1 Std.";
+  if (std::strcmp(key, "calendar_scale_half_hour") == 0) return "30 Min.";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Ganztägig";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Keine Termine";
   if (std::strcmp(key, "calendar_partial") == 0) return "Unvollständige Kalenderdaten";
@@ -8111,6 +8169,8 @@ inline const char *espcontrol_i18n_key_es(const char *key) {
   if (std::strcmp(key, "calendar_view_day") == 0) return "Día";
   if (std::strcmp(key, "calendar_view_week") == 0) return "Semana";
   if (std::strcmp(key, "calendar_view_month") == 0) return "Mes";
+  if (std::strcmp(key, "calendar_view_schedule") == 0) return "Horario";
+  if (std::strcmp(key, "calendar_scale_hour") == 0) return "1 hora";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Todo el día";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Sin eventos";
   if (std::strcmp(key, "calendar_partial") == 0) return "Datos de calendario incompletos";
@@ -8433,6 +8493,8 @@ inline const char *espcontrol_i18n_key_fi(const char *key) {
   if (std::strcmp(key, "calendar_view_day") == 0) return "Päivä";
   if (std::strcmp(key, "calendar_view_week") == 0) return "Viikko";
   if (std::strcmp(key, "calendar_view_month") == 0) return "Kuukausi";
+  if (std::strcmp(key, "calendar_view_schedule") == 0) return "Aikataulu";
+  if (std::strcmp(key, "calendar_scale_hour") == 0) return "1 tunti";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Koko päivä";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Ei tapahtumia";
   if (std::strcmp(key, "calendar_partial") == 0) return "Kalenteritiedot puutteelliset";
@@ -8744,6 +8806,8 @@ inline const char *espcontrol_i18n_key_fr(const char *key) {
   if (std::strcmp(key, "calendar_view_day") == 0) return "Jour";
   if (std::strcmp(key, "calendar_view_week") == 0) return "Semaine";
   if (std::strcmp(key, "calendar_view_month") == 0) return "Mois";
+  if (std::strcmp(key, "calendar_view_schedule") == 0) return "Planning";
+  if (std::strcmp(key, "calendar_scale_hour") == 0) return "1 heure";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Toute la journée";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Aucun événement";
   if (std::strcmp(key, "calendar_partial") == 0) return "Données du calendrier incomplètes";
@@ -9068,6 +9132,9 @@ inline const char *espcontrol_i18n_key_he(const char *key) {
   if (std::strcmp(key, "calendar_view_day") == 0) return "יום";
   if (std::strcmp(key, "calendar_view_week") == 0) return "שבוע";
   if (std::strcmp(key, "calendar_view_month") == 0) return "חודש";
+  if (std::strcmp(key, "calendar_view_schedule") == 0) return "לוח זמנים";
+  if (std::strcmp(key, "calendar_scale_hour") == 0) return "שעה אחת";
+  if (std::strcmp(key, "calendar_scale_half_hour") == 0) return "30 דקות";
   if (std::strcmp(key, "calendar_all_day") == 0) return "כל היום";
   if (std::strcmp(key, "calendar_no_events") == 0) return "אין אירועים";
   if (std::strcmp(key, "calendar_partial") == 0) return "נתוני לוח שנה חלקיים";
@@ -9390,6 +9457,9 @@ inline const char *espcontrol_i18n_key_hu(const char *key) {
   if (std::strcmp(key, "calendar_view_day") == 0) return "Nap";
   if (std::strcmp(key, "calendar_view_week") == 0) return "Hét";
   if (std::strcmp(key, "calendar_view_month") == 0) return "Hónap";
+  if (std::strcmp(key, "calendar_view_schedule") == 0) return "Időbeosztás";
+  if (std::strcmp(key, "calendar_scale_hour") == 0) return "1 óra";
+  if (std::strcmp(key, "calendar_scale_half_hour") == 0) return "30 perc";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Egész nap";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Nincsenek események";
   if (std::strcmp(key, "calendar_partial") == 0) return "Hiányos naptáradatok";
@@ -9704,6 +9774,8 @@ inline const char *espcontrol_i18n_key_it(const char *key) {
   if (std::strcmp(key, "calendar_view_day") == 0) return "Giorno";
   if (std::strcmp(key, "calendar_view_week") == 0) return "Settimana";
   if (std::strcmp(key, "calendar_view_month") == 0) return "Mese";
+  if (std::strcmp(key, "calendar_view_schedule") == 0) return "Orario";
+  if (std::strcmp(key, "calendar_scale_hour") == 0) return "1 ora";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Tutto il giorno";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Nessun evento";
   if (std::strcmp(key, "calendar_partial") == 0) return "Dati del calendario incompleti";
@@ -10020,6 +10092,8 @@ inline const char *espcontrol_i18n_key_nb(const char *key) {
   if (std::strcmp(key, "calendar_view_day") == 0) return "Dag";
   if (std::strcmp(key, "calendar_view_week") == 0) return "Uke";
   if (std::strcmp(key, "calendar_view_month") == 0) return "Måned";
+  if (std::strcmp(key, "calendar_view_schedule") == 0) return "Tidsplan";
+  if (std::strcmp(key, "calendar_scale_hour") == 0) return "1 time";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Hele dagen";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Ingen hendelser";
   if (std::strcmp(key, "calendar_partial") == 0) return "Ufullstendige kalenderdata";
@@ -10330,6 +10404,8 @@ inline const char *espcontrol_i18n_key_nl(const char *key) {
   if (std::strcmp(key, "family_calendar") == 0) return "Gezinsagenda";
   if (std::strcmp(key, "calendar_view_day") == 0) return "Dag";
   if (std::strcmp(key, "calendar_view_month") == 0) return "Maand";
+  if (std::strcmp(key, "calendar_view_schedule") == 0) return "Planning";
+  if (std::strcmp(key, "calendar_scale_hour") == 0) return "1 uur";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Hele dag";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Geen afspraken";
   if (std::strcmp(key, "calendar_partial") == 0) return "Onvolledige agendagegevens";
@@ -10648,6 +10724,8 @@ inline const char *espcontrol_i18n_key_pl(const char *key) {
   if (std::strcmp(key, "calendar_view_day") == 0) return "Dzień";
   if (std::strcmp(key, "calendar_view_week") == 0) return "Tydzień";
   if (std::strcmp(key, "calendar_view_month") == 0) return "Miesiąc";
+  if (std::strcmp(key, "calendar_view_schedule") == 0) return "Harmonogram";
+  if (std::strcmp(key, "calendar_scale_hour") == 0) return "1 godz.";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Cały dzień";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Brak wydarzeń";
   if (std::strcmp(key, "calendar_partial") == 0) return "Niepełne dane kalendarza";
@@ -10966,6 +11044,8 @@ inline const char *espcontrol_i18n_key_pt_br(const char *key) {
   if (std::strcmp(key, "calendar_view_day") == 0) return "Dia";
   if (std::strcmp(key, "calendar_view_week") == 0) return "Semana";
   if (std::strcmp(key, "calendar_view_month") == 0) return "Mês";
+  if (std::strcmp(key, "calendar_view_schedule") == 0) return "Horários";
+  if (std::strcmp(key, "calendar_scale_hour") == 0) return "1 hora";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Dia inteiro";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Sem eventos";
   if (std::strcmp(key, "calendar_partial") == 0) return "Dados do calendário incompletos";
@@ -11285,6 +11365,8 @@ inline const char *espcontrol_i18n_key_pt(const char *key) {
   if (std::strcmp(key, "calendar_view_day") == 0) return "Dia";
   if (std::strcmp(key, "calendar_view_week") == 0) return "Semana";
   if (std::strcmp(key, "calendar_view_month") == 0) return "Mês";
+  if (std::strcmp(key, "calendar_view_schedule") == 0) return "Horários";
+  if (std::strcmp(key, "calendar_scale_hour") == 0) return "1 hora";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Dia inteiro";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Sem eventos";
   if (std::strcmp(key, "calendar_partial") == 0) return "Dados do calendário incompletos";
@@ -11607,6 +11689,8 @@ inline const char *espcontrol_i18n_key_ro(const char *key) {
   if (std::strcmp(key, "calendar_view_day") == 0) return "Zi";
   if (std::strcmp(key, "calendar_view_week") == 0) return "Săptămână";
   if (std::strcmp(key, "calendar_view_month") == 0) return "Lună";
+  if (std::strcmp(key, "calendar_view_schedule") == 0) return "Program";
+  if (std::strcmp(key, "calendar_scale_hour") == 0) return "1 oră";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Toată ziua";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Niciun eveniment";
   if (std::strcmp(key, "calendar_partial") == 0) return "Date calendaristice incomplete";
@@ -11930,6 +12014,9 @@ inline const char *espcontrol_i18n_key_ru(const char *key) {
   if (std::strcmp(key, "calendar_view_day") == 0) return "День";
   if (std::strcmp(key, "calendar_view_week") == 0) return "Неделя";
   if (std::strcmp(key, "calendar_view_month") == 0) return "Месяц";
+  if (std::strcmp(key, "calendar_view_schedule") == 0) return "Расписание";
+  if (std::strcmp(key, "calendar_scale_hour") == 0) return "1 час";
+  if (std::strcmp(key, "calendar_scale_half_hour") == 0) return "30 мин";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Весь день";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Нет событий";
   if (std::strcmp(key, "calendar_partial") == 0) return "Неполные данные календаря";
@@ -12251,6 +12338,8 @@ inline const char *espcontrol_i18n_key_sk(const char *key) {
   if (std::strcmp(key, "calendar_view_day") == 0) return "Deň";
   if (std::strcmp(key, "calendar_view_week") == 0) return "Týždeň";
   if (std::strcmp(key, "calendar_view_month") == 0) return "Mesiac";
+  if (std::strcmp(key, "calendar_view_schedule") == 0) return "Rozvrh";
+  if (std::strcmp(key, "calendar_scale_hour") == 0) return "1 hod";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Celý deň";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Žiadne udalosti";
   if (std::strcmp(key, "calendar_partial") == 0) return "Neúplné údaje kalendára";
@@ -12569,6 +12658,8 @@ inline const char *espcontrol_i18n_key_sl(const char *key) {
   if (std::strcmp(key, "calendar_view_day") == 0) return "Dan";
   if (std::strcmp(key, "calendar_view_week") == 0) return "Teden";
   if (std::strcmp(key, "calendar_view_month") == 0) return "Mesec";
+  if (std::strcmp(key, "calendar_view_schedule") == 0) return "Urnik";
+  if (std::strcmp(key, "calendar_scale_hour") == 0) return "1 ura";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Ves dan";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Ni dogodkov";
   if (std::strcmp(key, "calendar_partial") == 0) return "Nepopolni podatki koledarja";
@@ -12884,6 +12975,8 @@ inline const char *espcontrol_i18n_key_sv(const char *key) {
   if (std::strcmp(key, "calendar_view_day") == 0) return "Dag";
   if (std::strcmp(key, "calendar_view_week") == 0) return "Vecka";
   if (std::strcmp(key, "calendar_view_month") == 0) return "Månad";
+  if (std::strcmp(key, "calendar_view_schedule") == 0) return "Schema";
+  if (std::strcmp(key, "calendar_scale_hour") == 0) return "1 timme";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Hela dagen";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Inga händelser";
   if (std::strcmp(key, "calendar_partial") == 0) return "Ofullständiga kalenderdata";
@@ -13206,6 +13299,9 @@ inline const char *espcontrol_i18n_key_tr(const char *key) {
   if (std::strcmp(key, "calendar_view_day") == 0) return "Gün";
   if (std::strcmp(key, "calendar_view_week") == 0) return "Hafta";
   if (std::strcmp(key, "calendar_view_month") == 0) return "Ay";
+  if (std::strcmp(key, "calendar_view_schedule") == 0) return "Program";
+  if (std::strcmp(key, "calendar_scale_hour") == 0) return "1 saat";
+  if (std::strcmp(key, "calendar_scale_half_hour") == 0) return "30 dk";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Tüm gün";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Etkinlik yok";
   if (std::strcmp(key, "calendar_partial") == 0) return "Takvim verileri eksik";
@@ -13530,6 +13626,9 @@ inline const char *espcontrol_i18n_key_uk(const char *key) {
   if (std::strcmp(key, "calendar_view_day") == 0) return "День";
   if (std::strcmp(key, "calendar_view_week") == 0) return "Тиждень";
   if (std::strcmp(key, "calendar_view_month") == 0) return "Місяць";
+  if (std::strcmp(key, "calendar_view_schedule") == 0) return "Розклад";
+  if (std::strcmp(key, "calendar_scale_hour") == 0) return "1 год";
+  if (std::strcmp(key, "calendar_scale_half_hour") == 0) return "30 хв";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Весь день";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Немає подій";
   if (std::strcmp(key, "calendar_partial") == 0) return "Неповні дані календаря";

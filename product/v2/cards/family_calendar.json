@@ -19,7 +19,8 @@
         "",
         "day",
         "week",
-        "month"
+        "month",
+        "schedule"
       ],
       "defaultValue": "",
       "omitDefault": true

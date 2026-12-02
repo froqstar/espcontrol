@@ -546,7 +546,7 @@ export function createConfigCodecFeature(
         const calendars = configOptionValue(options, "calendar_sources");
         const view = configOptionValue(options, "calendar_view");
         const sources = setConfigOptionValue("", "calendar_sources", calendars);
-        return view === "day" || view === "week" || view === "month"
+        return view === "day" || view === "week" || view === "month" || view === "schedule"
             ? setConfigOptionValue(sources, "calendar_view", view) : sources;
     }
     function buttonConfigFields(this: any, b?: any) {

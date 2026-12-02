@@ -4,6 +4,7 @@
 #include <ctime>
 
 #include "family_calendar_cache.h"
+#include "family_calendar_schedule.h"
 
 using namespace espcontrol::family_calendar;
 
@@ -245,6 +246,39 @@ static void month_range_cache() {
   assert(visible(cache, sunday) == 1 && visible(cache, monday) == 1);
 }
 
+static void schedule_timeline() {
+  assert(schedule_columns(480, 460, 74) == 1);
+  assert(schedule_columns(1024, 1004, 104) == 5);
+  assert(schedule_columns(1280, 1260, 74) == 7);
+  const auto day = local_day(civil_date(2026, 12, 2));
+  ScheduleBlock block;
+  const auto overnight = parse("2026-12-01T23:30:00Z", "2026-12-03T00:30:00Z");
+  assert(schedule_block(day, overnight, block));
+  assert(block.start == 0 && block.end == MINUTES_PER_DAY && block.continues_before && block.continues_after);
+  assert(schedule_block(local_day({day.date.day + 1}), overnight, block));
+  assert(block.start == 0 && block.end == 30 && block.continues_before && !block.continues_after);
+  assert(schedule_block(local_day(civil_date(2026, 3, 29)),
+      parse("2026-03-29T00:30:00Z", "2026-03-29T01:15:00Z"), block));
+  assert(block.start == 30 && block.end == 135);
+  assert(schedule_block(local_day(civil_date(2026, 10, 25)),
+      parse("2026-10-25T01:45:00+01:00", "2026-10-25T01:15:00+00:00"), block));
+  assert(block.start == 105 && block.end == 135);
+
+  ScheduleDay timeline;
+  const auto crowded = parse("2026-12-02T08:30:00Z", "2026-12-02T09:00:00Z");
+  for (int index = 0; index < 4; ++index) timeline.add(day, index, crowded);
+  timeline.add(day, 4, parse("2026-12-02T09:00:00Z", "2026-12-02T10:00:00Z"));
+  timeline.add(day, 5, parse("2026-12-02", "2026-12-03"));
+  timeline.assign_lanes();
+  assert(timeline.count == 5 && timeline.hidden == 1);
+  assert(timeline.all_day == 1 && timeline.first_all_day == 5);
+  for (int lane = 0; lane < 3; ++lane) {
+    assert(timeline.blocks[lane].lane == lane && timeline.blocks[lane].lanes == 3);
+  }
+  assert(timeline.blocks[3].lane == SCHEDULE_LANES);
+  assert(timeline.blocks[4].lane == 0 && timeline.blocks[4].lanes == 1);
+}
+
 int main() {
   civil_dates_and_instants();
   local_days();
@@ -254,4 +288,5 @@ int main() {
   range_cache_refresh();
   capacity_reports_partial();
   month_range_cache();
+  schedule_timeline();
 }
