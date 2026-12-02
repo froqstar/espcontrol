@@ -16,6 +16,7 @@
 #include "page_lvgl_qr_encoder.h"
 #include "page_native_card_commands.h"
 #include "page_native_modal_bank.h"
+#include "page_family_calendar_next.h"
 #include "page_native_scene_state.h"
 #include "page_pooled_qr_tile_view.h"
 #include "page_scene_selection.h"
@@ -418,6 +419,7 @@ public:
     ui_request_ = {};
     close_requested_ = takeover_requested_ = false;
     input_.cover(true);
+    next_calendar_.clear();
     modals_.stop();
     state_.stop();
     origin_ = {};
@@ -482,6 +484,9 @@ public:
       return;
     reconcile_display();
     reconcile_cover();
+    if (next_calendar_.loop(active(), modals_.family_calendar(),
+                            !covered_ && !modals_.runtime().pending_request()))
+      renderer_.refresh();
     renderer_.update_visible();
     if (chrome_dirty_) {
       chrome_dirty_ = false;
@@ -989,6 +994,7 @@ private:
     advance_chrome();
     commands_.cancel();
     if (takeover) {
+      next_calendar_.clear();
       input_.cover(true);
       modals_.runtime().display_takeover(true);
       renderer_.suspend();
@@ -1132,6 +1138,14 @@ private:
     a.family_calendar = [](void *o, PageBindingToken t) {
       self(o).open(t, ControlModalKind::FAMILY_CALENDAR);
     };
+    a.calendar_next_binding = [](void *o, PageBindingToken t, bool bound) {
+      auto &next = self(o).next_calendar_;
+      if (bound) next.bind(t);
+      else next.unbind(t);
+    };
+    a.calendar_next_label = [](void *o, PageBindingToken t, char *text, size_t size) {
+      return self(o).next_calendar_.label(t, text, size);
+    };
     a.alarm = [](void *o, PageBindingToken t) {
       auto &s = self(o);
       if (!grid_valid(o, t))
@@ -1274,6 +1288,7 @@ private:
   PageNativeCardCommandPort command_port_;
   PageCardCommands commands_;
   PageNativeModalBank modals_;
+  PageFamilyCalendarNext next_calendar_;
   AlarmPort alarm_port_;
   PageAlarmPresentation alarm_;
   PageBasicTheme theme_;

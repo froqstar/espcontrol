@@ -6,6 +6,7 @@ import {
     configOptionEnabled,
     configOptionValue,
     normalizedCardColorOptions,
+    setConfigOption,
     setConfigOptionValue,
     withoutCardColorOptions,
 } from "../model/config_primitives";
@@ -560,7 +561,7 @@ export function createConfigCodecFeature(
             const assignments = configOptionValue(options, CALENDAR_SOURCE_PROFILES);
             if (validCalendarAssignments(assignments)) normalized = setConfigOptionValue(normalized, CALENDAR_SOURCE_PROFILES, assignments);
         }
-        return normalized;
+        return setConfigOption(normalized, "calendar_show_next", configOptionEnabled(options, "calendar_show_next"));
     }
     function buttonConfigFields(this: any, b?: any) {
         var type: any = b && b.type || "";

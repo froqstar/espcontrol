@@ -1635,6 +1635,7 @@ inline ParsedCfg normalize_parsed_cfg(ParsedCfg p) {
     const auto schedule_days = cfg_option_value(p.options, "calendar_schedule_days");
     const auto profiles = cfg_option_value(p.options, "calendar_profiles");
     const auto assignments = cfg_option_value(p.options, "calendar_source_profiles");
+    const bool show_next = cfg_option_token_present(p.options, "calendar_show_next");
     p.icon = p.icon_on = "Auto";
     p.sensor.clear();
     p.unit.clear();
@@ -1656,6 +1657,10 @@ inline ParsedCfg normalize_parsed_cfg(ParsedCfg p) {
     if (!profiles.empty() && configured_profiles.load(profiles, assignments)) {
       append("calendar_profiles", encode_compact_field(profiles));
       if (espcontrol::family_calendar::valid_profile_assignments(assignments)) append("calendar_source_profiles", assignments);
+    }
+    if (show_next) {
+      if (!p.options.empty()) p.options += ',';
+      p.options += "calendar_show_next";
     }
   } else if (p.type == "flights") {
     const auto area = cfg_option_value(p.options, "area");

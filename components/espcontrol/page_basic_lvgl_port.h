@@ -113,6 +113,8 @@ struct PageBasicActions {
   void (*device)(void*, PageBindingToken, uint32_t pressed_connection){nullptr};
   void (*slider_toggle)(void*, PageBindingToken, uint32_t pressed_connection){nullptr};
   void (*family_calendar)(void*, PageBindingToken){nullptr};
+  void (*calendar_next_binding)(void*, PageBindingToken, bool){nullptr};
+  bool (*calendar_next_label)(void*, PageBindingToken, char*, size_t){nullptr};
 };
 inline const lv_style_transition_dsc_t *page_basic_push_transition() {
   static const lv_style_prop_t properties[]={LV_STYLE_BG_COLOR,LV_STYLE_PROP_INV};
@@ -882,6 +884,8 @@ class PageBasicLvglPort final:public PageRendererPort {
   void retire_active()override {
     if(!active_.arena)return;
     for (auto& shell : shells_) {
+      if (calendar_next_enabled(shell) && actions_.calendar_next_binding)
+        actions_.calendar_next_binding(actions_.owner, shell.token, false);
       clear_cover(shell);
       cancel_position_gesture(shell);
       shell.token = {};
@@ -903,6 +907,8 @@ class PageBasicLvglPort final:public PageRendererPort {
   void unbind(size_t index,PageBindingToken)override {
     if(index>=Slots)return;
     auto &s=shells_[index];
+    if (calendar_next_enabled(s) && actions_.calendar_next_binding)
+      actions_.calendar_next_binding(actions_.owner, s.token, false);
     clear_cover(s);
     const bool feedback=s.definition&&s.definition->definition.push_feedback;
     cancel_position_gesture(s);
@@ -976,6 +982,17 @@ class PageBasicLvglPort final:public PageRendererPort {
     if (w.slider) lv_slider_set_range(w.slider, 0, 100);
     s.token=token;s.pressed={};s.cell=cell;s.back=back;
     s.definition=cell.back?nullptr:prepared(active_)+cell.card;
+    if (calendar_next_enabled(s)) {
+      const auto *font = lv_obj_get_style_text_font(w.label, LV_PART_MAIN);
+      const int line_height = font && font->line_height ? font->line_height : 16;
+      lv_obj_align(w.icon, LV_ALIGN_TOP_LEFT, 0, 0);
+      lv_obj_align(w.label, LV_ALIGN_BOTTOM_LEFT, 0, 0);
+      lv_obj_set_size(w.label, lv_pct(100), LV_SIZE_CONTENT);
+      lv_obj_set_style_max_height(w.label,
+          2 * line_height + lv_obj_get_style_text_line_space(w.label, LV_PART_MAIN), LV_PART_MAIN);
+      lv_label_set_long_mode(w.label, LV_LABEL_LONG_WRAP);
+      if (actions_.calendar_next_binding) actions_.calendar_next_binding(actions_.owner, token, true);
+    }
     // USER_1 selects alarm-only pressed colors without masking another family's existing press style.
     if (s.definition && s.definition->definition.kind == BasicCardKind::ALARM)
       lv_obj_add_state(w.button, LV_STATE_USER_1);
@@ -1105,6 +1122,16 @@ class PageBasicLvglPort final:public PageRendererPort {
           theme_.temperature_unit, theme_.translate, media_, local_, relay_, fan_status_, percent_slider_,
           number_slider_, temperature_, timer_, cover_toggle_, access_, calendar_, timezone_, alarm_,
           definition.kind == BasicCardKind::SCREEN_LOCK && actions_.screen_locked(actions_.owner));
+      if (calendar_next_enabled(s) && actions_.calendar_next_label &&
+          (!actions_.screen_locked || !actions_.screen_locked(actions_.owner))) {
+        const auto caption = copy_display_text(value.text, 33, value.label);
+        const auto offset = caption.bytes + 1;
+        if (actions_.calendar_next_label(actions_.owner, token, value.text + offset,
+                                         std::min(active_.label_capacity, sizeof(value.text)) - offset)) {
+          value.text[caption.bytes] = '\n';
+          value.formatted_label = true;
+        }
+      }
       if(group_card(s))group_feedback(s,value);
       if (timer_card(s)) timer_feedback(s, value);
       if(definition.folder_mode==BasicFolderMode::CHILDREN) {
@@ -1702,6 +1729,10 @@ class PageBasicLvglPort final:public PageRendererPort {
     uint32_t background{0}, foreground{0};
     const lv_font_t* painted_font{nullptr};
   };
+  static bool calendar_next_enabled(const Shell& shell) {
+    return shell.definition && shell.definition->definition.kind == BasicCardKind::FAMILY_CALENDAR &&
+           shell.definition->definition.calendar_next && shell.cell.column_span > 1;
+  }
   static bool same(PageBindingToken a,PageBindingToken b){return a.binding!=0&&a.configuration==b.configuration&&a.binding==b.binding&&a.page==b.page&&a.card==b.card&&a.shell==b.shell&&a.back==b.back;}
   static Prepared *prepared(const Arena &arena){return static_cast<Prepared *>(arena.arena);}
   void release(Arena &arena){if(arena.arena)allocator_.release(arena.arena,arena.bytes);arena={};}

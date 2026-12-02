@@ -4513,6 +4513,12 @@ export const CARD_CONTRACT_CARDS: Readonly<Record<string, CardTypeSpec>> = {
         "label": "Calendar profile assignments",
         "kind": "text",
         "omitDefault": true
+      },
+      {
+        "name": "calendar_show_next",
+        "label": "Show next event on wide cards",
+        "kind": "flag",
+        "omitDefault": true
       }
     ],
     "normalization": {
@@ -4555,7 +4561,8 @@ export const CARD_CONTRACT_CARDS: Readonly<Record<string, CardTypeSpec>> = {
         "calendar_week_start",
         "calendar_schedule_days",
         "calendar_profiles",
-        "calendar_source_profiles"
+        "calendar_source_profiles",
+        "calendar_show_next"
       ]
     },
     "default": {
@@ -5295,6 +5302,7 @@ export const CARD_CONTRACT_OPTION_NAMES: Readonly<Record<string, string>> = {
   "area": "area",
   "calendar_profiles": "calendar_profiles",
   "calendar_schedule_days": "calendar_schedule_days",
+  "calendar_show_next": "calendar_show_next",
   "calendar_source_profiles": "calendar_source_profiles",
   "calendar_sources": "calendar_sources",
   "calendar_view": "calendar_view",

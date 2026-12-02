@@ -5023,6 +5023,12 @@
           "label": "Calendar profile assignments",
           "kind": "text",
           "omitDefault": true
+        },
+        {
+          "name": "calendar_show_next",
+          "label": "Show next event on wide cards",
+          "kind": "flag",
+          "omitDefault": true
         }
       ],
       "normalization": {
@@ -5065,7 +5071,8 @@
           "calendar_week_start",
           "calendar_schedule_days",
           "calendar_profiles",
-          "calendar_source_profiles"
+          "calendar_source_profiles",
+          "calendar_show_next"
         ]
       },
       "default": {

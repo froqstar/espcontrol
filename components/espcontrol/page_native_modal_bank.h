@@ -197,6 +197,7 @@ class PageNativeModalBank final : public PageRuntimeResources {
   }
   PageModalRuntime& runtime() { return runtime_; }
   const PageModalRuntime& runtime() const { return runtime_; }
+  const PageFamilyCalendarModal& family_calendar() const { return calendar_; }
   PageConfirmationRuntime& confirmations() { return confirmation_; }
   PageAlarmCommands& alarm_commands() { return alarm_commands_; }
 

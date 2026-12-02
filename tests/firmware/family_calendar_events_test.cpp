@@ -6,6 +6,7 @@
 #include "family_calendar_cache.h"
 #include "family_calendar_agenda.h"
 #include "family_calendar_detail.h"
+#include "family_calendar_next.h"
 #include "family_calendar_profiles.h"
 #include "family_calendar_schedule.h"
 
@@ -420,6 +421,47 @@ static void week_spanning_events() {
   assert(band.empty() && !band.at(1));
 }
 
+static void launcher_next_event() {
+  const auto today = local_day(civil_date(2026, 12, 2));
+  const auto tomorrow = local_day({today.date.day + 1});
+  const NextWindow window{today, tomorrow, today.instants.start + 12 * 3600};
+  const auto event = [](std::string_view start, std::string_view end) { return parse(start, end); };
+  assert(next_time(event("2026-12-02T11:00:00Z", "2026-12-02T13:00:00Z"), window) == NO_NEXT_TIME);
+  assert(next_time(event("2026-12-02T12:00:00Z", "2026-12-02T13:00:00Z"), window) == window.now);
+  assert(next_time(event("2026-12-04T00:00:00Z", "2026-12-04T01:00:00Z"), window) == NO_NEXT_TIME);
+  assert(next_time(event("2026-12-01", "2026-12-04"), window) == today.instants.start);
+  assert(next_time(event("2026-12-03", "2026-12-04"), window) == tomorrow.instants.start);
+
+  NextEvent next;
+  assert(!next_result("FCN0", window, next));
+  assert(!next_result("FCN1\nbroken\n.", window, next));
+  assert(next_result("FCN1\n2026-12-02T12:00:00Z|2026-12-02T13:00:00Z|Lunch | family\n.", window, next));
+  assert(next.found && std::strcmp(next.title, "Lunch | family") == 0);
+  assert(next_result("FCN1\n.", window, next) && !next.found);
+
+  using Snapshot = EventSnapshot<8, 200>;
+  CacheTestStorage<Snapshot> storage;
+  auto &cache = storage.cache;
+  const auto range = view_window(today.date, CalendarView::DAY, true);
+  constexpr auto empty = "FC1C\n.";
+  const auto first = range.slice_for(today.date);
+  const auto last = range.slice_for(tomorrow.date);
+  int64_t oldest = 0;
+  const auto preview = [&] {
+    return next_from_cache<Snapshot>(*cache.storage().published, window, 2, window.now - 120, next, oldest);
+  };
+  assert(cache.accept(range, first, 0, 0, empty, window.now - 18) == Coverage::COMPLETE);
+  assert(cache.accept(range, last, 0, 0, "FC1C\n2026-12-03|2026-12-04|-|Holiday\n.", window.now - 10) == Coverage::COMPLETE);
+  assert(cache.accept(range, first, 1, 0, "FC1C\n2026-12-02T13:00:00Z|2026-12-02T14:00:00Z|-|Lunch\n.", window.now - 5) == Coverage::COMPLETE);
+  assert(!preview());
+  assert(cache.accept(range, last, 1, 0, empty, window.now - 130) == Coverage::COMPLETE);
+  assert(!preview());
+  assert(cache.accept(range, last, 1, 0, empty, window.now) == Coverage::COMPLETE);
+  assert(preview() && next.found && std::strcmp(next.title, "Lunch") == 0 && oldest == window.now - 18);
+  assert(cache.accept(range, last, 1, 0, "FC1P\n.", window.now) == Coverage::PARTIAL);
+  assert(!preview());
+}
+
 int main() {
   civil_dates_and_instants();
   local_days();
@@ -436,4 +478,5 @@ int main() {
   bounded_event_preview();
   agenda_layout();
   week_spanning_events();
+  launcher_next_event();
 }

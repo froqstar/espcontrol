@@ -37,6 +37,10 @@ class PageFamilyCalendarModal final : public PageModalPort {
     if (cache_under_pressure()) clear_cache();
   }
 
+  const family_calendar::CompactEventCache::Bank *cached_range(ConfigurationHandle card) const {
+    return cached_card_.generation == card.generation && cached_card_.index == card.index ? warm_ : nullptr;
+  }
+
   bool valid_origin(PageBindingToken token) const override {
     return valid_ && valid_(owner_, token);
   }

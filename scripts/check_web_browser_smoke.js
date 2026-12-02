@@ -6606,6 +6606,9 @@ async function assertFamilyCalendarEditor(browser, testCase) {
       await page.getByRole("button", { name: "Card Settings", exact: true }).click();
       await page.getByLabel("Week starts on", { exact: true }).selectOption("sunday");
       await page.getByLabel("Maximum days in Schedule", { exact: true }).selectOption("3");
+      const nextEvent = page.getByRole("checkbox", { name: "Show next event on wide cards", exact: true });
+      assert(!await nextEvent.isChecked());
+      await page.getByText("Show next event on wide cards", { exact: true }).click();
       const profileDisclosure = page.getByRole("button", { name: "Family profiles", exact: true });
       const addProfile = page.getByRole("button", { name: "Add profile", exact: true });
       const family = page.getByRole("group", { name: "calendar.family", exact: true });
@@ -6632,6 +6635,7 @@ async function assertFamilyCalendarEditor(browser, testCase) {
       assert(saved[8].includes("calendar_view=schedule"), saved[8]);
       assert(saved[8].includes("calendar_week_start=sunday"), saved[8]);
       assert(saved[8].includes("calendar_schedule_days=3"), saved[8]);
+      assert(saved[8].split(",").includes("calendar_show_next"), saved[8]);
       assert.strictEqual(configOptionValue(saved[8], "calendar_profiles"), "A428ED:Alex %7C home|B76ED6:Sam");
       assert.strictEqual(configOptionValue(saved[8], "calendar_source_profiles"), "010300");
       await page.reload({ waitUntil: "domcontentloaded" });
@@ -6646,6 +6650,7 @@ async function assertFamilyCalendarEditor(browser, testCase) {
       await page.getByRole("button", { name: "Card Settings", exact: true }).click();
       assert.strictEqual(await page.getByLabel("Week starts on", { exact: true }).inputValue(), "sunday");
       assert.strictEqual(await page.getByLabel("Maximum days in Schedule", { exact: true }).inputValue(), "3");
+      assert(await nextEvent.isChecked());
       await profileDisclosure.click();
       assert.strictEqual(await page.getByLabel("Profile 1 name", { exact: true }).inputValue(), "Alex | home");
       assert.strictEqual(await page.getByLabel("Profile 1 colour", { exact: true }).inputValue(), "#a428ed");

@@ -1,6 +1,6 @@
 import type { CardRegistry } from "../application/card_registry";
 import { cardContractAllowInSubpage, cardContractCardLabel, cardContractDefaultConfig } from "../generated/card_contract";
-import { configOptionValue, setConfigOptionValue } from "../model/config_primitives";
+import { configOptionEnabled, configOptionValue, setConfigOption, setConfigOptionValue } from "../model/config_primitives";
 import { CALENDAR_PROFILES, CALENDAR_SOURCE_PROFILES, MAX_CALENDAR_PROFILES,
   calendarAssignmentAt, calendarProfileName, decodeCalendarProfiles, encodeCalendarProfiles,
   type CalendarProfile } from "../model/family_calendar_profiles";
@@ -10,6 +10,7 @@ const SOURCES = "calendar_sources";
 const START_VIEW = "calendar_view";
 const WEEK_START = "calendar_week_start";
 const SCHEDULE_DAYS = "calendar_schedule_days";
+const SHOW_NEXT = "calendar_show_next";
 const ADDITIONAL_LIMIT = 7;
 const PROFILE_COLOURS = ["438BE0", "B76ED6", "3D9E7C", "CC8144", "D76777", "7F82DA", "D49C42", "479BA7"];
 
@@ -199,6 +200,13 @@ export function registerFamilyCalendarCard(registry: CardRegistry, supported: ()
           },
         });
       }
+      const preview = helpers.toggleRow("Show next event on wide cards", helpers.idPrefix + "calendar-show-next",
+        configOptionEnabled(button.options, SHOW_NEXT));
+      preview.input.addEventListener("change", () => {
+        button.options = setConfigOption(button.options, SHOW_NEXT, preview.input.checked);
+        helpers.saveField("options", button.options);
+      });
+      panel.appendChild(preview.row);
     },
     renderPreview(button, helpers) {
       return {

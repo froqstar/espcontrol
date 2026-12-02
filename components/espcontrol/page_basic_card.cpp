@@ -330,6 +330,7 @@ bool prepare_basic_card(const PageStore& store, CardId id, BasicCardDefinition& 
     }
   } else if (type == "family_calendar") {
     out.kind = BasicCardKind::FAMILY_CALENDAR;
+    out.calendar_next = cfg_option_token_present(options, "calendar_show_next");
     out.default_label = "Family Calendar";
     out.icon = out.icon_on = "Clock";
     out.push_feedback = true;

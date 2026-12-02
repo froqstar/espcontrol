@@ -81,6 +81,10 @@ void family_calendar_launcher(const DeviceUiLimits &limits) {
   BasicCardDefinition card;
   assert(prepare_basic_card(config.store, 0, card));
   assert(card.kind == BasicCardKind::FAMILY_CALENDAR && card.push_feedback && !card.ha_input);
+  assert(!card.calendar_next);
+  Fixture wide(limits, value + ",calendar_show_next");
+  BasicCardDefinition preview_card;
+  assert(prepare_basic_card(wide.store, 0, preview_card) && preview_card.calendar_next && !preview_card.ha_input);
   Arena arena;
   Subscriptions subscriptions;
   PageCardDependencies dependencies;

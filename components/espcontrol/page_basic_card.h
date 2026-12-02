@@ -95,6 +95,7 @@ struct BasicCardDefinition {
     BasicAccessOptions access;
     cleaning::Options cleaning;
     bool calendar_time;
+    bool calendar_next;
     ClockCardOptions clock;
     AlarmCardOptions alarm;
     BasicImageOptions image;

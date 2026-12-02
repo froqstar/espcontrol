@@ -14,6 +14,8 @@ Add a **Family Calendar** card to open a full-screen calendar from your dashboar
 3. In the EspControl configurator, add a **Family Calendar** card to Home or a subpage. Select your first calendar, then add any additional calendars. Set the starting view to Day, Week, Month, Schedule, or Automatic.
 4. Apply the dashboard changes and tap the card on your panel.
 
+For a card at least two columns wide, turn on **Show next event on wide cards** under **Card Settings**. While that dashboard page is visible, the card can show the next event from its selected calendars for today or tomorrow. An all-day event already in progress can appear here. The preview is off by default.
+
 ## Organise calendars by profile
 
 In the configurator, open **Family profiles** to add up to eight names and colours. Assign each calendar to one or more of those profiles. Any calendar left unassigned is available under **Unassigned** on the panel. The configurator shows the current read-only access for each source.

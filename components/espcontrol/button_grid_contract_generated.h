@@ -313,6 +313,7 @@ constexpr const char *CARD_CONTRACT_OPTION_NAME_ALARM_CARD_TYPE = "alarm_card_ty
 constexpr const char *CARD_CONTRACT_OPTION_NAME_AREA = "area";
 constexpr const char *CARD_CONTRACT_OPTION_NAME_CALENDAR_PROFILES = "calendar_profiles";
 constexpr const char *CARD_CONTRACT_OPTION_NAME_CALENDAR_SCHEDULE_DAYS = "calendar_schedule_days";
+constexpr const char *CARD_CONTRACT_OPTION_NAME_CALENDAR_SHOW_NEXT = "calendar_show_next";
 constexpr const char *CARD_CONTRACT_OPTION_NAME_CALENDAR_SOURCE_PROFILES = "calendar_source_profiles";
 constexpr const char *CARD_CONTRACT_OPTION_NAME_CALENDAR_SOURCES = "calendar_sources";
 constexpr const char *CARD_CONTRACT_OPTION_NAME_CALENDAR_VIEW = "calendar_view";

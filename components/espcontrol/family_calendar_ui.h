@@ -1439,24 +1439,14 @@ inline bool build_widgets(View &view, int width, int height) {
 }
 
 inline bool configure_sources(View &view, std::string_view list, char delimiter) {
-  while (!list.empty()) {
-    const auto separator = list.find(delimiter);
-    auto name = list.substr(0, separator);
-    const auto first = name.find_first_not_of(" \t");
-    if (first == name.npos) return false;
-    name = name.substr(first, name.find_last_not_of(" \t") - first + 1);
-    if (name.substr(0, 9) != "calendar." || name.size() <= 9 || name.size() > 96 ||
-        name.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_", 9) != name.npos ||
-        view.source_count == MAX_SOURCES) return false;
-    const auto end = view.sources.begin() + view.source_count;
-    if (std::find(view.sources.begin(), end, name) != end) return false;
-    auto *storage = view.source_names[view.source_count];
+  const auto previous = view.source_count;
+  if (!append_sources(view.sources, view.source_count, list, delimiter)) return false;
+  for (uint8_t index = previous; index < view.source_count; ++index) {
+    const auto name = view.sources[index];
+    auto *storage = view.source_names[index];
     std::memcpy(storage, name.data(), name.size());
     storage[name.size()] = '\0';
-    view.sources[view.source_count++] = {storage, name.size()};
-    if (separator == list.npos) return true;
-    list.remove_prefix(separator + 1);
-    if (list.empty()) return false;
+    view.sources[index] = {storage, name.size()};
   }
   return true;
 }
