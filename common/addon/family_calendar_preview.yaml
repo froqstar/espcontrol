@@ -17,4 +17,5 @@ button:
           if (!now.is_valid()) return;
           espcontrol::family_calendar::preview::open(
               espcontrol::family_calendar::civil_date(now.year, now.month, now.day_of_month),
-              ${setup_body_font_id}, id(clock_format_12h), "${family_calendar_preview_entity}");
+              id(${setup_body_font_id})->get_lv_font(), id(clock_format_12h),
+              "${family_calendar_preview_entity}");
