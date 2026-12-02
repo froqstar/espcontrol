@@ -24,7 +24,7 @@ On the panel, tap **Filter**, choose whose events to show, then tap **Done**. Sh
 
 ## Browse events
 
-Use **Today** to return to the current date. The arrows move by one day, week, or month, depending on the view. Automatic opens Day on compact panels and Week on wider panels.
+Use **Today** to return to the current date. The arrows move by one day, week, or month, depending on the view. Automatic opens Schedule on a 10-inch landscape panel, Week on mid-sized landscape panels, and Day on compact panels.
 
 Tap the name of the current view to pick **Day**, **Week**, **Month**, or **Schedule**. Switching views keeps the selected date. In today's Day view, tap **Tomorrow** to go straight to the next day's agenda.
 
@@ -38,7 +38,9 @@ On a wide display, the Week grid uses a shared row for multi-day all-day events.
 
 In Month view, tap any date to open its Day agenda, then use **Back** to return to the grid. Compact displays show an event count or dot. Wider displays can show event titles and an overflow count when there is room and all data for that date has loaded.
 
-In Schedule, swipe up or down the time grid to browse hours. Switch between one-hour and half-hour lines to change the scale. The arrows move by the number of days on screen, and **Today** brings the current time into view. Tap a day heading or a crowded column marker to see the Day agenda. Use **Maximum days in Schedule** to show fewer columns on wider screens. Compact screens show one day.
+In Schedule, swipe up or down to browse the hours. The day headings and all-day band stay pinned. Multi-day all-day events span the dates they cover. Timed events that overlap appear side by side in up to three lanes. Tap an event for details, or tap the day heading to reach the full agenda when the grid is crowded or an event is too short to tap comfortably. Family filter chips are visible on wide screens when profiles are configured.
+
+Switch between one-hour and half-hour lines to change the scale. The arrows move by the number of days on screen, and **Today** brings the current time into view. A 10-inch landscape screen shows five days by default. Use **Maximum days in Schedule** to fit up to seven days where space allows. Compact screens show one day.
 
 ## Check event details
 

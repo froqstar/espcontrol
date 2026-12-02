@@ -279,6 +279,9 @@ static void schedule_timeline() {
   assert(schedule_columns(480, 460, 74) == 1);
   assert(schedule_columns(1024, 1004, 104) == 5);
   assert(schedule_columns(1280, 1260, 74) == 7);
+  assert(schedule_day_count(1280, 1260, 74, 0) == 5);
+  assert(schedule_day_count(1280, 1260, 74, 7) == 7);
+  assert(schedule_day_count(480, 460, 74, 5) == 1);
   const auto day = local_day(civil_date(2026, 12, 2));
   ScheduleBlock block;
   const auto overnight = parse("2026-12-01T23:30:00Z", "2026-12-03T00:30:00Z");
@@ -300,12 +303,26 @@ static void schedule_timeline() {
   timeline.add(day, 5, parse("2026-12-02", "2026-12-03"));
   timeline.assign_lanes();
   assert(timeline.count == 5 && timeline.hidden == 1);
-  assert(timeline.all_day == 1 && timeline.first_all_day == 5);
+  assert(timeline.all_day == 1);
   for (int lane = 0; lane < 3; ++lane) {
     assert(timeline.blocks[lane].lane == lane && timeline.blocks[lane].lanes == 3);
   }
   assert(timeline.blocks[3].lane == SCHEDULE_LANES);
   assert(timeline.blocks[4].lane == 0 && timeline.blocks[4].lanes == 1);
+
+  ScheduleAllDayBand band;
+  band.place(5, 0b001110, 2);
+  band.place(6, 0b010010, 2);
+  band.place(7, 0b000010, 2);
+  assert(band.at(1, 0)->event == 5 && band.at(3, 0)->event == 5);
+  assert(band.at(1, 0)->first == 1 && band.at(1, 0)->end == 4);
+  assert(band.at(1, 1)->event == 6 && band.visible(1) == 2);
+  assert(band.at(4, 0)->event == 6 && band.visible(4) == 1);
+  assert(band.visible(0) == 0);
+  band.clear();
+  band.place(8, 0b000110, 1);
+  band.place(9, 0b000010, 1);
+  assert(band.visible(1) == 1 && band.at(1, 0)->event == 8 && !band.at(1, 1));
 }
 
 static void profile_assignments() {
