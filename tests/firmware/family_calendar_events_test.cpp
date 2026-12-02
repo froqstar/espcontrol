@@ -540,21 +540,18 @@ static void bounded_event_preview() {
 static void agenda_layout() {
   DayAgenda agenda;
   assert(agenda.rows() == 0 && agenda.clamp_scroll(73, 120, 46, 6) == 0);
-  agenda.append(6, true);
-  agenda.append(7, true);
-  agenda.append(8, false);
-  assert(agenda.rows() == 5);
-  assert(agenda.row(0).kind == AgendaRowKind::ALL_DAY);
-  assert(agenda.row(1).kind == AgendaRowKind::EVENT && agenda.row(1).event == 6);
-  assert(agenda.row(2).kind == AgendaRowKind::EVENT && agenda.row(2).event == 7);
-  assert(agenda.row(3).kind == AgendaRowKind::TIMED);
-  assert(agenda.row(4).kind == AgendaRowKind::EVENT && agenda.row(4).event == 8);
-  assert(agenda.hit(49, 46, 6).kind == AgendaRowKind::EMPTY);
-  assert(agenda.hit(61, 46, 6).event == 6);
-  assert(agenda.clamp_scroll(999, 120, 46, 6) == 134);
+  agenda.append(6);
+  agenda.append(7);
+  agenda.append(8);
+  assert(agenda.rows() == 3);
+  assert(agenda.hit(0, 46, 6) == 6);
+  assert(agenda.hit(49, 46, 6) == -1);
+  assert(agenda.hit(61, 46, 6) == 7);
+  assert(agenda.hit(149, 46, 6) == 8);
+  assert(agenda.hit(156, 46, 6) == -1);
+  assert(agenda.clamp_scroll(999, 120, 46, 6) == 30);
   agenda.clear();
-  agenda.append(1, false);
-  assert(agenda.rows() == 1 && agenda.row(0).event == 1);
+  assert(agenda.rows() == 0 && agenda.event_index(0) == -1);
 }
 
 static void week_spanning_events() {

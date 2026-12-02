@@ -5,7 +5,7 @@ description: Browse events from your Home Assistant calendars on an EspControl t
 
 # Family Calendar
 
-Add a **Family Calendar** card to open a full-screen calendar from your dashboard. You can combine up to eight Home Assistant calendars, browse a daily or multi-day timeline, see a month at a glance, and tap events for details.
+Add a **Family Calendar** card to open a full-screen calendar from your dashboard. You can combine up to eight Home Assistant calendars, browse a daily agenda or multi-day timeline, see a month at a glance, and tap events for details.
 
 ## Set up the card
 
@@ -27,13 +27,19 @@ Profile colours help identify events. An event assigned to several profiles appe
 | To do this | On the panel |
 | --- | --- |
 | Change view | Tap the layout icon to cycle through **Day → Multi Day → Month → Day**. Each view opens on the same date. |
-| Move forward or back | Swipe left or right across the grid, or tap an arrow. Day moves one date, Multi Day moves by the number of columns shown, and Month moves one month. |
-| Return to today | Tap the calendar icon between the arrows. Day and Multi Day also scroll back to the current time. |
+| Move forward or back | Swipe left or right across the calendar, or tap an arrow. Day moves one date, Multi Day moves by the number of columns shown, and Month moves one month. |
+| Return to today | Tap the calendar icon between the arrows. Day returns to the top of today’s agenda. Multi Day scrolls to the current time. |
 | Refresh events | Press and hold the layout icon. |
 
-### Day and Multi Day
+### Day
 
-Day shows one date on a timeline. Multi Day uses the same timeline with five columns by default on the 10-inch landscape panel. Set **Maximum days in Multi Day** in Card Settings to change how many dates fit. The **Automatic** starting view opens Multi Day on roomy landscape displays and Day on compact panels. Cards previously set to Week open Multi Day.
+Day opens a compact agenda. All-day events appear first, followed by appointments in start-time order. Each appointment has its own row with the title above the local start and end times. Events that overlap are individually tappable. Empty hours take up no space.
+
+Tap a row for details. If the agenda shows **More**, tap it to browse additional pages. Use the arrows to change pages, **Source** to switch calendars, or **Retry** if the calendar changed.
+
+### Multi Day
+
+Multi Day shows a timeline with five date columns by default on the 10-inch landscape panel. Set **Maximum days in Multi Day** in Card Settings to change how many dates fit. The **Automatic** starting view opens Multi Day on roomy landscape displays and Day on compact panels. Cards previously set to Week open Multi Day.
 
 Drag the timeline up or down to browse the hours. Flick to scroll further, then touch the timeline to stop it. The grid lines and labels mark whole hours. Each timed card spans its event’s start and end times, with a small gap inside the grid lines. Titles sit on the left, centred vertically, and wrap onto as many full lines as the card can show. Up to three overlapping events appear side by side.
 
@@ -41,11 +47,11 @@ The day headings and all-day events stay pinned above the hours. A multi-day all
 
 If you set a custom card background, past and upcoming events use that colour. Events happening now use the card’s **Active state colour**. Overlapping events each light up, and all-day events stay lit through their last day. Select **Global** to use the system on colour or **Custom** to pick a colour for this calendar.
 
-Tap an event for details. Tap a date heading in Multi Day to open its Day timeline, then tap the Day heading for a scrollable list of that date’s events. A crowded or very short event can also open the list. If the list shows **More**, tap it to browse additional pages. Use the arrows to change pages, **Source** to switch calendars, or **Retry** if the calendar changed. The back chevron returns to the previous screen.
+Tap an event for details, or tap a date heading to open that day’s agenda. Tapping a crowded or very short event also opens the agenda. The back chevron returns to the previous view.
 
 ### Month
 
-Today’s whole tile uses the calendar card’s active colour. On wider displays, each date shows up to two event names in small, coloured text. On compact displays, a count or dot marks dates with events. Tap a date to open its Day timeline, then tap the date heading to read the full event list.
+Today’s whole tile uses the calendar card’s active colour. On wider displays, each date shows up to two event names in small, coloured text. On compact displays, a count or dot marks dates with events. Tap any date to open its agenda.
 
 Weeks start on Monday by default. To put Sunday in the first column, choose **Sunday** under **Card Settings → Week starts on**.
 

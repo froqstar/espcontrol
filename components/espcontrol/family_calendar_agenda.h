@@ -4,49 +4,28 @@
 
 namespace espcontrol::family_calendar {
 
-enum class AgendaRowKind : uint8_t { EMPTY, ALL_DAY, TIMED, EVENT };
-
-struct AgendaRow {
-  AgendaRowKind kind{AgendaRowKind::EMPTY};
-  uint8_t event{0};
-};
-
 class DayAgenda {
  public:
-  void clear() { count_ = all_day_ = 0; }
-  void append(size_t event, bool all_day) {
-    if (count_ == events_.size() || event >= events_.size()) return;
-    events_[count_++] = event;
-    all_day_ += all_day;
+  void clear() { count_ = 0; }
+  void append(size_t event) {
+    if (count_ < events_.size() && event < events_.size()) events_[count_++] = event;
   }
-  int rows() const { return count_ + (all_day_ > 0) + (all_day_ > 0 && all_day_ < count_); }
-
-  AgendaRow row(int index) const {
-    if (index < 0 || index >= rows()) return {};
-    if (all_day_) {
-      if (index == 0) return {AgendaRowKind::ALL_DAY};
-      --index;
-      if (all_day_ < count_) {
-        if (index == all_day_) return {AgendaRowKind::TIMED};
-        if (index > all_day_) --index;
-      }
-    }
-    return {AgendaRowKind::EVENT, events_[index]};
-  }
+  int rows() const { return count_; }
+  int event_index(int row) const { return row >= 0 && row < count_ ? events_[row] : -1; }
 
   int clamp_scroll(int position, int viewport, int row_height, int gap) const {
     const int content = rows() * (row_height + gap) - gap;
     return std::clamp(position, 0, std::max(0, content - viewport));
   }
 
-  AgendaRow hit(int offset, int row_height, int gap) const {
+  int hit(int offset, int row_height, int gap) const {
     const int step = row_height + gap;
-    return offset >= 0 && offset % step < row_height ? row(offset / step) : AgendaRow{};
+    return offset >= 0 && offset % step < row_height ? event_index(offset / step) : -1;
   }
 
  private:
   std::array<uint8_t, CompactSnapshot::CAPACITY> events_{};
-  uint16_t count_{0}, all_day_{0};
+  uint16_t count_{0};
 };
 
 struct WeekSpan {

@@ -1,6 +1,6 @@
 # Native Family Calendar schedule layout
 
-The 10-inch landscape panel opens **Multi Day** when a card uses the **Automatic** start view. Start with five days on the 1280 × 800 display. Its default 30-minute scale keeps several hours visible while giving event labels room. Day uses a single timeline column. Saved Week and Schedule choices open Multi Day. Compact screens open **Day** automatically and display fewer columns in Multi Day.
+The 10-inch landscape panel opens **Multi Day** when a card uses the **Automatic** start view. Start with five days on the 1280 × 800 display. Its default 30-minute scale keeps several hours visible while giving event labels room. Day uses a compact agenda with one row per event. Saved Week and Schedule choices open Multi Day. Compact screens open **Day** automatically and display fewer columns in Multi Day.
 
 ```text
 ‹                                         ←   [today]   →   [view]   + Event
@@ -23,7 +23,7 @@ The toolbar, calendar grid, event details and editing controls share a rounded p
 - Place a card at its actual local start and end. Events that meet at an endpoint can reuse the same lane. Order simultaneous starts by longest duration, then by their stable order in the source list.
 - Show up to three side-by-side lanes in a day column. Keep lane widths consistent across each connected group of overlaps. An event becomes a full-width card again in the next group when it has no conflict.
 - Inset timed cards from the hour rules and both sides of their lane. Use the drawn card bounds for its hit area. Left-align the title and vertically centre as many complete lines as fit. The hourly ruler shows when events fall. Tapping a block opens its full title and exact start and end times.
-- Keep event counts out of the date heading. An ellipsis indicates incomplete calendar data. Tapping a crowded or very short event opens the event list. The date heading opens a single-day timeline, whose heading opens the same list. The agenda lists every available event independently and offers paging for dense sources.
+- Keep event counts out of the date heading. An ellipsis indicates incomplete calendar data. Tapping a crowded or very short event opens the event list. Tapping the date heading opens the agenda directly. The agenda lists every available event independently and offers paging for dense sources.
 - An overnight timed event continues into the next column. Mark the clipped edges and keep its real dates and times in details. All-day events occupy their own band and leave timed lanes available.
 
 ## All-day band
@@ -37,7 +37,7 @@ The toolbar, calendar grid, event details and editing controls share a rounded p
 
 Reuse the existing bounded event snapshot, Schedule lane assignment, and Day agenda. Draw the grid and event cards with LVGL primitives and calculate touch targets from the same geometry. Keep the all-day placements in fixed-size arrays and avoid one widget per event. After assigning lanes, measure each title at its available width, allowing for profile markers. Store the wrapped line count with the timed block or all-day span so scroll repaints can centre the title without measuring it again.
 
-Day and Multi Day follow a drag to the latest finger position at each display refresh. A quick flick glides briefly, and touching the timeline stops it. During a swipe, repaint the ruler, changed grid lines and affected timed cards. Keep the dashboard hidden under the full-screen calendar so background updates cannot force a full-panel repaint. Draw the dashboard background behind the live clock and status widgets while the dashboard is hidden. Closing the calendar restores the dashboard and its clock-bar title. Both views share the existing LVGL draw buffer.
+Multi Day follows a drag to the latest finger position at each display refresh. A quick flick glides briefly, and touching the timeline stops it. During a swipe, repaint the ruler, changed grid lines and affected timed cards. Keep the dashboard hidden under the full-screen calendar so background updates cannot force a full-panel repaint. Draw the dashboard background behind the live clock and status widgets while the dashboard is hidden. Closing the calendar restores the dashboard and its clock-bar title. The Day agenda uses the same LVGL draw buffer. It draws only visible rows and keeps one snapshot index per event. Each row shows the title above the local time range or all-day label.
 
 In the initial 1280 × 800 P4 V3 benchmark, the 31-event fixture took 325 ms per update at the median and 444 ms at the 95th percentile. Limiting the repaint to the scrolling content brought those figures to 50 ms and 53 ms across three runs. Each run started at 08:00 in Multi Day, advanced four minutes per update for 20 updates and reversed for 20. The timer included the synchronous LVGL refresh and panel transfer. Physical touch sampling and the delay between scripted updates were outside the measurement.
 
