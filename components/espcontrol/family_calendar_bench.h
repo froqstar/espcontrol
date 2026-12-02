@@ -11,6 +11,8 @@ enum class Drawing : uint32_t { IDLE, DRAWING, QUEUED, REFRESH_COMPLETE };
 enum class Transfer : uint32_t { IDLE, SUBMIT, WAIT, COMPLETE };
 
 void capture_boot();
+void capture_backtrace();
+void capture_log(const char *tag, const char *message);
 std::string previous_boot_report();
 void record(Calendar stage);
 void record(Drawing stage);
