@@ -82,6 +82,9 @@ struct View {
   int schedule_top{480}, schedule_scale{60}, schedule_now{-1};
   uint8_t multi_days{1}, schedule_limit{0}, schedule_band_rows{1};
   VerticalDrag drag;
+  int drag_origin_y{0}, drag_origin_minute{0}, drag_velocity{0};
+  uint32_t drag_sample_at{0};
+  bool timeline_pressed{false};
   bool use_12h{false}, roomy_grid{false}, wide_toolbar{false}, automatic_view{false}, diagnostics{false};
 #ifdef ESPCONTROL_FAMILY_CALENDAR_BENCH
   lv_display_t *bench_display{nullptr};
@@ -218,7 +221,10 @@ inline void bench_refresh_complete(lv_event_t *event) {
 }
 #endif
 
+inline void animate_scroll(void *, int32_t);
+
 inline void retire(View &view) {
+  lv_anim_delete(&view, animate_scroll);
   if (active() == &view) active() = nullptr;
   cancel_request(view);
   if (view.overlay) lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.overlay, true);
@@ -407,7 +413,14 @@ inline void scroll_schedule(View &view, int minute) {
   invalidate_schedule_scroll(view, previous);
 }
 
+inline void animate_scroll(void *owner, int32_t minute) {
+  auto &view = *static_cast<View *>(owner);
+  if (active() == &view && accepts_input(&view) && shows_timeline(view) && !view.choosing_view &&
+      !view.editor && !view.selection.open) scroll_schedule(view, minute);
+}
+
 inline void center_schedule(View &view) {
+  lv_anim_delete(&view, animate_scroll);
   const bool today = view.date.day <= view.today.day && view.today.day < view.date.day + timeline_days(view);
   const int now = today ? local_minute(std::time(nullptr)) : -1;
   view.schedule_now = now;
@@ -866,6 +879,7 @@ inline void pager_action(View &view, Action action) {
 inline void on_action(lv_event_t *event) {
   auto *view = active();
   if (!accepts_input(view) || view->editor) return;
+  lv_anim_delete(view, animate_scroll);
   const auto action = static_cast<Action>(reinterpret_cast<uintptr_t>(lv_event_get_user_data(event)));
   if (!view->time_valid && action != Action::BACK) return;
   if (action == Action::ADD || action == Action::EDIT || action == Action::DELETE)
@@ -987,7 +1001,10 @@ inline void draw_fill(lv_layer_t *layer, const lv_area_t &area, lv_color_t color
   lv_draw_rect_dsc_init(&rect);
   rect.bg_opa = LV_OPA_COVER;
   rect.bg_color = color;
-  rect.radius = radius;
+  const auto &clip = layer->_clip_area;
+  const bool flat = (clip.x1 >= area.x1 + radius && clip.x2 <= area.x2 - radius) ||
+                    (clip.y1 >= area.y1 + radius && clip.y2 <= area.y2 - radius);
+  rect.radius = flat ? 0 : radius;
   lv_draw_rect(layer, &rect, &area);
 }
 
@@ -1255,19 +1272,22 @@ inline void draw_schedule_card(const View &view, lv_layer_t *layer, const lv_are
     }
   }
   char caption[MAX_TITLE_BYTES + 8];
-  std::snprintf(caption, sizeof(caption), "%s%s", event.tentative ? "? " : "", title);
   const int time_line = lv_font_get_line_height(view.secondary_font);
   const bool has_time = !event.all_day && lv_area_get_height(&box) >= line + time_line + 6;
   const int title_height = lv_area_get_height(&box) >= line * 3 + 6 && lv_area_get_width(&box) < 140 ? 2 * line : line;
-  draw_text(layer, view.font, caption, {left, top, right, has_time ? top + title_height - 1 : box.y2 - 2},
-            text, LV_TEXT_ALIGN_LEFT);
-  if (has_time) {
+  const lv_area_t title_area{left, top, right, has_time ? top + title_height - 1 : box.y2 - 2};
+  if (intersects_clip(layer, title_area)) {
+    if (event.tentative) std::snprintf(caption, sizeof(caption), "? %s", title);
+    draw_text(layer, view.font, event.tentative ? caption : title, title_area, text, LV_TEXT_ALIGN_LEFT);
+  }
+  const lv_area_t time_area{left, top + title_height, box.x2 - 5, top + title_height + time_line - 1};
+  if (has_time && intersects_clip(layer, time_area)) {
     char first[20], last[20];
     format_time(first, sizeof(first), event.interval.start, view.use_12h);
     format_time(last, sizeof(last), event.interval.end, view.use_12h);
     std::snprintf(caption, sizeof(caption), "%s - %s", first, last);
     draw_text(layer, view.secondary_font, lv_area_get_width(&box) >= (view.use_12h ? 172 : 120) ? caption : first,
-              {left, top + title_height, box.x2 - 5, top + title_height + time_line - 1}, text, LV_TEXT_ALIGN_LEFT);
+              time_area, text, LV_TEXT_ALIGN_LEFT);
   }
 }
 
@@ -1453,16 +1473,47 @@ inline void drill_to_day(View &view, Date date, bool cached, bool agenda = false
 
 inline void on_schedule_touch(View &view, lv_event_code_t code, lv_point_t touch, const lv_area_t &area) {
   if (code == LV_EVENT_PRESSED) {
-    view.drag = {static_cast<int>(touch.y), touch.y >= area.y1 + schedule_header(view), false};
+    view.timeline_pressed = true;
+    const bool stopped = lv_anim_delete(&view, animate_scroll);
+    view.drag = {static_cast<int>(touch.y), touch.y >= area.y1 + schedule_header(view), stopped};
+    view.drag_origin_y = touch.y;
+    view.drag_origin_minute = view.schedule_top;
+    view.drag_sample_at = lv_tick_get();
+    view.drag_velocity = 0;
     return;
   }
-  if (code == LV_EVENT_PRESSING) {
-    const int delta = view.drag.distance(touch.y) * view.schedule_scale / view.row_height;
-    if (!delta) return;
+  if (!view.timeline_pressed || (code != LV_EVENT_PRESSING && code != LV_EVENT_RELEASED)) return;
+  const int delta = view.drag.distance(touch.y);
+  if (delta) {
+    // Measure from the press to preserve sub-minute movement between samples.
+    const int elapsed = std::max<uint32_t>(1, lv_tick_elaps(view.drag_sample_at));
+    view.drag_velocity = std::clamp(delta * 1000 / elapsed, -2000, 2000);
+    view.drag_sample_at = lv_tick_get();
     view.drag.last_y = touch.y;
-    return scroll_schedule(view, view.schedule_top + delta);
+    const int target = view.drag_origin_minute + (view.drag_origin_y - touch.y) * view.schedule_scale / view.row_height;
+    scroll_schedule(view, target);
+    if (target != view.schedule_top) {
+      view.drag_origin_minute = view.schedule_top;
+      view.drag_origin_y = touch.y;
+    }
   }
-  if (code != LV_EVENT_RELEASED || view.drag.moved || touch.y < area.y1 || touch.y > area.y2) return;
+  if (code == LV_EVENT_PRESSING) return;
+  view.timeline_pressed = false;
+  if (view.drag.moved) {
+    if (view.drag.tracking && lv_tick_elaps(view.drag_sample_at) < 100 && std::abs(view.drag_velocity) >= 250) {
+      const int travel = view.drag_velocity * view.schedule_scale / (7 * view.row_height);
+      lv_anim_t glide;
+      lv_anim_init(&glide);
+      lv_anim_set_var(&glide, &view);
+      lv_anim_set_exec_cb(&glide, animate_scroll);
+      lv_anim_set_values(&glide, view.schedule_top, view.schedule_top + travel);
+      lv_anim_set_duration(&glide, 280);
+      lv_anim_set_path_cb(&glide, lv_anim_path_ease_out);
+      lv_anim_start(&glide);
+    }
+    return;
+  }
+  if (touch.y < area.y1 || touch.y > area.y2) return;
   const int index = grid_index_at(touch.x - area.x1 - schedule_gutter(view),
                                  lv_area_get_width(&area) - schedule_gutter(view), timeline_days(view));
   if (index < 0) return;
@@ -1734,7 +1785,7 @@ inline bool configure_sources(View &view, std::string_view list, char delimiter)
 }
 
 // LVGL searches the active screen for the top opaque object before it paints the
-// separate modal layer. Mark the opaque timeline footprint there too, so a swipe
+// separate modal layer. Mark the opaque calendar footprint there too, so a swipe
 // doesn't also rasterize every dashboard card behind the calendar.
 inline void install_timeline_cover(View &view) {
   view.screen_cover = lv_obj_create(lv_screen_active());
@@ -1747,11 +1798,11 @@ inline void install_timeline_cover(View &view) {
   lv_obj_null_on_delete(&view.screen_cover);
   lv_obj_add_event_cb(view.screen_cover, [](lv_event_t *event) {
     auto &v = *static_cast<View *>(lv_event_get_user_data(event));
-    if (active() != &v || !shows_timeline(v) || v.choosing_view || !lv_obj_is_visible(v.date_grid)) return;
-    lv_area_t grid;
-    lv_obj_get_coords(v.date_grid, &grid);
+    if (active() != &v || !lv_obj_is_visible(v.overlay)) return;
+    lv_area_t bounds;
+    lv_obj_get_coords(v.overlay, &bounds);
     const auto &a = *lv_event_get_cover_area(event);
-    if (a.x1 >= grid.x1 && a.y1 >= grid.y1 && a.x2 <= grid.x2 && a.y2 <= grid.y2)
+    if (a.x1 >= bounds.x1 && a.y1 >= bounds.y1 && a.x2 <= bounds.x2 && a.y2 <= bounds.y2)
       lv_event_stop_processing(event);  // Keep LVGL's initial COVER answer for this opaque area.
   }, static_cast<lv_event_code_t>(LV_EVENT_COVER_CHECK | LV_EVENT_PREPROCESS), &view);
 }
@@ -1769,6 +1820,7 @@ inline bool initialize(View &view, bool fixture, CompactEventCache::Bank **warm 
   view.overlay = lv_obj_create(lv_layer_top());
   if (!view.overlay) return false;
   control_modal_style_overlay(view.overlay);
+  lv_obj_set_style_radius(view.overlay, 0, LV_PART_MAIN);
   lv_obj_set_style_bg_color(view.overlay, lv_color_hex(current_theme().background), LV_PART_MAIN);
   lv_obj_set_style_bg_opa(view.overlay, LV_OPA_COVER, LV_PART_MAIN);
   lvgl_flags::set<LV_OBJ_FLAG_CLICKABLE>(view.overlay, true);
