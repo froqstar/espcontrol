@@ -1,6 +1,9 @@
 import type { CardRegistry } from "../application/card_registry";
 import { cardContractAllowInSubpage, cardContractCardLabel, cardContractDefaultConfig } from "../generated/card_contract";
 import { configOptionValue, setConfigOptionValue } from "../model/config_primitives";
+import { CALENDAR_PROFILES, CALENDAR_SOURCE_PROFILES, MAX_CALENDAR_PROFILES,
+  calendarAssignmentAt, calendarProfileName, decodeCalendarProfiles, encodeCalendarProfiles,
+  type CalendarProfile } from "../model/family_calendar_profiles";
 
 const TYPE = "family_calendar";
 const SOURCES = "calendar_sources";
@@ -8,6 +11,7 @@ const START_VIEW = "calendar_view";
 const WEEK_START = "calendar_week_start";
 const SCHEDULE_DAYS = "calendar_schedule_days";
 const ADDITIONAL_LIMIT = 7;
+const PROFILE_COLOURS = ["438BE0", "B76ED6", "3D9E7C", "CC8144", "D76777", "7F82DA", "D49C42", "479BA7"];
 
 const PREFERENCES: Array<{ key: string; label: string; options: [string, string][] }> = [
   { key: START_VIEW, label: "Starting view", options: [["", "Automatic"], ["day", "Day"], ["week", "Week"], ["month", "Month"], ["schedule", "Schedule"]] },
@@ -38,6 +42,7 @@ export function registerFamilyCalendarCard(registry: CardRegistry, supported: ()
           domains: ["calendar"],
           placeholder: "calendar.family",
           requiredMessage: "Choose a Home Assistant calendar before saving.",
+          rerender: false,
         },
       });
       helpers.requireEntityDomain(primary.input, ["calendar"], "Choose a calendar entity (calendar.*).");
@@ -47,17 +52,113 @@ export function registerFamilyCalendarCard(registry: CardRegistry, supported: ()
       calendarFields.appendChild(additional);
       const inputs: HTMLInputElement[] = [];
       const initial = configOptionValue(button.options, SOURCES).split("|").filter(validCalendar);
-      const syncSources = () => {
-        const selected = new Set([primary.input.value.trim()]);
-        const entities: string[] = [];
-        for (const input of inputs) {
-          const value = input.value.trim();
-          if (!validCalendar(value) || selected.has(value)) continue;
-          selected.add(value);
-          entities.push(value);
-        }
-        button.options = setConfigOptionValue(button.options, SOURCES, entities.join("|"));
+      const profiles = decodeCalendarProfiles(configOptionValue(button.options, CALENDAR_PROFILES));
+      const storedAssignments = configOptionValue(button.options, CALENDAR_SOURCE_PROFILES);
+      const assignment = new Map<string, Set<CalendarProfile>>();
+      [primary.input.value, ...initial].forEach((entity, index) => {
+        const mask = calendarAssignmentAt(storedAssignments, index);
+        assignment.set(entity, new Set(profiles.filter((_, profile) => mask & (1 << profile))));
+      });
+      const group = helpers.disclosureSection("Family profiles", helpers.idPrefix + "calendar-profiles", false);
+      panel.appendChild(group.panel);
+      const profileRows = document.createElement("div");
+      const addProfile = document.createElement("button");
+      addProfile.type = "button";
+      addProfile.className = "sp-secondary-btn";
+      addProfile.textContent = "Add profile";
+      const sources = document.createElement("div");
+      group.section.append(profileRows, addProfile, sources);
+
+      const selectedCalendars = () => Array.from(new Set([primary.input, ...inputs]
+        .map(input => input.value.trim()).filter(validCalendar)));
+      const saveProfiles = () => {
+        const named = profiles.filter(profile => profile.name);
+        button.options = setConfigOptionValue(button.options, CALENDAR_PROFILES, encodeCalendarProfiles(named));
+        const masks = selectedCalendars().map(entity => named.reduce((mask, profile, index) =>
+          assignment.get(entity)?.has(profile) ? mask | (1 << index) : mask, 0));
+        button.options = setConfigOptionValue(button.options, CALENDAR_SOURCE_PROFILES,
+          masks.some(Boolean) ? masks.map(mask => mask.toString(16).padStart(2, "0")).join("") : "");
         helpers.saveField("options", button.options);
+      };
+      const renderAssignments = () => {
+        sources.replaceChildren();
+        selectedCalendars().forEach((entity, sourceIndex) => {
+          const section = document.createElement("fieldset");
+          section.className = "sp-calendar-profile-source";
+          const heading = document.createElement("legend");
+          heading.className = "sp-field-label";
+          heading.textContent = entity;
+          const access = document.createElement("div");
+          access.className = "sp-field-hint";
+          access.textContent = "Read-only";
+          section.append(heading, access);
+          const assigned = assignment.get(entity) || new Set<CalendarProfile>();
+          assignment.set(entity, assigned);
+          profiles.forEach((profile, index) => {
+            if (!profile.name) return;
+            const toggle = helpers.toggleRow(profile.name,
+              `${helpers.idPrefix}calendar-profile-source-${sourceIndex}-${index}`, assigned.has(profile));
+            toggle.input.addEventListener("change", () => {
+              if (toggle.input.checked) assigned.add(profile);
+              else assigned.delete(profile);
+              saveProfiles();
+            });
+            section.appendChild(toggle.row);
+          });
+          sources.appendChild(section);
+        });
+      };
+      const renderProfiles = () => {
+        profileRows.replaceChildren();
+        profiles.forEach((profile, index) => {
+          const id = `${helpers.idPrefix}calendar-profile-${index + 1}`;
+          const name = helpers.textField(`Profile ${index + 1} name`, `${id}-name`, profile.name, "e.g. Alex", "", false);
+          name.input.maxLength = 31;
+          name.input.addEventListener("change", () => {
+            name.input.value = profile.name = calendarProfileName(name.input.value);
+            saveProfiles();
+            renderAssignments();
+          });
+          const colour = document.createElement("input");
+          colour.type = "color";
+          colour.className = "sp-calendar-profile-colour";
+          colour.id = `${id}-colour`;
+          colour.value = `#${profile.colour}`;
+          colour.addEventListener("change", () => {
+            profile.colour = colour.value.slice(1).toUpperCase();
+            saveProfiles();
+          });
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "sp-secondary-btn";
+          remove.textContent = "Remove";
+          remove.setAttribute("aria-label", `Remove profile ${index + 1}`);
+          remove.addEventListener("click", () => {
+            profiles.splice(index, 1);
+            for (const assigned of assignment.values()) assigned.delete(profile);
+            saveProfiles();
+            renderProfiles();
+            renderAssignments();
+          });
+          const controls = document.createElement("div");
+          controls.className = "sp-color-row";
+          controls.append(helpers.fieldLabel(`Profile ${index + 1} colour`, colour.id), colour, remove);
+          profileRows.append(name.field, controls);
+        });
+        addProfile.disabled = profiles.length >= MAX_CALENDAR_PROFILES;
+      };
+      addProfile.addEventListener("click", () => {
+        if (profiles.length >= MAX_CALENDAR_PROFILES) return;
+        const colour = PROFILE_COLOURS.find(colour => !profiles.some(profile => profile.colour === colour)) || PROFILE_COLOURS[0]!;
+        profiles.push({ name: "", colour });
+        renderProfiles();
+        profileRows.querySelector<HTMLInputElement>(`#${helpers.idPrefix}calendar-profile-${profiles.length}-name`)?.focus();
+      });
+      const syncSources = () => {
+        button.options = setConfigOptionValue(button.options, SOURCES, selectedCalendars()
+          .filter(entity => entity !== primary.input.value.trim()).join("|"));
+        saveProfiles();
+        renderAssignments();
       };
       const addSource = (value: string) => {
         const extra = helpers.renderCardEntityField(additional, button, helpers, {
@@ -81,6 +182,8 @@ export function registerFamilyCalendarCard(registry: CardRegistry, supported: ()
       initial.slice(0, ADDITIONAL_LIMIT).forEach(addSource);
       if (inputs.length < ADDITIONAL_LIMIT) addSource("");
       primary.input.addEventListener("change", syncSources);
+      renderProfiles();
+      renderAssignments();
 
       for (const { key, label, options } of PREFERENCES) {
         helpers.renderCardModeSelector(panel, button, helpers, {

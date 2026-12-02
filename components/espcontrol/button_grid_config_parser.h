@@ -16,6 +16,7 @@
 #include "media_control_tabs.h"
 #include "button_grid_string.h"
 #include "config_field_decode.h"
+#include "family_calendar_profiles.h"
 #include "sensor_colour_casefold_generated.h"
 #include "display_utf8_case.h"
 #include "ha_state_limits.h"
@@ -1632,6 +1633,8 @@ inline ParsedCfg normalize_parsed_cfg(ParsedCfg p) {
     const auto view = cfg_option_value(p.options, "calendar_view");
     const auto week_start = cfg_option_value(p.options, "calendar_week_start");
     const auto schedule_days = cfg_option_value(p.options, "calendar_schedule_days");
+    const auto profiles = cfg_option_value(p.options, "calendar_profiles");
+    const auto assignments = cfg_option_value(p.options, "calendar_source_profiles");
     p.icon = p.icon_on = "Auto";
     p.sensor.clear();
     p.unit.clear();
@@ -1649,6 +1652,11 @@ inline ParsedCfg normalize_parsed_cfg(ParsedCfg p) {
     if (week_start == "sunday") append("calendar_week_start", week_start);
     if (schedule_days.size() == 1 && schedule_days[0] >= '1' && schedule_days[0] <= '7')
       append("calendar_schedule_days", schedule_days);
+    espcontrol::family_calendar::CalendarProfiles configured_profiles;
+    if (!profiles.empty() && configured_profiles.load(profiles, assignments)) {
+      append("calendar_profiles", encode_compact_field(profiles));
+      if (espcontrol::family_calendar::valid_profile_assignments(assignments)) append("calendar_source_profiles", assignments);
+    }
   } else if (p.type == "flights") {
     const auto area = cfg_option_value(p.options, "area");
     const bool sensor_title = cfg_option_value(p.options, "title_source") == "sensor";

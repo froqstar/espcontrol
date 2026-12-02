@@ -517,6 +517,9 @@ export function createWebStyles(dragAnimation: boolean): string {
         ".sp-disclosure-chevron{display:inline-flex;width:20px;height:20px;color:var(--text3);transition:transform .25s ease;flex-shrink:0}" +
         ".sp-disclosure-chevron svg{width:100%;height:100%}" +
         ".sp-disclosure-body{display:none;padding:15px 14px 14px}" +
+        ".sp-calendar-profile-source{min-width:0;margin:14px 0 0;padding:4px 12px 10px;border:1px solid var(--border);border-radius:var(--action-r)}" +
+        ".sp-calendar-profile-source legend{overflow-wrap:anywhere}" +
+        ".sp-calendar-profile-colour{width:48px;height:40px;padding:2px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--action-r)}" +
         ".sp-disclosure-body.sp-weather-source-fields{padding-bottom:28px}" +
         ".sp-media-card-settings .sp-disclosure-body{padding:14px}" +
         ".sp-disclosure.sp-open .sp-disclosure-chevron{transform:rotate(180deg)}" +

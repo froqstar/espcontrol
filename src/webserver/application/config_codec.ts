@@ -1,4 +1,5 @@
 import { childPageKey, pageDepth, parentPageKey } from "../model/page_keys";
+import { CALENDAR_PROFILES, CALENDAR_SOURCE_PROFILES, decodeCalendarProfiles, validCalendarAssignments } from "../model/family_calendar_profiles";
 import { state } from "../state/app_instance";
 import * as EspControlModel from "../model";
 import {
@@ -553,6 +554,12 @@ export function createConfigCodecFeature(
         }
         if (weekStart === "sunday") normalized = setConfigOptionValue(normalized, "calendar_week_start", weekStart);
         if (/^[1-7]$/.test(scheduleDays)) normalized = setConfigOptionValue(normalized, "calendar_schedule_days", scheduleDays);
+        const profiles = configOptionValue(options, CALENDAR_PROFILES);
+        if (decodeCalendarProfiles(profiles).length) {
+            normalized = setConfigOptionValue(normalized, CALENDAR_PROFILES, profiles);
+            const assignments = configOptionValue(options, CALENDAR_SOURCE_PROFILES);
+            if (validCalendarAssignments(assignments)) normalized = setConfigOptionValue(normalized, CALENDAR_SOURCE_PROFILES, assignments);
+        }
         return normalized;
     }
     function buttonConfigFields(this: any, b?: any) {

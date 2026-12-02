@@ -17,6 +17,7 @@ const {
   encodePanelConfig,
   activeCardColor,
   decodeConfigField,
+  configOptionValue,
 } = loadTypeScriptModule(path.join(ROOT, "src", "webserver", "model", "index.ts"));
 const { convertNativeV1ToV2, convertNativeV2ToV1, encodePanelPageDocument, decodePanelPageDocument, panelPageDocumentDepth } = loadTypeScriptModule(
   path.join(ROOT, "src", "webserver", "model", "panel_config_conversion.ts"),
@@ -6576,6 +6577,7 @@ async function assertFamilyCalendarEditor(browser, testCase) {
   for (const advertised of [undefined, true]) {
     const nativeState = nativeConfigState(testCase.slug);
     nativeState.familyCalendar = advertised;
+    nativeState.maxRecordBodyBytes = 4096;
     const context = await browser.newContext({ viewport: testCase.viewport });
     await installRoutes(context, testCase.slug, { nativeState });
     try {
@@ -6604,17 +6606,34 @@ async function assertFamilyCalendarEditor(browser, testCase) {
       await page.getByRole("button", { name: "Card Settings", exact: true }).click();
       await page.getByLabel("Week starts on", { exact: true }).selectOption("sunday");
       await page.getByLabel("Maximum days in Schedule", { exact: true }).selectOption("3");
+      const profileDisclosure = page.getByRole("button", { name: "Family profiles", exact: true });
+      const addProfile = page.getByRole("button", { name: "Add profile", exact: true });
+      const family = page.getByRole("group", { name: "calendar.family", exact: true });
+      const school = page.getByRole("group", { name: "calendar.school", exact: true });
+      await profileDisclosure.click();
+      await addProfile.click();
+      await page.getByLabel("Profile 1 name", { exact: true }).fill("Alex | home");
+      await page.getByLabel("Profile 1 name", { exact: true }).press("Tab");
+      await addProfile.click();
+      await page.getByLabel("Profile 2 name", { exact: true }).fill("Sam");
+      await page.getByLabel("Profile 2 name", { exact: true }).press("Tab");
+      await page.getByLabel("Profile 1 colour", { exact: true }).fill("#a428ed");
+      await family.getByText("Alex | home", { exact: true }).click();
+      await school.getByText("Alex | home", { exact: true }).click();
+      await school.getByText("Sam", { exact: true }).click();
       await page.locator(".sp-settings-modal .sp-save-btn").click();
       await waitForNativeState(nativeState, () => nativeState.puts.length > 0, "Family Calendar save");
-      const fields = Object.values(nativeState.document.buttons).map(value => value.startsWith("~")
-        ? value.slice(1).split(",").map(decodeConfigField) : value.split(";"));
-      const saved = fields.find(fields => fields[6] === "family_calendar");
+      const storedFields = () => Object.values(nativeState.document.buttons).map(value => value.startsWith("~")
+        ? value.slice(1).split(",").map(decodeConfigField) : value.split(";")).find(fields => fields[6] === "family_calendar");
+      const saved = storedFields();
       assert(saved, "Family Calendar is stored as a separate card type");
       assert.strictEqual(saved[0], "calendar.family");
       assert(saved[8].includes("calendar_sources=calendar.school%7Ccalendar.work"), saved[8]);
       assert(saved[8].includes("calendar_view=schedule"), saved[8]);
       assert(saved[8].includes("calendar_week_start=sunday"), saved[8]);
       assert(saved[8].includes("calendar_schedule_days=3"), saved[8]);
+      assert.strictEqual(configOptionValue(saved[8], "calendar_profiles"), "A428ED:Alex %7C home|B76ED6:Sam");
+      assert.strictEqual(configOptionValue(saved[8], "calendar_source_profiles"), "010300");
       await page.reload({ waitUntil: "domcontentloaded" });
       await page.waitForSelector("#sp-app");
       await seedNativeDocument(page, nativeState);
@@ -6627,6 +6646,18 @@ async function assertFamilyCalendarEditor(browser, testCase) {
       await page.getByRole("button", { name: "Card Settings", exact: true }).click();
       assert.strictEqual(await page.getByLabel("Week starts on", { exact: true }).inputValue(), "sunday");
       assert.strictEqual(await page.getByLabel("Maximum days in Schedule", { exact: true }).inputValue(), "3");
+      await profileDisclosure.click();
+      assert.strictEqual(await page.getByLabel("Profile 1 name", { exact: true }).inputValue(), "Alex | home");
+      assert.strictEqual(await page.getByLabel("Profile 1 colour", { exact: true }).inputValue(), "#a428ed");
+      assert(await family.getByRole("checkbox", { name: "Alex | home", exact: true }).isChecked());
+      assert(!await family.getByRole("checkbox", { name: "Sam", exact: true }).isChecked());
+      assert(await school.getByRole("checkbox", { name: "Alex | home", exact: true }).isChecked());
+      assert(await school.getByRole("checkbox", { name: "Sam", exact: true }).isChecked());
+      await page.getByRole("button", { name: "Remove profile 1", exact: true }).click();
+      await page.locator(".sp-settings-modal .sp-save-btn").click();
+      await waitForNativeState(nativeState, () => nativeState.puts.length > 1, "Remove calendar profile");
+      assert.strictEqual(configOptionValue(storedFields()[8], "calendar_profiles"), "B76ED6:Sam");
+      assert.strictEqual(configOptionValue(storedFields()[8], "calendar_source_profiles"), "000100");
     } finally {
       await context.close();
     }

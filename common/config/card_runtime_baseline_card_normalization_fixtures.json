@@ -30,6 +30,21 @@
     }
   },
   {
+    "name": "family_calendar: shared calendar profiles",
+    "input": "~calendar.family,,Auto,Auto,,,family_calendar,,calendar_sources%3Dcalendar.school%2Ccalendar_profiles%3D438BE0%253AAlex%20%25257C%20home%257CB76ED6%253ASam%2Ccalendar_source_profiles%3D0103",
+    "expected": {
+      "entity": "calendar.family",
+      "label": "",
+      "icon": "Auto",
+      "icon_on": "Auto",
+      "sensor": "",
+      "unit": "",
+      "type": "family_calendar",
+      "precision": "",
+      "options": "calendar_sources=calendar.school,calendar_profiles=438BE0%3AAlex %257C home%7CB76ED6%3ASam,calendar_source_profiles=0103"
+    }
+  },
+  {
     "name": "flights: current in area",
     "input": "~sensor.flightradar24_current_in_area,Current%20in%20area,Travel,Auto,,,flights,,",
     "expected": {

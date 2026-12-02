@@ -4501,6 +4501,18 @@ export const CARD_CONTRACT_CARDS: Readonly<Record<string, CardTypeSpec>> = {
         ],
         "defaultValue": "",
         "omitDefault": true
+      },
+      {
+        "name": "calendar_profiles",
+        "label": "Family profiles",
+        "kind": "text",
+        "omitDefault": true
+      },
+      {
+        "name": "calendar_source_profiles",
+        "label": "Calendar profile assignments",
+        "kind": "text",
+        "omitDefault": true
       }
     ],
     "normalization": {
@@ -4541,7 +4553,9 @@ export const CARD_CONTRACT_CARDS: Readonly<Record<string, CardTypeSpec>> = {
         "calendar_sources",
         "calendar_view",
         "calendar_week_start",
-        "calendar_schedule_days"
+        "calendar_schedule_days",
+        "calendar_profiles",
+        "calendar_source_profiles"
       ]
     },
     "default": {
@@ -5279,7 +5293,9 @@ export const CARD_CONTRACT_OPTION_NAMES: Readonly<Record<string, string>> = {
   "active_color": "active_color",
   "alarm_card_type": "alarm_card_type",
   "area": "area",
+  "calendar_profiles": "calendar_profiles",
   "calendar_schedule_days": "calendar_schedule_days",
+  "calendar_source_profiles": "calendar_source_profiles",
   "calendar_sources": "calendar_sources",
   "calendar_view": "calendar_view",
   "calendar_week_start": "calendar_week_start",

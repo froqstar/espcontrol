@@ -4,6 +4,7 @@
 #include <ctime>
 
 #include "family_calendar_cache.h"
+#include "family_calendar_profiles.h"
 #include "family_calendar_schedule.h"
 
 using namespace espcontrol::family_calendar;
@@ -282,6 +283,36 @@ static void schedule_timeline() {
   assert(timeline.blocks[4].lane == 0 && timeline.blocks[4].lanes == 1);
 }
 
+static void profile_assignments() {
+  CalendarProfiles profiles;
+  assert(profiles.load("438BE0:Élodie%7CAlex|B76ED6:Sam", "010300ff"));
+  assert(profiles.count == 2 && profiles.mask() == 3);
+  assert(std::strcmp(profiles.entries[0].name, "Élodie|Alex") == 0 && profiles.entries[0].colour == 0x438BE0);
+  assert(profiles.sources[0] == 1 && profiles.sources[1] == 3 && profiles.sources[2] == 0 && profiles.sources[3] == 3);
+  assert(profiles.first(2) == &profiles.entries[1]);
+
+  EventRangeCache<EventSnapshot<8, 200>> cache;
+  const auto date = civil_date(2026, 12, 2);
+  const auto window = view_window(date, CalendarView::DAY, true);
+  const auto slice = window.slice_for(date);
+  for (size_t source = 0; source < 3; ++source) {
+    assert(cache.accept(window, slice, source, profiles.sources[source],
+        "FC1C\n2026-12-02|2026-12-03|-|Family event\n.", 1) == Coverage::COMPLETE);
+  }
+  assert(visible(cache, date, {1, false}) == 2);
+  assert(visible(cache, date, {2, false}) == 1);
+  assert(visible(cache, date, {3, false}) == 2);
+  assert(visible(cache, date, {0, true}) == 1);
+  assert(visible(cache, date, {0, false}) == 0);
+  assert(visible(cache, date) == 3);
+
+  assert(!profiles.load("438BE0:Valid|bogus:Wrong", "0201"));
+  assert(profiles.mask() == 0 && profiles.sources[0] == 0);
+  assert(!profiles.load("438BE0:Broken%0Aname", "01"));
+  assert(profiles.load("438BE0:Alex", "0Z"));
+  assert(profiles.sources[0] == 0);
+}
+
 int main() {
   civil_dates_and_instants();
   local_days();
@@ -292,4 +323,5 @@ int main() {
   capacity_reports_partial();
   month_range_cache();
   schedule_timeline();
+  profile_assignments();
 }

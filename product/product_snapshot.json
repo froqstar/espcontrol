@@ -6843,6 +6843,18 @@
             ],
             "defaultValue": "",
             "omitDefault": true
+          },
+          {
+            "name": "calendar_profiles",
+            "label": "Family profiles",
+            "kind": "text",
+            "omitDefault": true
+          },
+          {
+            "name": "calendar_source_profiles",
+            "label": "Calendar profile assignments",
+            "kind": "text",
+            "omitDefault": true
           }
         ],
         "normalization": {
@@ -6883,7 +6895,9 @@
             "calendar_sources",
             "calendar_view",
             "calendar_week_start",
-            "calendar_schedule_days"
+            "calendar_schedule_days",
+            "calendar_profiles",
+            "calendar_source_profiles"
           ]
         },
         "default": {

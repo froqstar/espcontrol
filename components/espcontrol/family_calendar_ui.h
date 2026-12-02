@@ -4,18 +4,19 @@
 #include <new>
 
 #include "family_calendar_cache.h"
+#include "family_calendar_profiles.h"
 #include "family_calendar_schedule.h"
 
 namespace espcontrol::family_calendar::ui {
 
 constexpr size_t MAX_ROWS = 10, NO_EVENT = SIZE_MAX;
-enum class Action : uint8_t { BACK, PREVIOUS, TODAY, NEXT, EARLIER, LATER, SWITCH_VIEW };
+enum class Action : uint8_t { BACK, PREVIOUS, TODAY, NEXT, EARLIER, LATER, SWITCH_VIEW, FILTER };
 enum class ReadState { READY, LOADING, PARTIAL, STALE, UNAVAILABLE };
 
 struct Row {
   lv_obj_t *button{nullptr}, *label{nullptr};
   size_t index{NO_EVENT};
-  char text[MAX_TITLE_BYTES + 36]{};
+  char text[MAX_TITLE_BYTES + MAX_PROFILE_NAME_BYTES + 44]{};
 };
 
 struct WeekDay {
@@ -40,12 +41,15 @@ struct View {
   const lv_font_t *font{nullptr};
   std::array<std::string_view, MAX_SOURCES> sources;
   char source_names[MAX_SOURCES][97]{};
+  CalendarProfiles profiles;
+  ProfileFilter filter;
   void *owner{nullptr};
   bool (*input_allowed)(void *){nullptr};
   void (*request_close)(void *){nullptr};
   lv_obj_t *overlay{nullptr}, *heading{nullptr}, *detail{nullptr};
   lv_obj_t *earlier{nullptr}, *later{nullptr}, *read_status{nullptr};
   lv_obj_t *date_grid{nullptr}, *mode_label{nullptr}, *earlier_label{nullptr}, *later_label{nullptr};
+  lv_obj_t *filter_button{nullptr}, *filter_label{nullptr};
   lv_timer_t *timeout{nullptr};
   uint32_t request{0}, last_read{0};
   uint8_t source_count{0}, source_index{0}, slice{0}, slices_remaining{0};
@@ -55,8 +59,8 @@ struct View {
   uint8_t schedule_days{1}, schedule_limit{MAX_SLICE_DAYS};
   bool schedule_touch{false}, schedule_dragged{false};
   bool use_12h{false}, wide_week{false}, automatic_view{false}, diagnostics{false};
-  bool time_valid{true}, monday{true};
-  char heading_text[96]{}, detail_text[MAX_TITLE_BYTES + 48]{};
+  bool time_valid{true}, monday{true}, filter_open{false};
+  char heading_text[96]{}, detail_text[MAX_TITLE_BYTES + 170 + MAX_PROFILES * (MAX_PROFILE_NAME_BYTES + 2)]{};
   WeekDay week[7];
   MonthCell month[MAX_VIEW_DAYS];
   ScheduleDay schedule[MAX_SLICE_DAYS];
@@ -70,6 +74,25 @@ inline View *&active() {
 
 inline bool accepts_input(const View *view) {
   return view && (!view->input_allowed || view->input_allowed(view->owner));
+}
+
+inline bool filtering(const View &view) {
+  const auto valid = view.profiles.mask();
+  return (view.filter.selected & valid) != valid || !view.filter.unassigned;
+}
+
+inline const Profile *display_profile(const View &view, const Event &event) {
+  return view.profiles.first(event.profiles & view.filter.selected);
+}
+
+inline const char *profile_caption(const View &view, const Event &event, const char *title,
+                                   char (&buffer)[MAX_TITLE_BYTES + 33]) {
+  const auto *profile = display_profile(view, event);
+  if (!profile) return title;
+  const auto first = static_cast<unsigned char>(profile->name[0]);
+  const int bytes = first < 0x80 ? 1 : first < 0xe0 ? 2 : first < 0xf0 ? 3 : 4;
+  std::snprintf(buffer, sizeof(buffer), "[%.*s] %s", bytes, profile->name, title);
+  return buffer;
 }
 
 template<typename T> T *allocate() {
@@ -148,9 +171,11 @@ inline void format_time(char *out, size_t size, int64_t seconds, bool use_12h) {
 }
 
 inline void populate_fixture(View &view) {
+  view.profiles.load("438BE0:Family|B76ED6:School", "");
   Event event;
   event.interval = {view.today.day, view.today.day + 2};
   event.all_day = true;
+  event.profiles = 3;
   view.fixture->append(event, "Family visit");
   event.all_day = false;
   constexpr const char *titles[] = {"Swim practice", "School pickup", "Food shop"};
@@ -159,6 +184,7 @@ inline void populate_fixture(View &view) {
     for (int index = 0; index < (day == 0 ? 24 : 3); ++index) {
       const auto start = range.start + 8 * 3600 + index * 1800;
       event.interval = {start, start + (index % 2 == 0 ? 1800 : 3600)};
+      event.profiles = index % 3;
       view.fixture->append(event, titles[index % 3]);
     }
   }
@@ -192,8 +218,8 @@ inline ReadState coverage(const View &view) {
 
 template<typename Visit>
 size_t day_rows(const View &view, LocalDay day, size_t offset, size_t limit, Visit visit) {
-  return view.cache ? view.cache->day_rows(day, {}, offset, limit, visit) :
-      view.fixture ? view.fixture->day_rows(day, {}, offset, limit, visit) : 0;
+  return view.cache ? view.cache->day_rows(day, view.filter, offset, limit, visit) :
+      view.fixture ? view.fixture->day_rows(day, view.filter, offset, limit, visit) : 0;
 }
 
 template<typename Visit>
@@ -279,8 +305,24 @@ inline void render(View &view) {
     std::snprintf(view.heading_text, sizeof(view.heading_text), "%d %s %d", date.day,
                   calendar_month_name(date.month), date.year);
   }
-  lv_label_set_text_static(view.heading, view.time_valid ? view.heading_text : espcontrol_i18n("Family Calendar"));
+  lv_label_set_text_static(view.heading, view.filter_open ? espcontrol_i18n("Filter") :
+      view.time_valid ? view.heading_text : espcontrol_i18n("Family Calendar"));
   lv_label_set_text_static(view.mode_label, espcontrol_i18n(schedule ? "Day" : month ? "Schedule" : week ? "Month" : "Week"));
+  const bool detail_open = view.selected != NO_EVENT;
+  lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.filter_button, !view.time_valid || detail_open || (!view.cache && !view.fixture));
+  lv_label_set_text_static(view.filter_label, espcontrol_i18n(view.filter_open ? "Done" : "Filter"));
+  lv_obj_set_style_border_width(view.filter_button, filtering(view) ? 2 : 0, LV_PART_MAIN);
+  if (view.filter_open) {
+    lv_obj_set_height(view.date_grid, view.pane_bottom - PANE_TOP);
+    lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.date_grid, false);
+    lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.earlier, true);
+    lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.later, true);
+    for (size_t i = 0; i < view.rows_visible; ++i)
+      lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.rows[i].button, true);
+    lv_label_set_text_static(view.detail, "");
+    lv_obj_invalidate(view.date_grid);
+    return;
+  }
   if (!view.time_valid || (!view.cache && !view.fixture)) {
     lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.date_grid, true);
     lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.earlier, true);
@@ -291,9 +333,8 @@ inline void render(View &view) {
                                                          "Waiting for time"));
     return;
   }
-  const bool detail_open = view.selected != NO_EVENT;
   const auto &events = view.cache ? view.cache->snapshot() : *view.fixture;
-  const auto state = coverage(view);
+  const auto state = view.slices_remaining ? ReadState::LOADING : coverage(view);
   const bool grid_only = schedule || month || (week && view.wide_week);
   const int list_top = PANE_TOP + (week && !grid_only ? view.week_header + ROW_GAP : 0);
   const size_t page_size = std::min(view.rows_visible,
@@ -316,7 +357,11 @@ inline void render(View &view) {
     char time[32];
     if (event.all_day) std::snprintf(time, sizeof(time), "%s", espcontrol_i18n("All day"));
     else format_time(time, sizeof(time), event.interval.start, view.use_12h);
-    std::snprintf(row.text, sizeof(row.text), "%s   %s", time, title);
+    const auto *profile = display_profile(view, event);
+    if (profile) std::snprintf(row.text, sizeof(row.text), "%s   [%s]  %s", time, profile->name, title);
+    else std::snprintf(row.text, sizeof(row.text), "%s   %s", time, title);
+    lv_obj_set_style_border_width(row.button, profile ? 4 : 0, LV_PART_MAIN);
+    if (profile) lv_obj_set_style_border_color(row.button, lv_color_hex(profile->colour), LV_PART_MAIN);
     lv_label_set_text_static(row.label, row.text);
     lv_obj_set_y(row.button, list_top + (rows - 1) * (view.row_height + ROW_GAP));
     lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(row.button, false);
@@ -342,12 +387,18 @@ inline void render(View &view) {
     case ReadState::STALE: status = espcontrol_i18n("Calendar may be out of date"); break;
     case ReadState::UNAVAILABLE: status = espcontrol_i18n("Calendar unavailable"); break;
   }
+  const bool grid_no_matches = filtering(view) && (month ?
+      std::none_of(view.month, view.month + view.window.range.days, [](const MonthCell &cell) { return cell.total; }) :
+      schedule && std::none_of(view.schedule, view.schedule + view.schedule_days,
+          [](const ScheduleDay &day) { return day.count || day.all_day; }));
+  if (state == ReadState::READY && grid_no_matches) status = espcontrol_i18n("No matching events");
   lv_label_set_text_static(view.read_status, status);
   if (!detail_open) {
     const bool empty = (month || schedule) ? false : grid_only ? std::none_of(std::begin(view.week), std::end(view.week),
         [](const WeekDay &day) { return day.total != 0; }) : remaining == 0;
     lv_obj_set_y(view.detail, grid_only ? PANE_TOP + view.week_header + ROW_GAP : list_top);
-    lv_label_set_text_static(view.detail, state == ReadState::READY && empty ? espcontrol_i18n("No events") : "");
+    lv_label_set_text_static(view.detail, state == ReadState::READY && empty ?
+        espcontrol_i18n(filtering(view) ? "No matching events" : "No events") : "");
     return;
   }
   lv_obj_set_y(view.detail, PANE_TOP);
@@ -360,6 +411,17 @@ inline void render(View &view) {
     format_time(start, sizeof(start), event.interval.start, view.use_12h);
     format_time(end, sizeof(end), event.interval.end, view.use_12h);
     std::snprintf(view.detail_text, sizeof(view.detail_text), "%s\n%s – %s", title, start, end);
+  }
+  const auto append_line = [&](const char *text) {
+    const auto used = std::strlen(view.detail_text);
+    if (used + 1 < sizeof(view.detail_text))
+      std::snprintf(view.detail_text + used, sizeof(view.detail_text) - used, "\n%s", text);
+  };
+  for (uint8_t index = 0; index < view.profiles.count; ++index)
+    if (event.profiles & (1u << index)) append_line(view.profiles.entries[index].name);
+  if (event.source < view.source_count) {
+    append_line(view.source_names[event.source]);
+    append_line(espcontrol_i18n("Read-only"));
   }
   lv_label_set_text_static(view.detail, view.detail_text);
 }
@@ -413,7 +475,8 @@ inline void accept(uint32_t call, uint32_t connection, const esphome::api::Actio
     const auto *payload = json["response"].as<const char *>();
     const auto size = payload ? strnlen(payload, MAX_RESPONSE_BYTES + 1) : 0;
     if (size && size <= MAX_RESPONSE_BYTES) {
-      succeeded = view->cache->accept(view->window, view->slice, view->source_index, 0, {payload, size},
+      succeeded = view->cache->accept(view->window, view->slice, view->source_index,
+                                     view->profiles.sources[view->source_index], {payload, size},
                                      std::time(nullptr)) != Coverage::MALFORMED;
       if (succeeded) view->selected = NO_EVENT;
     }
@@ -489,6 +552,14 @@ inline void on_action(lv_event_t *event) {
   if (!accepts_input(view)) return;
   const auto action = static_cast<Action>(reinterpret_cast<uintptr_t>(lv_event_get_user_data(event)));
   if (!view->time_valid && action != Action::BACK) return;
+  if (action == Action::FILTER) {
+    view->filter_open = !view->filter_open;
+    return render(*view);
+  }
+  if (view->filter_open) {
+    view->filter_open = false;
+    if (action == Action::BACK) return render(*view);
+  }
   if (action == Action::BACK && view->selected == NO_EVENT) {
     if (view->return_view == CalendarView::DAY) {
       if (view->request_close) return view->request_close(view->owner);
@@ -506,6 +577,7 @@ inline void on_action(lv_event_t *event) {
   const int step = schedule ? view->schedule_days : view->mode == CalendarView::WEEK ? 7 : 1;
   switch (action) {
     case Action::BACK: break;
+    case Action::FILTER: break;
     case Action::PREVIOUS:
       view->date = view->mode == CalendarView::MONTH ? move_month(view->date, -1) : Date{view->date.day - step};
       view->offset = 0;
@@ -562,6 +634,26 @@ inline void draw_text(lv_layer_t *layer, const lv_font_t *font, const char *text
   label.color = color;
   label.align = alignment;
   lv_draw_label(layer, &label, &area);
+}
+
+inline void draw_fill(lv_layer_t *layer, const lv_area_t &area, lv_color_t color, int radius = 0) {
+  lv_draw_rect_dsc_t rect;
+  lv_draw_rect_dsc_init(&rect);
+  rect.bg_opa = LV_OPA_COVER;
+  rect.bg_color = color;
+  rect.radius = radius;
+  lv_draw_rect(layer, &rect, &area);
+}
+
+inline void draw_event_title(const View &view, lv_layer_t *layer, const Event &event, const char *title,
+                             lv_area_t area, lv_color_t colour) {
+  const auto *profile = display_profile(view, event);
+  if (profile && lv_area_get_width(&area) > 12) {
+    draw_fill(layer, {area.x1, area.y1, area.x1 + 2, area.y2}, lv_color_hex(profile->colour));
+    area.x1 += 5;
+  }
+  char caption[MAX_TITLE_BYTES + 33];
+  draw_text(layer, view.font, profile_caption(view, event, title, caption), area, colour, LV_TEXT_ALIGN_LEFT);
 }
 
 inline int month_header(const View &view) { return lv_font_get_line_height(view.font) + 4; }
@@ -633,8 +725,9 @@ inline void draw_month(const View &view, lv_layer_t *layer, const lv_area_t &are
       const int titles = std::min<int>(cell.total, std::min<int>(std::size(cell.events), lines));
       for (int row = 0; row < titles; ++row) {
         const int row_y = y + (row + 1) * line;
-        const auto *title = events.title(events.event(cell.events[row]));
-        draw_text(layer, view.font, title, {left + 4, row_y, right - 4, row_y + line - 1}, color, LV_TEXT_ALIGN_LEFT);
+        const auto &event = events.event(cell.events[row]);
+        draw_event_title(view, layer, event, events.title(event),
+                         {left + 4, row_y, right - 4, row_y + line - 1}, color);
       }
       if (cell.total > titles || !cell.complete) {
         if (cell.complete) std::snprintf(text, sizeof(text), "+%d", cell.total - titles);
@@ -671,15 +764,6 @@ inline bool schedule_box(const View &view, const lv_area_t &column, const Schedu
          crowded ? column.x2 - 1 : column.x1 + (block.lane + 1) * width / block.lanes - 1,
          std::min<int32_t>(end, column.y2)};
   return true;
-}
-
-inline void draw_fill(lv_layer_t *layer, const lv_area_t &area, lv_color_t color, int radius = 0) {
-  lv_draw_rect_dsc_t rect;
-  lv_draw_rect_dsc_init(&rect);
-  rect.bg_opa = LV_OPA_COVER;
-  rect.bg_color = color;
-  rect.radius = radius;
-  lv_draw_rect(layer, &rect, &area);
 }
 
 inline void draw_schedule(const View &view, lv_layer_t *layer, const lv_area_t &area) {
@@ -723,16 +807,16 @@ inline void draw_schedule(const View &view, lv_layer_t *layer, const lv_area_t &
     draw_text(layer, view.font, caption, {column.x1 + 3, column.y1 + 4, column.x2 - 3, column.y1 + view.row_height - 2},
               text, LV_TEXT_ALIGN_CENTER);
     if (day.all_day) {
-      const char *title = events.title(events.event(day.first_all_day));
+      const auto &event = events.event(day.first_all_day);
+      const char *title = events.title(event);
       if (day.all_day > 1) {
         const bool complete = coverage(view, {date, 1}, 1) == ReadState::READY;
         const auto used = complete ? std::snprintf(caption, sizeof(caption), "+%u  ", static_cast<unsigned>(day.all_day - 1)) :
             std::snprintf(caption, sizeof(caption), "%s", "…  ");
         pages::copy_display_text(caption + used, sizeof(caption) - used, title);
       }
-      draw_text(layer, view.font, day.all_day > 1 ? caption : title,
-                {column.x1 + 4, column.y1 + view.row_height + 3, column.x2 - 3, first_y - 2},
-                text, LV_TEXT_ALIGN_LEFT);
+      draw_event_title(view, layer, event, day.all_day > 1 ? caption : title,
+                       {column.x1 + 4, column.y1 + view.row_height + 3, column.x2 - 3, first_y - 2}, text);
     }
     for (uint8_t entry = 0; entry < day.count; ++entry) {
       const auto &block = day.blocks[entry];
@@ -744,9 +828,12 @@ inline void draw_schedule(const View &view, lv_layer_t *layer, const lv_area_t &
         draw_fill(layer, {box.x1, box.y1, box.x2, box.y1 + 2}, muted);
       if (block.continues_after && box.y2 < area.y2 && minute_y(view, MINUTES_PER_DAY, area) <= area.y2)
         draw_fill(layer, {box.x1, box.y2 - 2, box.x2, box.y2}, muted);
-      if (lv_area_get_height(&box) >= line && lv_area_get_width(&box) > 8)
-        draw_text(layer, view.font, events.title(events.event(block.index)), {box.x1 + 3, box.y1, box.x2 - 2, box.y2},
-                  text, LV_TEXT_ALIGN_LEFT);
+      const auto &event = events.event(block.index);
+      if (lv_area_get_height(&box) >= line && lv_area_get_width(&box) > 8) {
+        draw_event_title(view, layer, event, events.title(event), {box.x1 + 3, box.y1, box.x2 - 2, box.y2}, text);
+      } else if (const auto *profile = display_profile(view, event)) {
+        draw_fill(layer, {box.x1, box.y1, box.x1 + 2, box.y2}, lv_color_hex(profile->colour));
+      }
     }
     if (today && view.schedule_now >= view.schedule_top) {
       const int y = minute_y(view, view.schedule_now, area);
@@ -760,7 +847,7 @@ inline void update_schedule_clock(View &view, int minute) {
   const int index = view.today.day - view.date.day;
   const int previous = view.schedule_now;
   view.schedule_now = minute;
-  if (index < 0 || index >= view.schedule_days || view.selected != NO_EVENT) return;
+  if (index < 0 || index >= view.schedule_days || view.selected != NO_EVENT || view.filter_open) return;
   lv_area_t area;
   lv_obj_get_coords(view.date_grid, &area);
   const auto column = schedule_column(view, area, index);
@@ -774,11 +861,51 @@ inline void update_schedule_clock(View &view, int minute) {
   }
 }
 
+inline int filter_tile_height(const View &view, const lv_area_t &area) {
+  return std::min<int>(view.row_height + ROW_GAP, lv_area_get_height(&area) / ((view.profiles.count + 4) / 2));
+}
+
+inline void draw_filter(const View &view, lv_layer_t *layer, const lv_area_t &area) {
+  const auto &theme = current_theme();
+  const int width = lv_area_get_width(&area);
+  const int height = filter_tile_height(view, area);
+  const int line = lv_font_get_line_height(view.font);
+  for (int tile = 0; tile < view.profiles.count + 3; ++tile) {
+    const int column = tile % 2;
+    const int left = area.x1 + column * width / 2;
+    const int right = area.x1 + (column + 1) * width / 2 - 1;
+    const int y = area.y1 + tile / 2 * height;
+    const bool unassigned = tile == view.profiles.count + 2;
+    const bool profile = tile >= 2 && !unassigned;
+    const bool selected = unassigned ? view.filter.unassigned : profile && (view.filter.selected & (1u << (tile - 2)));
+    const auto colour = lv_color_hex(profile ? view.profiles.entries[tile - 2].colour : theme.text_muted);
+    const lv_area_t box{left + 3, y + 3, right - 3, y + height - 3};
+    lv_draw_rect_dsc_t background;
+    lv_draw_rect_dsc_init(&background);
+    background.bg_opa = LV_OPA_COVER;
+    background.bg_color = lv_color_hex(selected ? theme.surface_secondary : theme.surface_primary);
+    background.radius = 7;
+    if (selected) {
+      background.border_opa = LV_OPA_COVER;
+      background.border_width = 2;
+      background.border_color = lv_color_hex(theme.text_primary);
+    }
+    lv_draw_rect(layer, &background, &box);
+    const int top = y + (height - line) / 2;
+    if (tile >= 2) draw_fill(layer, {left + 12, top + (line - 10) / 2, left + 21, top + (line + 10) / 2}, colour, 4);
+    const char *name = tile == 0 ? espcontrol_i18n("Show all") : tile == 1 ? espcontrol_i18n("Refresh") :
+        unassigned ? espcontrol_i18n("Unassigned") : view.profiles.entries[tile - 2].name;
+    draw_text(layer, view.font, name, {left + (tile >= 2 ? 28 : 8), top, right - 8, top + line - 1},
+              lv_color_hex(theme.text_primary), tile >= 2 ? LV_TEXT_ALIGN_LEFT : LV_TEXT_ALIGN_CENTER);
+  }
+}
+
 inline void draw_grid(lv_event_t *event) {
   const auto &view = *static_cast<View *>(lv_event_get_user_data(event));
   auto *layer = lv_event_get_layer(event);
   lv_area_t area;
   lv_obj_get_coords(view.date_grid, &area);
+  if (view.filter_open) return draw_filter(view, layer, area);
   if (view.mode == CalendarView::SCHEDULE) return draw_schedule(view, layer, area);
   if (view.mode == CalendarView::MONTH) return draw_month(view, layer, area);
   const int width = lv_area_get_width(&area);
@@ -833,7 +960,7 @@ inline void draw_grid(lv_event_t *event) {
         std::snprintf(wide_text, sizeof(wide_text), "%s %s", time, title);
         title = wide_text;
       }
-      draw_text(layer, view.font, title, box, text_color, LV_TEXT_ALIGN_LEFT);
+      draw_event_title(view, layer, entry, title, box, text_color);
     }
     if (day.total > count) {
       const int top = area.y1 + view.week_header + count * view.row_height;
@@ -906,6 +1033,24 @@ inline void on_grid(lv_event_t *event) {
   lv_area_t area;
   lv_obj_get_coords(view.date_grid, &area);
   const auto code = lv_event_get_code(event);
+  if (view.filter_open) {
+    if (code != LV_EVENT_PRESSED || touch.y < area.y1 || touch.y > area.y2) return;
+    const int column = grid_index_at(touch.x - area.x1, lv_area_get_width(&area), 2);
+    const int height = filter_tile_height(view, area);
+    if (column < 0 || height <= 0) return;
+    const int tile = 2 * ((touch.y - area.y1) / height) + column;
+    if (tile >= view.profiles.count + 3) return;
+    consume_navigation_touch(view.date_grid);
+    if (tile == 1) {
+      view.filter_open = false;
+      return view.slices_remaining ? render(view) : show_range(view);
+    }
+    if (tile == 0) view.filter = {};
+    else if (tile == view.profiles.count + 2) view.filter.unassigned = !view.filter.unassigned;
+    else view.filter.selected ^= 1u << (tile - 2);
+    view.offset = 0;
+    return render(view);
+  }
   if (view.mode == CalendarView::SCHEDULE) return on_schedule_touch(view, code, touch, area);
   if (code != LV_EVENT_PRESSED) return;
   if (touch.x < area.x1 || touch.x > area.x2 || touch.y < area.y1 || touch.y > area.y2) return;
@@ -975,6 +1120,7 @@ inline lv_obj_t *action_button(View &view, Action action, const char *caption, i
   if (action == Action::SWITCH_VIEW) view.mode_label = text;
   if (action == Action::EARLIER) view.earlier_label = text;
   if (action == Action::LATER) view.later_label = text;
+  if (action == Action::FILTER) view.filter_label = text;
   bind_navigation_button_action(obj, on_action, reinterpret_cast<void *>(static_cast<uintptr_t>(action)));
   return obj;
 }
@@ -992,12 +1138,16 @@ inline bool build_widgets(View &view, int width, int height) {
   const int available = view.pane_bottom - PANE_TOP;
   view.schedule_days = std::min(view.schedule_limit, schedule_columns(width, content_width, schedule_gutter(view)));
   view.rows_visible = std::clamp(available / (row_height + gap), 1, static_cast<int>(MAX_ROWS));
-  view.heading = label(view, view.overlay, content_width);
+  const int filter_width = std::min(146, content_width / 4);
+  view.heading = label(view, view.overlay, content_width - filter_width - gap);
   view.detail = label(view, view.overlay, content_width);
   if (!view.heading || !view.detail) return false;
   lv_obj_set_pos(view.heading, inset, 10);
   lv_obj_set_pos(view.detail, inset, PANE_TOP);
   lv_obj_set_style_text_align(view.heading, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
+  view.filter_button = action_button(view, Action::FILTER, "Filter", width - inset - filter_width, 0, filter_width, 44);
+  if (!view.filter_button) return false;
+  lv_obj_set_style_border_color(view.filter_button, lv_color_hex(current_theme().text_primary), LV_PART_MAIN);
   constexpr const char *captions[] = {"Back", "‹", "Today", "›"};
   const int toolbar_width = (content_width - gap * 4) / 6;
   for (size_t i = 0; i < 4; ++i) {
@@ -1034,6 +1184,7 @@ inline bool build_widgets(View &view, int width, int height) {
     row.button = make_button(view, inset, PANE_TOP + i * (row_height + gap), content_width, row_height);
     row.label = row.button ? label(view, row.button, content_width - 20) : nullptr;
     if (!row.label) return false;
+    lv_obj_set_style_border_side(row.button, LV_BORDER_SIDE_LEFT, LV_PART_MAIN);
     lv_label_set_long_mode(row.label, LV_LABEL_LONG_CLIP);
     lv_obj_align(row.label, LV_ALIGN_LEFT_MID, 10, 0);
     bind_navigation_button_action(row.button, on_row, &row);

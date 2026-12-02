@@ -34,6 +34,13 @@
             "entity": "calendar.family",
             "options": "calendar_sources=calendar.school,calendar_view=schedule,calendar_week_start=sunday,calendar_schedule_days=3"
           }
+        },
+        {
+          "name": "shared calendar profiles",
+          "config": {
+            "entity": "calendar.family",
+            "options": "calendar_sources=calendar.school,calendar_profiles=438BE0%3AAlex %257C home%7CB76ED6%3ASam,calendar_source_profiles=0103"
+          }
         }
       ]
     },

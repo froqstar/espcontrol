@@ -64,6 +64,37 @@
       }
     },
     {
+      "name": "family_calendar: shared calendar profiles",
+      "sourceKind": "contract",
+      "sourceType": "family_calendar",
+      "mode": "shared calendar profiles",
+      "canonicalType": "family_calendar",
+      "web": {
+        "registration": "family_calendar",
+        "picker": {
+          "main": false,
+          "subpage": false,
+          "infoOnly": false
+        },
+        "preview": {
+          "available": true,
+          "fingerprint": "6c7f9e00eb87ab6c"
+        }
+      },
+      "firmware": {
+        "family": "FAMILY_CALENDAR"
+      },
+      "lifecycle": {
+        "subscriptions": [
+          "action_response"
+        ],
+        "actions": [
+          "modal"
+        ],
+        "modalOwner": "family_calendar"
+      }
+    },
+    {
       "name": "flights: current in area",
       "sourceKind": "contract",
       "sourceType": "flights",
