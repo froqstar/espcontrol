@@ -322,6 +322,7 @@ temperature=Nå
 family_calendar=Familiekalender
 calendar_view_day=Dag
 calendar_view_week=Uke
+calendar_view_month=Måned
 calendar_all_day=Hele dagen
 calendar_no_events=Ingen hendelser
 calendar_partial=Ufullstendige kalenderdata

@@ -4467,7 +4467,8 @@ export const CARD_CONTRACT_CARDS: Readonly<Record<string, CardTypeSpec>> = {
         "values": [
           "",
           "day",
-          "week"
+          "week",
+          "month"
         ],
         "defaultValue": "",
         "omitDefault": true

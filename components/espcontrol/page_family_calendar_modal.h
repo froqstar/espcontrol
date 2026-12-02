@@ -47,7 +47,8 @@ class PageFamilyCalendarModal final : public PageModalPort {
       view->source_count = 0;
     }
     const auto start_view = cfg_option_value(options, "calendar_view");
-    view->mode = start_view == "week" ? family_calendar::CalendarView::WEEK : family_calendar::CalendarView::DAY;
+    if (start_view == "week") view->mode = family_calendar::CalendarView::WEEK;
+    if (start_view == "month") view->mode = family_calendar::CalendarView::MONTH;
     view->automatic_view = start_view.empty();
     view->font = font;
     view->use_12h = calendar_date_state().use_12h;
@@ -69,7 +70,7 @@ class PageFamilyCalendarModal final : public PageModalPort {
 
   bool initialize(void *context, PageModalToken token) override {
     if (context != view_ || token.opening != token_.opening) return false;
-    last_check_ = last_refresh_ = lv_tick_get();
+    last_check_ = lv_tick_get();
     connection_ = ha_read_coordinator().connection_generation();
     return family_calendar::ui::initialize(*view_, false);
   }
@@ -86,7 +87,7 @@ class PageFamilyCalendarModal final : public PageModalPort {
     if (!local_today(today)) return;
     const auto connection = ha_read_coordinator().connection_generation();
     const bool day_changed = today.day != view_->today.day;
-    const bool refresh_due = tick - last_refresh_ >= 120000 && view_->source_index >= view_->source_count;
+    const bool refresh_due = view_->cache && !view_->slices_remaining && tick - view_->last_read >= 120000;
     if (!view_->time_valid || day_changed || connection != connection_ || refresh_due) {
       if (!view_->time_valid || (day_changed && view_->date.day == view_->today.day)) {
         view_->date = today;
@@ -96,7 +97,6 @@ class PageFamilyCalendarModal final : public PageModalPort {
       view_->time_valid = true;
       view_->today = today;
       connection_ = connection;
-      last_refresh_ = tick;
       family_calendar::ui::show_range(*view_);
     }
   }
@@ -123,7 +123,7 @@ class PageFamilyCalendarModal final : public PageModalPort {
   PageModalRuntime *runtime_{nullptr};
   family_calendar::ui::View *view_{nullptr};
   PageModalToken token_{};
-  uint32_t last_check_{0}, last_refresh_{0}, connection_{0};
+  uint32_t last_check_{0}, connection_{0};
 };
 
 }  // namespace espcontrol::pages

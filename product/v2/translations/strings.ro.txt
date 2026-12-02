@@ -322,6 +322,7 @@ temperature=Acum
 family_calendar=Calendarul familiei
 calendar_view_day=Zi
 calendar_view_week=Săptămână
+calendar_view_month=Lună
 calendar_all_day=Toată ziua
 calendar_no_events=Niciun eveniment
 calendar_partial=Date calendaristice incomplete

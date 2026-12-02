@@ -322,6 +322,7 @@ temperature=Nyt
 family_calendar=Perhekalenteri
 calendar_view_day=Päivä
 calendar_view_week=Viikko
+calendar_view_month=Kuukausi
 calendar_all_day=Koko päivä
 calendar_no_events=Ei tapahtumia
 calendar_partial=Kalenteritiedot puutteelliset

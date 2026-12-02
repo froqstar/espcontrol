@@ -322,6 +322,7 @@ temperature=Aktuálne
 family_calendar=Rodinný kalendár
 calendar_view_day=Deň
 calendar_view_week=Týždeň
+calendar_view_month=Mesiac
 calendar_all_day=Celý deň
 calendar_no_events=Žiadne udalosti
 calendar_partial=Neúplné údaje kalendára

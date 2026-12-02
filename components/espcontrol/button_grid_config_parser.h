@@ -1635,7 +1635,7 @@ inline ParsedCfg normalize_parsed_cfg(ParsedCfg p) {
     p.unit.clear();
     p.precision.clear();
     p.options = calendars.empty() ? "" : "calendar_sources=" + encode_compact_field(calendars);
-    if (view == "day" || view == "week") {
+    if (view == "day" || view == "week" || view == "month") {
       if (!p.options.empty()) p.options += ",";
       p.options += "calendar_view=" + view;
     }

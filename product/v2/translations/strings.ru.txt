@@ -322,6 +322,7 @@ temperature=Сейчас
 family_calendar=Семейный календарь
 calendar_view_day=День
 calendar_view_week=Неделя
+calendar_view_month=Месяц
 calendar_all_day=Весь день
 calendar_no_events=Нет событий
 calendar_partial=Неполные данные календаря

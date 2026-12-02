@@ -322,6 +322,7 @@ temperature=Şu anda
 family_calendar=Aile Takvimi
 calendar_view_day=Gün
 calendar_view_week=Hafta
+calendar_view_month=Ay
 calendar_all_day=Tüm gün
 calendar_no_events=Etkinlik yok
 calendar_partial=Takvim verileri eksik

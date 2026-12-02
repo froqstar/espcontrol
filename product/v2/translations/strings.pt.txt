@@ -322,6 +322,7 @@ temperature=Atualmente
 family_calendar=Calendário da família
 calendar_view_day=Dia
 calendar_view_week=Semana
+calendar_view_month=Mês
 calendar_all_day=Dia inteiro
 calendar_no_events=Sem eventos
 calendar_partial=Dados do calendário incompletos

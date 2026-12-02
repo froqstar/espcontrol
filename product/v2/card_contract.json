@@ -4989,7 +4989,8 @@
           "values": [
             "",
             "day",
-            "week"
+            "week",
+            "month"
           ],
           "defaultValue": "",
           "omitDefault": true

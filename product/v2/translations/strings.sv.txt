@@ -322,6 +322,7 @@ temperature=Just nu
 family_calendar=Familjekalender
 calendar_view_day=Dag
 calendar_view_week=Vecka
+calendar_view_month=Månad
 calendar_all_day=Hela dagen
 calendar_no_events=Inga händelser
 calendar_partial=Ofullständiga kalenderdata

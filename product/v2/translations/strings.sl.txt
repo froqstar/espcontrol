@@ -322,6 +322,7 @@ temperature=Trenutno
 family_calendar=Družinski koledar
 calendar_view_day=Dan
 calendar_view_week=Teden
+calendar_view_month=Mesec
 calendar_all_day=Ves dan
 calendar_no_events=Ni dogodkov
 calendar_partial=Nepopolni podatki koledarja

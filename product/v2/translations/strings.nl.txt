@@ -322,6 +322,7 @@ temperature=Momenteel
 family_calendar=Gezinsagenda
 calendar_view_day=Dag
 calendar_view_week=Week
+calendar_view_month=Maand
 calendar_all_day=Hele dag
 calendar_no_events=Geen afspraken
 calendar_partial=Onvolledige agendagegevens

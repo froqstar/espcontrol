@@ -323,6 +323,7 @@ temperature=כעת
 family_calendar=לוח שנה משפחתי
 calendar_view_day=יום
 calendar_view_week=שבוע
+calendar_view_month=חודש
 calendar_all_day=כל היום
 calendar_no_events=אין אירועים
 calendar_partial=נתוני לוח שנה חלקיים

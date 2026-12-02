@@ -322,6 +322,7 @@ temperature=Зараз
 family_calendar=Сімейний календар
 calendar_view_day=День
 calendar_view_week=Тиждень
+calendar_view_month=Місяць
 calendar_all_day=Весь день
 calendar_no_events=Немає подій
 calendar_partial=Неповні дані календаря

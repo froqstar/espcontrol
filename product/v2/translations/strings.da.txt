@@ -322,6 +322,7 @@ temperature=Lige nu
 family_calendar=Familiekalender
 calendar_view_day=Dag
 calendar_view_week=Uge
+calendar_view_month=Måned
 calendar_all_day=Hele dagen
 calendar_no_events=Ingen begivenheder
 calendar_partial=Ufuldstændige kalenderdata

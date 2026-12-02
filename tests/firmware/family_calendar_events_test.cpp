@@ -140,6 +140,8 @@ static void view_windows() {
   assert(month.valid() && month.range.days == 42 && month.slice_count() == 6);
   assert(month.range.first.day == civil_date(2026, 7, 27).day);
   assert(month.range.end().day == civil_date(2026, 9, 7).day);
+  assert(view_window(civil_date(2027, 2, 28), CalendarView::MONTH, true).slice_count() == 4);
+  assert(view_window(civil_date(2026, 12, 31), CalendarView::MONTH, true).slice_count() == 5);
   const auto schedule = view_window(selected, CalendarView::SCHEDULE, true, 255);
   assert(schedule.slice_count() == 1 && schedule.range.days == 7 && schedule.range.first.day == selected.day);
   assert(view_window(selected, CalendarView::SCHEDULE, true, 0).range.days == 1);
@@ -150,6 +152,14 @@ static void view_windows() {
       assert(week_column_at(column * width / 7, width) == column);
       assert(week_column_at((column + 1) * width / 7 - 1, width) == column);
     }
+  }
+  for (int weeks = 4; weeks <= 6; ++weeks) {
+    constexpr int height = 283;
+    for (int row = 0; row < weeks; ++row) {
+      assert(grid_index_at(row * height / weeks, height, weeks) == row);
+      assert(grid_index_at((row + 1) * height / weeks - 1, height, weeks) == row);
+    }
+    assert(grid_index_at(-1, height, weeks) == -1 && grid_index_at(height, height, weeks) == -1);
   }
 }
 
@@ -217,6 +227,24 @@ static void capacity_reports_partial() {
   assert(visible(cache, date, {1, false}) == 2 && visible(cache, date, {2, false}) == 0);
 }
 
+static void month_range_cache() {
+  EventRangeCache<EventSnapshot<8, 250>> cache;
+  const auto month = view_window(civil_date(2026, 12, 31), CalendarView::MONTH, true);
+  const auto sunday = civil_date(2026, 12, 27);
+  const auto monday = civil_date(2026, 12, 28);
+  constexpr auto trip = "FC1C\n2026-12-27|2026-12-30|-|Family trip\n.";
+  assert(cache.accept(month, 4, 0, 1, trip, 1) == Coverage::COMPLETE);
+  assert(visible(cache, sunday) == 0 && visible(cache, monday) == 1);
+  assert(cache.accept(month, 3, 0, 1, trip, 2) == Coverage::COMPLETE);
+  assert(cache.snapshot().count() == 1);
+  assert(visible(cache, sunday) == 1 && visible(cache, monday) == 1);
+  assert(visible(cache, civil_date(2026, 12, 30)) == 0);
+  assert(!cache.status(civil_date(2026, 12, 2), 0).seen);
+  cache.mark_failure(month, 3, 0);
+  assert(cache.status(sunday, 0).failed && !cache.status(monday, 0).failed);
+  assert(visible(cache, sunday) == 1 && visible(cache, monday) == 1);
+}
+
 int main() {
   civil_dates_and_instants();
   local_days();
@@ -225,4 +253,5 @@ int main() {
   view_windows();
   range_cache_refresh();
   capacity_reports_partial();
+  month_range_cache();
 }
