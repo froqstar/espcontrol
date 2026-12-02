@@ -430,6 +430,7 @@ inline void finish_write(View &view, WriteIntent intent, uint8_t source, JsonObj
       if (result["create"].as<bool>()) view.create_sources |= bit;
       if (result["update"].as<bool>()) view.edit_sources |= bit;
       if (result["delete"].as<bool>()) view.delete_sources |= bit;
+      if (!result["profile_overrides"].as<bool>()) view.profile_sources &= ~bit;
       if (view.profiles.count && result["profile_overrides"].as<bool>() && !(view.profile_sources & bit)) {
         view.profile_sources |= bit;
         view.profile_refresh_pending = true;
@@ -580,7 +581,7 @@ inline void update_editor(View &view) {
     view.write_connection = connection;
     const bool had_controls = view.create_sources || view.edit_sources || view.delete_sources;
     view.write_checked = view.create_sources = view.edit_sources = view.delete_sources = 0;
-    view.profile_sources = 0;
+    if (!view.editor) view.profile_sources = 0;
     view.profile_refresh_pending = false;
     if (view.editor && view.editor->sent != WriteIntent::NONE) {
       cancel_request(view);

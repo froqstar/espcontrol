@@ -368,6 +368,10 @@ inline ReadState coverage(const View &view, DateRange range, uint8_t step) {
       complete += !status.failed && !status.partial;
     }
   }
+  if (!(view.cache->window() == view.window)) {
+    if (view.slices_remaining) return ReadState::LOADING;
+    return loaded ? ReadState::STALE : ReadState::UNAVAILABLE;
+  }
   if (loaded && !ha_api_state_connected()) return ReadState::STALE;
   if (complete == expected) return ReadState::READY;
   if (view.slices_remaining) return ReadState::LOADING;
@@ -1621,7 +1625,7 @@ inline void draw_schedule(const View &view, lv_layer_t *layer, const lv_area_t &
       } else std::snprintf(caption, sizeof(caption), "%s %d", weekday, fields.day);
       const auto header = lv_area_t{column.x1 + 8, column.y1 + 4, column.x2 - 6, column.y1 + view.row_height - 2};
       draw_text(layer, view.font, caption, header, text, LV_TEXT_ALIGN_LEFT);
-      if (!day.complete)
+      if (!day.complete || day.hidden || day.all_day > view.schedule_band.visible(index))
         draw_text(layer, view.secondary_font, "…", header, muted, LV_TEXT_ALIGN_RIGHT);
     }
     for (uint8_t entry = 0; entry < day.count; ++entry) {
@@ -1715,7 +1719,7 @@ inline void drill_to_day(View &view, Date date, bool cached, bool agenda = false
   view.mode = CalendarView::DAY;
   if (from_month) center_schedule(view);
   view.agenda_scroll = 0;
-  if (cached) render(view);
+  if (cached && view.window == selected_window(view)) render(view);
   else show_range(view);
 }
 
@@ -1779,7 +1783,7 @@ inline void on_schedule_touch(View &view, lv_event_code_t code, lv_point_t touch
   const auto open_day = [&](bool agenda) {
     drill_to_day(view, date, coverage(view, {date, 1}, 1) == ReadState::READY, agenda);
   };
-  if (touch.y < area.y1 + view.row_height) return open_day(view.mode == CalendarView::DAY);
+  if (touch.y < area.y1 + view.row_height) return open_day(view.mode == CalendarView::DAY || day.hidden || day.all_day > view.schedule_band.visible(index));
   if (touch.y < area.y1 + schedule_header(view)) {
     const auto band = schedule_band_area(view, area);
     if (touch.y < band.y1 || touch.y > band.y2) return open_day(true);

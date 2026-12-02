@@ -131,7 +131,16 @@ export function registerFamilyCalendarCard(registry: CardRegistry, supported: ()
           const name = helpers.textField(`Profile ${index + 1} name`, `${id}-name`, profile.name, "e.g. Alex", "", false);
           name.input.maxLength = 31;
           name.input.addEventListener("change", () => {
-            name.input.value = profile.name = calendarProfileName(name.input.value);
+            const proposed = calendarProfileName(name.input.value);
+            const key = (value: string) => value.normalize("NFC").toUpperCase().toLowerCase();
+            if (proposed && profiles.some(other => other !== profile && key(other.name) === key(proposed))) {
+              name.input.setCustomValidity("Choose a unique profile name.");
+              name.input.reportValidity();
+              name.input.value = profile.name;
+              name.input.setCustomValidity("");
+              return;
+            }
+            name.input.value = profile.name = proposed;
             saveProfiles();
             renderAssignments();
           });

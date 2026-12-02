@@ -146,6 +146,9 @@ def form(payload: str, *, creating: bool) -> tuple[dict, list[str] | None | Prof
     if repeat := fields.get("repeat"):
         if not creating or repeat not in FREQUENCIES:
             raise ValueError("Unsupported repeat")
+        if isinstance(start, datetime):
+            event[EVENT_START] = start.astimezone(dt_util.DEFAULT_TIME_ZONE)
+            event[EVENT_END] = end.astimezone(dt_util.DEFAULT_TIME_ZONE)
         event[EVENT_RRULE] = f"FREQ={FREQUENCIES[repeat]}"
     return event, profiles
 
