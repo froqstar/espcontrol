@@ -193,7 +193,8 @@ struct CacheTestStorage {
   using Cache = EventRangeCache<Snapshot>;
   typename Cache::Bank first, second;
   typename Cache::Incoming scratch;
-  Cache cache{first, second, scratch};
+  Cache cache{first};
+  CacheTestStorage() { cache.set_working_buffers(&second, &scratch); }
 };
 
 static void range_cache_refresh() {
@@ -365,20 +366,26 @@ static void retained_calendar_bank() {
   {
     Cache::Bank empty;
     Cache::Incoming scratch;
-    Cache open(empty, cached, scratch);
+    Cache open(empty);
+    open.set_working_buffers(&cached, &scratch);
     assert(open.accept(window, slice, 0, 1, "FC1C\n2026-12-02|2026-12-03|-|Family event\n.", 42) == Coverage::COMPLETE);
     assert(open.storage().published == &cached);
   }
   Cache::Bank spare;
   Cache::Incoming scratch;
-  Cache reopened(cached, spare, scratch);
+  Cache reopened(cached);
   assert(visible(reopened, date, {1, false}) == 1);
   const Date following{date.day + 1};
   assert(reopened.last_update({date, 1}) == 42 && reopened.last_update({following, 1}) == 0);
+  assert(reopened.accept(window, slice, 0, 1, "FC1C\n.", 43) == Coverage::MALFORMED);
+  assert(reopened.status(date, 0).failed && visible(reopened, date, {1, false}) == 1);
+  reopened.set_working_buffers(&spare, &scratch);
   assert(reopened.accept(window, slice, 0, 1, "FC1C\nmalformed\n.", 44) == Coverage::MALFORMED);
   assert(reopened.storage().published == &cached && reopened.last_update({date, 1}) == 42);
   assert(reopened.accept(window, slice, 0, 1, "FC1C\n.", 45) == Coverage::COMPLETE);
   assert(reopened.storage().published == &spare && reopened.last_update({date, 1}) == 45);
+  assert(reopened.storage().spare == &cached && !reopened.status(date, 0).failed);
+  reopened.set_working_buffers(nullptr, nullptr);
   assert(visible(reopened, date) == 0);
 }
 

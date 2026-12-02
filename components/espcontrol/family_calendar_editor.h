@@ -365,6 +365,7 @@ inline void open_editor(View &view, Action action) {
   lv_obj_move_foreground(editor.panel);
   if (view.preview_state == PreviewState::IN_FLIGHT) view.preview_state = PreviewState::PENDING;
   cancel_request(view);
+  if (view.cache && !view.pager.active()) release_working_buffers(*view.cache);
   if (!creating) {
     editor.queued = WriteIntent::DETAIL;
     editor_ready(editor, false);

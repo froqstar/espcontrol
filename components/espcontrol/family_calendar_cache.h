@@ -14,8 +14,8 @@ struct SliceStatus {
   bool seen{false}, partial{false}, failed{false};
 };
 
-// The owner can retain the published bank and release the working buffers when
-// the calendar closes. An interrupted result cannot replace the published data.
+// The published bank can be read without working buffers. An interrupted
+// result cannot replace the published data.
 template<typename Snapshot>
 class EventRangeCache {
  public:
@@ -26,13 +26,19 @@ class EventRangeCache {
   };
   using Incoming = EventSnapshot<MAX_RESPONSE_EVENTS, MAX_RESPONSE_BYTES>;
   struct Storage {
-    Bank *published, *spare;
-    Incoming *incoming;
+    Bank *published;
+    Bank *spare{nullptr};
+    Incoming *incoming{nullptr};
   };
 
-  EventRangeCache(Bank &published, Bank &spare, Incoming &incoming) : storage_{&published, &spare, &incoming} {}
+  explicit EventRangeCache(Bank &published) : storage_{&published} {}
   EventRangeCache(const EventRangeCache &) = delete;
   EventRangeCache &operator=(const EventRangeCache &) = delete;
+
+  void set_working_buffers(Bank *spare, Incoming *incoming) {
+    storage_.spare = spare;
+    storage_.incoming = incoming;
+  }
 
   Storage storage() const { return storage_; }
   const Snapshot &snapshot() const { return storage_.published->events; }
@@ -69,6 +75,10 @@ class EventRangeCache {
   Coverage accept(Window window, uint8_t slice, uint8_t source, uint8_t profiles,
                   std::string_view payload, int64_t updated) {
     if (!window.valid() || slice >= window.slice_count() || source >= MAX_SOURCES) return Coverage::MALFORMED;
+    if (!storage_.spare || !storage_.incoming) {
+      mark_failure(window, slice, source);
+      return Coverage::MALFORMED;
+    }
     auto &incoming = *storage_.incoming;
     incoming.clear();
     auto result = decode_response(payload, source, profiles, incoming);

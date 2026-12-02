@@ -167,6 +167,23 @@ template<typename T> void release(T *object) {
   heap_caps_free(object);
 }
 
+inline void release_working_buffers(CompactEventCache &cache) {
+  const auto buffers = cache.storage();
+  cache.set_working_buffers(nullptr, nullptr);
+  release(buffers.incoming);
+  release(buffers.spare);
+}
+
+inline bool allocate_working_buffers(CompactEventCache &cache, bool need_spare) {
+  auto buffers = cache.storage();
+  if (!buffers.incoming) buffers.incoming = allocate<CompactEventCache::Incoming>();
+  if (need_spare && buffers.incoming && !buffers.spare) buffers.spare = allocate<CompactEventCache::Bank>();
+  cache.set_working_buffers(buffers.spare, buffers.incoming);
+  if (buffers.incoming && (!need_spare || buffers.spare)) return true;
+  release_working_buffers(cache);
+  return false;
+}
+
 inline uint32_t clear_request(View &view) {
   const uint32_t call = view.request;
   view.request = 0;
@@ -226,11 +243,10 @@ inline CompactEventCache::Bank *destroy(View *view, bool retain_cache = false) {
   destroy_editor(*view);
   if (view->overlay) lv_obj_del(view->overlay);
   if (view->cache) {
-    const auto buffers = view->cache->storage();
-    release(buffers.incoming);
-    release(buffers.spare);
-    if (retain_cache && buffers.published->window.valid()) saved = buffers.published;
-    else release(buffers.published);
+    release_working_buffers(*view->cache);
+    auto *published = view->cache->storage().published;
+    if (retain_cache && published->window.valid()) saved = published;
+    else release(published);
   }
   release(view->fixture);
   const bool diagnostics = view->diagnostics;
@@ -659,6 +675,12 @@ inline void advance_read(View &view) {
   }
 }
 
+inline void settle_range(View &view) {
+  if (view.slices_remaining) return;
+  view.last_read = lv_tick_get();
+  if (view.cache && !view.pager.active()) release_working_buffers(*view.cache);
+}
+
 inline void queue_reads(View &view) {
   if (!view.slices_remaining && view.preview_state != PreviewState::PENDING) return;
   // Leave the native API callback before registering another response.
@@ -669,10 +691,12 @@ inline void queue_reads(View &view) {
     }
   }, 1, nullptr);
   if (view.timeout) return;
+  const bool failed_range = view.slices_remaining != 0;
   while (view.slices_remaining) {
     view.cache->mark_failure(view.window, view.slice, view.source_index);
     advance_read(view);
   }
+  if (failed_range) settle_range(view);
   if (view.preview_state == PreviewState::PENDING) {
     view.preview_state = PreviewState::UNAVAILABLE;
     render_event_text(view);
@@ -682,8 +706,8 @@ inline void queue_reads(View &view) {
 inline void finish_read(View &view, bool succeeded) {
   if (!succeeded) view.cache->mark_failure(view.window, view.slice, view.source_index);
   advance_read(view);
+  settle_range(view);
   queue_reads(view);
-  if (!view.slices_remaining) view.last_read = lv_tick_get();
   render(view);
 }
 
@@ -712,13 +736,14 @@ inline void accept(uint32_t call, uint32_t connection, ReadKind kind, bool profi
     const auto size = payload ? strnlen(payload, limit + 1) : 0;
     if (size && size <= limit) {
       if (kind == ReadKind::PAGE) {
-        if (view->pager.active())
+        if (view->pager.active() && allocate_working_buffers(*view->cache, false))
           page_state = view->pager.accept({payload, size}, view->profiles.sources[view->pager.source],
                                          *view->cache->storage().incoming);
       } else if (kind == ReadKind::PREVIEW) succeeded = decode_event_preview({payload, size}, view->selection.title, view->preview);
-      else succeeded = view->cache->accept(view->window, view->slice, view->source_index,
-                                         view->profiles.sources[view->source_index], {payload, size},
-                                         std::time(nullptr)) != Coverage::MALFORMED;
+      else if (allocate_working_buffers(*view->cache, true))
+        succeeded = view->cache->accept(view->window, view->slice, view->source_index,
+                                       view->profiles.sources[view->source_index], {payload, size},
+                                       std::time(nullptr)) != Coverage::MALFORMED;
     }
   }
 #ifdef ESPCONTROL_FAMILY_CALENDAR_BENCH
@@ -850,7 +875,7 @@ inline void read_next(View &view, bool navigating) {
     view.cache->mark_failure(view.window, view.slice, view.source_index);
     advance_read(view);
   }
-  if (!view.slices_remaining) view.last_read = lv_tick_get();
+  settle_range(view);
   if (navigating || failed) render(view);
 }
 
@@ -881,6 +906,7 @@ inline void pager_action(View &view, Action action) {
     cancel_request(view);
     view.agenda_scroll = pager.previous_scroll;
     pager = {};
+    release_working_buffers(*view.cache);
     return show_range(view);
   }
   if (!ha_api_state_connected()) return;
@@ -1880,14 +1906,8 @@ inline bool initialize(View &view, bool fixture, CompactEventCache::Bank **warm 
   if (view.source_count) {
     const bool reuse = warm && *warm;
     auto *published = reuse ? *warm : allocate<CompactEventCache::Bank>();
-    auto *spare = published ? allocate<CompactEventCache::Bank>() : nullptr;
-    auto *incoming = spare ? allocate<CompactEventCache::Incoming>() : nullptr;
-    if (!incoming) {
-      release(spare);
-      if (!reuse) release(published);
-      return false;
-    }
-    view.cache.emplace(*published, *spare, *incoming);
+    if (!published) return false;
+    view.cache.emplace(*published);
     if (reuse) *warm = nullptr;
   } else if (fixture) {
     view.fixture = allocate<CompactSnapshot>();
