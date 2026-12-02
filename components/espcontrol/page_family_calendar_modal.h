@@ -6,7 +6,7 @@ namespace espcontrol::pages {
 
 struct PageFamilyCalendarStyle {
   void *owner{nullptr};
-  uint32_t (*on_color)(void *, const ParsedCfg &){nullptr};
+  CardPalette (*palette)(void *, const ParsedCfg &){nullptr};
   const lv_font_t *(*font)(void *, PageModalToken, bool secondary){nullptr};
 };
 
@@ -98,7 +98,11 @@ class PageFamilyCalendarModal final : public PageModalPort {
       view->schedule_limit = schedule_days[0] - '0';
     view->profiles.load(cfg_option_value(options, "calendar_profiles"),
                         cfg_option_value(options, "calendar_source_profiles"));
-    if (style_.on_color) view->on_color = style_.on_color(style_.owner, config);
+    if (style_.palette) {
+      const auto palette = style_.palette(style_.owner, config);
+      view->on_color = palette.on_val;
+      if (palette.custom_background) view->custom_off_color = palette.off_val;
+    }
     view->font = font;
     view->secondary_font = style_.font(style_.owner, token, true);
     view->use_12h = calendar_date_state().use_12h;

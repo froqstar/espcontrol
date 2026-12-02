@@ -49,6 +49,12 @@ struct View {
   Date today, date, return_date;
   int64_t event_now{std::time(nullptr)}, next_event_change{INT64_MAX};
   uint32_t on_color{current_button_primary_color()};
+  std::optional<uint32_t> custom_off_color;
+
+  std::optional<uint32_t> event_fill(bool active) const {
+    return active ? std::optional<uint32_t>{on_color} : custom_off_color;
+  }
+
   Window window;
   CalendarView mode{CalendarView::DAY};
   CalendarView return_view{CalendarView::DAY};
@@ -1112,9 +1118,9 @@ inline void draw_fill(lv_layer_t *layer, const lv_area_t &area, lv_color_t color
 
 inline void draw_event_title(const View &view, lv_layer_t *layer, const Event &event, const char *title,
                              lv_area_t area, lv_color_t colour, bool active) {
-  if (active) {
-    draw_fill(layer, area, lv_color_hex(view.on_color), 3);
-    colour = lv_color_hex(display_text_color_for_bg(view.on_color));
+  if (const auto fill = view.event_fill(active)) {
+    draw_fill(layer, area, lv_color_hex(*fill), 3);
+    colour = lv_color_hex(display_text_color_for_bg(*fill));
   }
   const auto *profile = display_profile(view, event);
   if (profile && lv_area_get_width(&area) > 12) {
@@ -1130,7 +1136,6 @@ void draw_agenda_rows(const View &view, lv_layer_t *layer, const lv_area_t &area
   const auto &theme = current_theme();
   const auto foreground = lv_color_hex(theme.text_primary);
   const auto secondary = lv_color_hex(theme.text_muted);
-  const auto background = lv_color_hex(theme.surface_primary);
   const int top = area.y1;
   const int step = view.row_height + ROW_GAP;
   const int line = lv_font_get_line_height(view.secondary_font);
@@ -1151,8 +1156,10 @@ void draw_agenda_rows(const View &view, lv_layer_t *layer, const lv_area_t &area
     if (first > last) continue;
     const auto &event = events.event(row.event);
     const bool active = view.date.day == view.today.day && event.active_at(view.event_now, view.today);
-    const auto on_text = lv_color_hex(display_text_color_for_bg(view.on_color));
-    draw_fill(layer, {area.x1 + 1, first, area.x2 - 1, last}, active ? lv_color_hex(view.on_color) : background, 8);
+    const auto fill = view.event_fill(active);
+    const auto title_color = fill ? lv_color_hex(display_text_color_for_bg(*fill)) : foreground;
+    const auto time_color = fill ? title_color : secondary;
+    draw_fill(layer, {area.x1 + 1, first, area.x2 - 1, last}, lv_color_hex(fill.value_or(theme.surface_primary)), 8);
     const auto *profile = display_profile(view, event);
     if (profile) draw_fill(layer, {area.x1 + 1, first, area.x1 + 4, last}, lv_color_hex(profile->colour), 2);
     if (!visible_text) continue;
@@ -1162,11 +1169,11 @@ void draw_agenda_rows(const View &view, lv_layer_t *layer, const lv_area_t &area
       format_time(time, sizeof(time), event.interval.start, view.use_12h);
       const int gutter = view.use_12h ? 120 : 90;
       std::snprintf(when, sizeof(when), "%s%s", event.interval.start < view.agenda_midnight ? "‹ " : "", time);
-      draw_text(layer, view.secondary_font, when, {text_area.x1, text_y, text_area.x1 + gutter - 3, text_area.y2}, active ? on_text : secondary, LV_TEXT_ALIGN_LEFT);
+      draw_text(layer, view.secondary_font, when, {text_area.x1, text_y, text_area.x1 + gutter - 3, text_area.y2}, time_color, LV_TEXT_ALIGN_LEFT);
       title_area.x1 += gutter;
     }
     char caption[MAX_TITLE_BYTES + 33];
-    draw_text(layer, view.secondary_font, profile_caption(view, event, events.title(event), caption), title_area, active ? on_text : foreground, LV_TEXT_ALIGN_LEFT);
+    draw_text(layer, view.secondary_font, profile_caption(view, event, events.title(event), caption), title_area, title_color, LV_TEXT_ALIGN_LEFT);
   }
 }
 
@@ -1427,9 +1434,10 @@ inline void draw_schedule_card(const View &view, lv_layer_t *layer, const lv_are
   if (!intersects_clip(layer, box)) return;
   const auto &theme = current_theme();
   const auto *profile = display_profile(view, event);
-  const auto base = theme.surface_card;
-  const auto rgb = active ? view.on_color : profile ? calendar_tint(base, profile->colour, 42) : theme.control_neutral;
-  const auto text = lv_color_hex(active ? display_text_color_for_bg(rgb) : display_relative_luminance(rgb) >= 179000 ? 0x101617 : 0xFFFFFF);
+  const auto fill = view.event_fill(active);
+  const auto rgb = fill ? *fill : profile ? calendar_tint(theme.surface_card, profile->colour, 42) : theme.control_neutral;
+  const auto text = lv_color_hex(fill ? display_text_color_for_bg(rgb) :
+                                 display_relative_luminance(rgb) >= 179000 ? 0x101617 : 0xFFFFFF);
   const auto marker = lv_color_hex(profile ? profile->colour : theme.text_muted);
   draw_fill(layer, box, lv_color_hex(rgb), 8);
   if (lv_area_get_height(&box) >= 6) {
