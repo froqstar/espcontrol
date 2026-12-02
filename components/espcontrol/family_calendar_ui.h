@@ -627,11 +627,13 @@ inline void render(View &view) {
     }
     case ReadState::UNAVAILABLE: status = espcontrol_i18n(ha_api_state_connected() ? "Calendar unavailable" : "Offline · date not loaded"); break;
   }
-  const bool grid_no_matches = filtering(view) && (month ?
-      std::none_of(view.month, view.month + view.window.range.days, [](const MonthCell &cell) { return cell.total; }) :
-      schedule && std::none_of(view.schedule, view.schedule + view.schedule_days,
-          [](const ScheduleDay &day) { return day.count || day.all_day; }));
-  if (state == ReadState::READY && grid_no_matches) status = espcontrol_i18n("No matching events");
+  if (!detail_open && state == ReadState::READY) {
+    const bool grid_empty = month ?
+        std::none_of(view.month, view.month + view.window.range.days, [](const MonthCell &cell) { return cell.total; }) :
+        schedule && std::none_of(view.schedule, view.schedule + view.schedule_days,
+            [](const ScheduleDay &day) { return day.count || day.all_day; });
+    if (grid_empty) status = espcontrol_i18n(filtering(view) ? "No matching events" : "No events");
+  }
   if (view.read_timeouts && ha_api_state_connected() &&
       view.read_connection == ha_read_coordinator().connection_generation())
     status = espcontrol_i18n("Calendar timed out\nCheck action permissions");
