@@ -39,7 +39,16 @@ Reuse the existing bounded event snapshot, Schedule lane assignment, and Day age
 
 Day and Multi Day follow a drag to the latest finger position at each display refresh. A quick flick glides briefly, and touching the timeline stops it. During a swipe, repaint the ruler, changed grid lines and affected timed cards. Keep the dashboard hidden under the full-screen calendar so background updates cannot force a full-panel repaint. Draw the dashboard background behind the live clock and status widgets while the dashboard is hidden. Closing the calendar restores the dashboard and its clock-bar title. Both views share the existing LVGL draw buffer.
 
-On the 1280 × 800 P4 V3, the 31-event fixture took 325 ms per update at the median and 444 ms at the 95th percentile before this change. The updated renderer measured 50 ms at the median and 53 ms at the 95th percentile across three runs. Each run started at 08:00 in Multi Day, advanced four minutes per update for 20 updates and reversed for 20. The timer included the synchronous LVGL refresh and panel transfer. Physical touch sampling and the delay between scripted updates were outside the measurement.
+In the initial 1280 × 800 P4 V3 benchmark, the 31-event fixture took 325 ms per update at the median and 444 ms at the 95th percentile. Limiting the repaint to the scrolling content brought those figures to 50 ms and 53 ms across three runs. Each run started at 08:00 in Multi Day, advanced four minutes per update for 20 updates and reversed for 20. The timer included the synchronous LVGL refresh and panel transfer. Physical touch sampling and the delay between scripted updates were outside the measurement.
+
+A later comparison on the same 10-inch V3 alternated the previous and updated scroll renderers in one firmware image. Each workload ran three times per renderer, using the same 40 updates and four-minute steps. The figures below are the medians of the three runs.
+
+| Multi Day workload | Median update, before → after | 95th percentile, before → after |
+| --- | --- | --- |
+| 31-event fixture | 39.7 → 39.5 ms | 40.7 → 41.1 ms |
+| Same fixture with two 06:00–22:00 shifts in separate columns | 82.0 → 40.1 ms | 83.0 → 41.1 ms |
+
+The renderer compares the card bounds at the two displayed offsets. A shift covering the viewport keeps its visible shape and centred title, so only moving content needs a repaint. This uses the existing draw buffer. An unchanged automatic calendar refresh also keeps the published event data and skips the grid repaint and spare-bank allocation. In a 1280 × 800 host render, a reply changing one week in Month sent 203,056 pixels, compared with 770,338 for a full render of the same state.
 
 | Fixture | Expected result |
 | --- | --- |

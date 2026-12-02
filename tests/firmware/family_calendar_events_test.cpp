@@ -261,6 +261,23 @@ static void capacity_reports_partial() {
   assert(visible(cache, date, {1, false}) == 2 && visible(cache, date, {2, false}) == 0);
 }
 
+static void busy_day_navigation() {
+  CacheTestStorage<EventSnapshot<3, 180>> storage;
+  auto &cache = storage.cache;
+  const auto monday = civil_date(2026, 11, 30);
+  const Date tuesday{monday.day + 1};
+  const auto week = view_window(monday, CalendarView::DAY, true);
+  constexpr auto old = "FC1C\n2026-11-30|2026-12-01|-|First\n2026-11-30|2026-12-01|-|Second\n.";
+  constexpr auto guest = "FC1C\n2026-12-01|2026-12-02|-|Guest\n.";
+  constexpr auto current = "FC1C\n2026-12-01|2026-12-02|-|Lunch\n2026-12-01|2026-12-02|-|School\n.";
+  assert(cache.accept(week, 0, 0, 0, old, 1) == Coverage::COMPLETE);
+  assert(cache.accept(week, 1, 1, 0, guest, 2) == Coverage::COMPLETE);
+  assert(cache.accept(week, 1, 0, 0, current, 3) == Coverage::COMPLETE);
+  assert(visible(cache, tuesday) == 3 && cache.status(tuesday, 1).seen);
+  assert(visible(cache, monday) == 0 && !cache.status(monday, 0).seen);
+  assert(cache.accept(week, 0, 0, 0, old, 4) == Coverage::COMPLETE && visible(cache, monday) == 2);
+}
+
 static void month_range_cache() {
   CacheTestStorage<EventSnapshot<8, 250>> storage;
   auto &cache = storage.cache;
@@ -572,6 +589,7 @@ int main() {
   view_windows();
   range_cache_refresh();
   capacity_reports_partial();
+  busy_day_navigation();
   month_range_cache();
   schedule_timeline();
   profile_assignments();

@@ -107,11 +107,21 @@ class EventRangeCache {
     auto &candidate = *storage_.spare;
     candidate.events.clear();
     if (same_window) copy_retained(candidate.events, source, membership, result == Coverage::COMPLETE);
-    if (!merge_incoming(candidate.events, membership, incoming, changed)) result = Coverage::PARTIAL;
-    candidate.events.sort();
-
+    bool fits = merge_incoming(candidate.events, membership, incoming, changed);
     if (same_window) candidate.coverage = storage_.published->coverage;
     else candidate.coverage = {};
+    // Day keeps nearby dates for navigation. They must not crowd out the day
+    // being opened. On pressure keep its other sources, then retry in the same bank.
+    if (!fits && same_window && window.days_per_slice == 1 && window.slice_count() > 1) {
+      candidate.events.clear();
+      copy_retained(candidate.events, source, membership, result == Coverage::COMPLETE, membership);
+      fits = merge_incoming(candidate.events, membership, incoming, changed);
+      candidate.coverage = {};
+      candidate.coverage[slice] = storage_.published->coverage[slice];
+      changed = UINT8_MAX;
+    }
+    if (!fits) result = Coverage::PARTIAL;
+    candidate.events.sort();
     candidate.coverage[slice][source] = {updated, true, result == Coverage::PARTIAL, false};
     candidate.window = window;
     std::swap(storage_.published, storage_.spare);
@@ -137,10 +147,12 @@ class EventRangeCache {
     return next == incoming.count();
   }
 
-  void copy_retained(Snapshot &candidate, uint8_t source, uint8_t membership, bool complete) const {
+  void copy_retained(Snapshot &candidate, uint8_t source, uint8_t membership, bool complete,
+                     uint8_t keep = UINT8_MAX) const {
     const auto &previous = snapshot();
     for (size_t index = 0; index < previous.count(); ++index) {
       auto event = previous.event(index);
+      event.slices &= keep;
       if (event.source == source && complete) event.slices &= ~membership;
       if (event.slices != 0) candidate.append(event, previous.title(event));
     }

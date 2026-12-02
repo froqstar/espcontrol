@@ -488,10 +488,13 @@ inline void refresh_scroll(lv_event_t *event) {
       lv_obj_is_visible(view.date_grid)) invalidate_schedule_scroll(view, previous);
 }
 
-inline void scroll_schedule(View &view, int minute) {
+inline int schedule_scroll_limit(const View &view) {
   const int viewport = view.pane_bottom - view.pane_top - schedule_header(view);
-  const int maximum = MINUTES_PER_DAY - viewport * view.schedule_scale / view.row_height;
-  const int top = std::clamp(minute, 0, std::max(0, maximum));
+  return std::max(0, MINUTES_PER_DAY - viewport * view.schedule_scale / view.row_height);
+}
+
+inline void scroll_schedule(View &view, int minute) {
+  const int top = std::clamp(minute, 0, schedule_scroll_limit(view));
   if (top == view.schedule_top) return;
   const int previous = view.schedule_top;
   view.schedule_top = top;
@@ -1750,12 +1753,14 @@ inline void on_schedule_touch(View &view, lv_event_code_t code, lv_point_t touch
   if (view.drag.moved) {
     if (!view.dragging_band && view.drag.tracking && lv_tick_elaps(view.drag_sample_at) < 100 && std::abs(view.drag_velocity) >= 250) {
       const int travel = view.drag_velocity * view.schedule_scale / (7 * view.row_height);
+      const int end = std::clamp(view.schedule_top + travel, 0, schedule_scroll_limit(view));
+      if (end == view.schedule_top) return;
       lv_anim_t glide;
       lv_anim_init(&glide);
       lv_anim_set_var(&glide, &view);
       lv_anim_set_exec_cb(&glide, animate_scroll);
-      lv_anim_set_values(&glide, view.schedule_top, view.schedule_top + travel);
-      lv_anim_set_duration(&glide, 280);
+      lv_anim_set_values(&glide, view.schedule_top, end);
+      lv_anim_set_duration(&glide, std::max(1, 280 * std::abs(end - view.schedule_top) / std::abs(travel)));
       lv_anim_set_path_cb(&glide, lv_anim_path_ease_out);
       lv_anim_start(&glide);
     }
