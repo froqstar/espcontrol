@@ -40,6 +40,11 @@ class EventRangeCache {
     storage_.incoming = incoming;
   }
 
+  Incoming *prepare_incoming(Incoming *(*allocate)()) {
+    if (!storage_.incoming && allocate) storage_.incoming = allocate();
+    return storage_.incoming;
+  }
+
   Storage storage() const { return storage_; }
   const Snapshot &snapshot() const { return storage_.published->events; }
   Window window() const { return storage_.published->window; }
@@ -74,28 +79,43 @@ class EventRangeCache {
 
   Coverage accept(Window window, uint8_t slice, uint8_t source, uint8_t profiles,
                   std::string_view payload, int64_t updated, uint8_t *changed_slices = nullptr,
-                  Bank *(*allocate_spare)() = nullptr) {
+                  Bank *(*allocate_spare)() = nullptr, Incoming *(*allocate_incoming)() = nullptr) {
     if (changed_slices) *changed_slices = UINT8_MAX;
     if (!window.valid() || slice >= window.slice_count() || source >= MAX_SOURCES) return Coverage::MALFORMED;
-    if (!storage_.incoming) {
-      mark_failure(window, slice, source);
-      return Coverage::MALFORMED;
-    }
-    auto &incoming = *storage_.incoming;
-    incoming.clear();
-    auto result = decode_response(payload, source, profiles, incoming);
-    if (result == Coverage::MALFORMED) {
-      mark_failure(window, slice, source);
-      return result;
+    const bool empty = payload == "FC1C\n." || payload == "FC2C\n.";
+    auto result = Coverage::COMPLETE;
+    Incoming *incoming = nullptr;
+    if (!empty) {
+      incoming = prepare_incoming(allocate_incoming);
+      if (!incoming) {
+        mark_failure(window, slice, source);
+        return Coverage::MALFORMED;
+      }
+      incoming->clear();
+      result = decode_response(payload, source, profiles, *incoming);
+      if (result == Coverage::MALFORMED) {
+        mark_failure(window, slice, source);
+        return result;
+      }
     }
 
-    const bool same_window = window == this->window();
+    auto &published = *storage_.published;
+    const bool same_window = window == published.window;
     const auto membership = static_cast<uint8_t>(1u << slice);
-    auto &status = storage_.published->coverage[slice][source];
-    if (same_window && result == Coverage::COMPLETE && status.seen && !status.partial && !status.failed &&
+    auto &status = published.coverage[slice][source];
+    if (empty && !same_window) {
+      // A complete empty reply replaces the old range without copying its bank.
+      published.events.clear();
+      published.coverage = {};
+      published.window = window;
+      status = {updated, true, false, false};
+      return result;
+    }
+    const bool was_complete = status.seen && !status.partial && !status.failed;
+    if (same_window && result == Coverage::COMPLETE && (empty || was_complete) &&
         matches_published(source, membership, incoming)) {
-      status.updated = updated;
-      if (changed_slices) *changed_slices = 0;
+      status = {updated, true, false, false};
+      if (changed_slices) *changed_slices = was_complete ? 0 : membership;
       return result;
     }
     if (!storage_.spare && allocate_spare) storage_.spare = allocate_spare();
@@ -107,7 +127,7 @@ class EventRangeCache {
     auto &candidate = *storage_.spare;
     candidate.events.clear();
     if (same_window) copy_retained(candidate.events, source, membership, result == Coverage::COMPLETE);
-    bool fits = merge_incoming(candidate.events, membership, incoming, changed);
+    bool fits = !incoming || merge_incoming(candidate.events, membership, *incoming, changed);
     if (same_window) candidate.coverage = storage_.published->coverage;
     else candidate.coverage = {};
     // Day keeps nearby dates for navigation. They must not crowd out the day
@@ -115,13 +135,13 @@ class EventRangeCache {
     if (!fits && same_window && window.days_per_slice == 1 && window.slice_count() > 1) {
       candidate.events.clear();
       copy_retained(candidate.events, source, membership, result == Coverage::COMPLETE, membership);
-      fits = merge_incoming(candidate.events, membership, incoming, changed);
+      fits = merge_incoming(candidate.events, membership, *incoming, changed);
       candidate.coverage = {};
       candidate.coverage[slice] = storage_.published->coverage[slice];
       changed = UINT8_MAX;
     }
     if (!fits) result = Coverage::PARTIAL;
-    candidate.events.sort();
+    if (incoming) candidate.events.sort();  // Retained records are already sorted.
     candidate.coverage[slice][source] = {updated, true, result == Coverage::PARTIAL, false};
     candidate.window = window;
     std::swap(storage_.published, storage_.spare);
@@ -132,19 +152,20 @@ class EventRangeCache {
  private:
   // A complete repeat in published order needs only a new freshness timestamp.
   // Compare occurrences individually so identical titles retain their multiplicity.
-  bool matches_published(uint8_t source, uint8_t membership, const Incoming &incoming) const {
+  bool matches_published(uint8_t source, uint8_t membership, const Incoming *incoming) const {
+    const size_t count = incoming ? incoming->count() : 0;
     const auto &published = snapshot();
     size_t next = 0;
     for (size_t i = 0; i < published.count(); ++i) {
       const auto &old = published.event(i);
       if (old.source != source || !(old.slices & membership)) continue;
-      if (next == incoming.count()) return false;
-      const auto &event = incoming.event(next++);
+      if (next == count) return false;
+      const auto &event = incoming->event(next++);
       if (old.interval.start != event.interval.start || old.interval.end != event.interval.end ||
           old.all_day != event.all_day || old.tentative != event.tentative || old.profiles != event.profiles ||
-          std::strcmp(published.title(old), incoming.title(event)) != 0) return false;
+          std::strcmp(published.title(old), incoming->title(event)) != 0) return false;
     }
-    return next == incoming.count();
+    return next == count;
   }
 
   void copy_retained(Snapshot &candidate, uint8_t source, uint8_t membership, bool complete,

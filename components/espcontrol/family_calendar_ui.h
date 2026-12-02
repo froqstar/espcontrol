@@ -191,13 +191,6 @@ inline void release_working_buffers(CompactEventCache &cache) {
   release(buffers.spare);
 }
 
-inline bool allocate_incoming(CompactEventCache &cache) {
-  const auto buffers = cache.storage();
-  if (!buffers.incoming)
-    cache.set_working_buffers(buffers.spare, allocate<CompactEventCache::Incoming>());
-  return cache.storage().incoming != nullptr;
-}
-
 inline uint32_t clear_request(View &view) {
   const uint32_t call = view.request;
   view.request = 0;
@@ -838,14 +831,16 @@ inline void accept(uint32_t call, uint32_t connection, ReadKind kind, bool profi
     const auto size = payload ? strnlen(payload, limit + 1) : 0;
     if (size && size <= limit) {
       if (kind == ReadKind::PAGE) {
-        if (view->pager.active() && allocate_incoming(*view->cache))
-          page_state = view->pager.accept({payload, size}, view->profiles.sources[view->pager.source],
-                                         *view->cache->storage().incoming);
+        if (view->pager.active()) {
+          if (auto *incoming = view->cache->prepare_incoming(allocate<CompactEventCache::Incoming>))
+            page_state = view->pager.accept({payload, size}, view->profiles.sources[view->pager.source], *incoming);
+        }
       } else if (kind == ReadKind::PREVIEW) succeeded = decode_event_preview({payload, size}, view->selection.title, view->preview);
-      else if (allocate_incoming(*view->cache)) {
+      else {
         succeeded = view->cache->accept(view->window, view->slice, view->source_index,
                                        view->profiles.sources[view->source_index], {payload, size},
-                                       std::time(nullptr), &changed_slices, allocate<CompactEventCache::Bank>) != Coverage::MALFORMED;
+                                       std::time(nullptr), &changed_slices, allocate<CompactEventCache::Bank>,
+                                       allocate<CompactEventCache::Incoming>) != Coverage::MALFORMED;
       }
     }
   }

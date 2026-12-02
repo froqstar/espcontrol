@@ -294,6 +294,44 @@ static void range_cache_refresh() {
   assert(cache.status(later, 0).seen && cache.status(later, 0).updated == 8);
 }
 
+static void empty_dates_without_working_buffers() {
+  using Cache = EventRangeCache<EventSnapshot<4, 120>>;
+  Cache::Bank published, spare;
+  Cache::Incoming incoming;
+  Cache cache(published);
+  const auto monday = civil_date(2026, 11, 30);
+  const auto week = view_window(monday, CalendarView::DAY, true);
+  const Date tuesday{monday.day + 1};
+  uint8_t changed;
+
+  assert(cache.accept(week, 0, 0, 0, "FC1C\n.", 1, &changed) == Coverage::COMPLETE && changed == UINT8_MAX);
+  assert(cache.accept(week, 1, 0, 0, "FC2C\n.", 2, &changed) == Coverage::COMPLETE && changed == 2);
+  assert(cache.accept(week, 1, 0, 0, "FC1C\n.", 3, &changed) == Coverage::COMPLETE && changed == 0);
+  assert(cache.status(tuesday, 0).updated == 3);
+  cache.mark_failure(week, 1, 0);
+  assert(cache.accept(week, 1, 0, 0, "FC2C\n.", 4, &changed) == Coverage::COMPLETE && changed == 2);
+  assert(!cache.status(tuesday, 0).failed && cache.storage().published == &published);
+
+  cache.set_working_buffers(&spare, &incoming);
+  const auto trip = "FC1C\n2026-11-30|2026-12-02|-|Trip\n.";
+  for (uint8_t slice : {0, 1}) assert(cache.accept(week, slice, 0, 0, trip, 5) == Coverage::COMPLETE);
+  assert(cache.accept(week, 0, 1, 0, trip, 5) == Coverage::COMPLETE);
+  cache.set_working_buffers(cache.storage().spare, nullptr);
+  assert(cache.accept(week, 0, 0, 0, "FC2C\n.", 6, &changed) == Coverage::COMPLETE && changed == 1);
+  assert(visible(cache, monday) == 1 && visible(cache, tuesday) == 1);
+  assert(cache.status(monday, 1).updated == 5 && cache.status(tuesday, 0).updated == 5);
+
+  cache.set_working_buffers(nullptr, nullptr);
+  const auto next = view_window({monday.day + 7}, CalendarView::DAY, true);
+  for (const char *payload : {"FC1P\n.", "FC2E\n.", "FC2C\n.!"}) {
+    assert(cache.accept(next, 0, 0, 0, payload, 7) == Coverage::MALFORMED);
+    assert(cache.window() == week && visible(cache, monday) == 1);
+  }
+  assert(cache.accept(next, 0, 0, 0, "FC2C\n.", 8, &changed) == Coverage::COMPLETE && changed == UINT8_MAX);
+  assert(cache.snapshot().count() == 0 && !cache.status(monday, 1).seen);
+  assert(cache.status(next.range.first, 0).seen && !cache.status(next.range.first, 1).seen);
+}
+
 static void capacity_reports_partial() {
   CacheTestStorage<EventSnapshot<2, 25>> storage;
   auto &cache = storage.cache;
@@ -635,6 +673,7 @@ int main() {
   response_coverage();
   view_windows();
   range_cache_refresh();
+  empty_dates_without_working_buffers();
   capacity_reports_partial();
   busy_day_navigation();
   month_range_cache();

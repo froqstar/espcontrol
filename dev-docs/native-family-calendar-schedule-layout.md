@@ -50,6 +50,8 @@ A later comparison on the same 10-inch V3 alternated the previous and updated sc
 
 The renderer compares the card bounds at the two displayed offsets. A shift covering the viewport keeps its visible shape and centred title, so only moving content needs a repaint. This uses the existing draw buffer. An unchanged automatic calendar refresh also keeps the published event data and skips the grid repaint and spare-bank allocation. In a 1280 × 800 host render, a reply changing one week in Month sent 203,056 pixels, compared with 770,338 for a full render of the same state.
 
+When Home Assistant confirms a date is empty, the panel updates its coverage directly. In a native Day navigation test, the first empty reply and a move to another empty date each went from 20,576 temporary bytes to zero. Revisiting the date went from 4,288 bytes to zero. A cancellation that removes previously displayed events still uses the spare bank so other dates and sources stay visible if the allocation fails. These figures count calendar working-buffer allocations during the reply.
+
 Month builds each date’s event count and first two titles one calendar slice at a time. It calculates local midnight only for slices with timed events and reuses those boundaries across replies for the same grid and timezone. On the 10-inch V3, the calendar view allocation fell from 5,568 to 5,504 bytes after compacting the stored tile indices and timeline lane fields.
 
 | Six-week Month grid | Previous layout | Updated, first pass | Updated, repeat pass |
