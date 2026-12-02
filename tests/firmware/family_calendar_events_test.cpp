@@ -9,6 +9,7 @@
 #include "family_calendar_next.h"
 #include "family_calendar_profiles.h"
 #include "family_calendar_schedule.h"
+#include "family_calendar_write.h"
 
 using namespace espcontrol::family_calendar;
 
@@ -462,6 +463,29 @@ static void launcher_next_event() {
   assert(!preview());
 }
 
+static void write_times() {
+  EventDraftTimes draft;
+  char first[24], last[24];
+  assert(load_draft_times(parse("2026-12-02", "2026-12-04"), draft));
+  assert(draft.all_day && std::strcmp(draft.last_date, "2026-12-03") == 0);
+  assert(draft_wire_range(draft, first, last));
+  assert(std::strcmp(first, "2026-12-02") == 0 && std::strcmp(last, "2026-12-04") == 0);
+  std::strcpy(draft.last_date, "2026-12-02");
+  assert(draft_wire_range(draft, first, last) && std::strcmp(last, "2026-12-03") == 0);
+
+  int64_t instant = 0;
+  assert(!edit_local_instant(civil_date(2026, 3, 29), "01:30", INT64_MIN, instant));
+  assert(!edit_local_instant(civil_date(2026, 10, 25), "01:30", INT64_MIN, instant));
+  assert(!edit_local_instant(civil_date(2026, 10, 25), "99:00", INT64_MIN, instant));
+  const auto event = parse("2026-10-25T01:30:17Z", "2026-10-25T02:15:02Z");
+  assert(load_draft_times(event, draft));
+  assert(!draft.all_day && std::strcmp(draft.first_time, "01:30") == 0);
+  assert(draft_wire_range(draft, first, last));
+  assert(std::strcmp(first, "2026-10-25T01:30:17Z") == 0 && std::strcmp(last, "2026-10-25T02:15:02Z") == 0);
+  std::strcpy(draft.last_time, "00:05");
+  assert(!draft_wire_range(draft, first, last));
+}
+
 int main() {
   civil_dates_and_instants();
   local_days();
@@ -479,4 +503,5 @@ int main() {
   agenda_layout();
   week_spanning_events();
   launcher_next_event();
+  write_times();
 }

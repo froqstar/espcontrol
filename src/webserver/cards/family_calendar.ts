@@ -1,7 +1,7 @@
 import type { CardRegistry } from "../application/card_registry";
 import { cardContractAllowInSubpage, cardContractCardLabel, cardContractDefaultConfig } from "../generated/card_contract";
 import { configOptionEnabled, configOptionValue, setConfigOption, setConfigOptionValue } from "../model/config_primitives";
-import { CALENDAR_PROFILES, CALENDAR_SOURCE_PROFILES, MAX_CALENDAR_PROFILES,
+import { CALENDAR_PROFILES, CALENDAR_SOURCE_PROFILES, CALENDAR_WRITABLE_SOURCES, MAX_CALENDAR_PROFILES,
   calendarAssignmentAt, calendarProfileName, decodeCalendarProfiles, encodeCalendarProfiles,
   type CalendarProfile } from "../model/family_calendar_profiles";
 
@@ -25,7 +25,7 @@ function validCalendar(value: string): boolean {
   return /^calendar\.[a-z0-9_]{1,87}$/.test(value);
 }
 
-export function registerFamilyCalendarCard(registry: CardRegistry, supported: () => boolean): void {
+export function registerFamilyCalendarCard(registry: CardRegistry, supported: () => boolean, supportsWrite: () => boolean): void {
   registry.register("family_calendar", {
     label: () => cardContractCardLabel(TYPE),
     isAvailable: supported,
@@ -55,6 +55,7 @@ export function registerFamilyCalendarCard(registry: CardRegistry, supported: ()
       const initial = configOptionValue(button.options, SOURCES).split("|").filter(validCalendar);
       const profiles = decodeCalendarProfiles(configOptionValue(button.options, CALENDAR_PROFILES));
       const storedAssignments = configOptionValue(button.options, CALENDAR_SOURCE_PROFILES);
+      const writable = new Set(configOptionValue(button.options, CALENDAR_WRITABLE_SOURCES).split("|").filter(validCalendar));
       const assignment = new Map<string, Set<CalendarProfile>>();
       [primary.input.value, ...initial].forEach((entity, index) => {
         const mask = calendarAssignmentAt(storedAssignments, index);
@@ -79,6 +80,8 @@ export function registerFamilyCalendarCard(registry: CardRegistry, supported: ()
           assignment.get(entity)?.has(profile) ? mask | (1 << index) : mask, 0));
         button.options = setConfigOptionValue(button.options, CALENDAR_SOURCE_PROFILES,
           masks.some(Boolean) ? masks.map(mask => mask.toString(16).padStart(2, "0")).join("") : "");
+        button.options = setConfigOptionValue(button.options, CALENDAR_WRITABLE_SOURCES,
+          selectedCalendars().filter(entity => writable.has(entity)).join("|"));
         helpers.saveField("options", button.options);
       };
       const renderAssignments = () => {
@@ -89,10 +92,22 @@ export function registerFamilyCalendarCard(registry: CardRegistry, supported: ()
           const heading = document.createElement("legend");
           heading.className = "sp-field-label";
           heading.textContent = entity;
-          const access = document.createElement("div");
-          access.className = "sp-field-hint";
-          access.textContent = "Read-only";
-          section.append(heading, access);
+          section.appendChild(heading);
+          if (supportsWrite()) {
+            const access = helpers.toggleRow("Allow editing on this panel",
+              `${helpers.idPrefix}calendar-source-write-${sourceIndex}`, writable.has(entity));
+            access.input.addEventListener("change", () => {
+              if (access.input.checked) writable.add(entity);
+              else writable.delete(entity);
+              saveProfiles();
+            });
+            section.appendChild(access.row);
+          } else {
+            const access = document.createElement("div");
+            access.className = "sp-field-hint";
+            access.textContent = "Read-only";
+            section.appendChild(access);
+          }
           const assigned = assignment.get(entity) || new Set<CalendarProfile>();
           assignment.set(entity, assigned);
           profiles.forEach((profile, index) => {

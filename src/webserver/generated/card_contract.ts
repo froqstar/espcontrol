@@ -4519,6 +4519,12 @@ export const CARD_CONTRACT_CARDS: Readonly<Record<string, CardTypeSpec>> = {
         "label": "Show next event on wide cards",
         "kind": "flag",
         "omitDefault": true
+      },
+      {
+        "name": "calendar_writable_sources",
+        "label": "Calendars allowed to edit",
+        "kind": "text",
+        "omitDefault": true
       }
     ],
     "normalization": {
@@ -4562,7 +4568,8 @@ export const CARD_CONTRACT_CARDS: Readonly<Record<string, CardTypeSpec>> = {
         "calendar_schedule_days",
         "calendar_profiles",
         "calendar_source_profiles",
-        "calendar_show_next"
+        "calendar_show_next",
+        "calendar_writable_sources"
       ]
     },
     "default": {
@@ -5307,6 +5314,7 @@ export const CARD_CONTRACT_OPTION_NAMES: Readonly<Record<string, string>> = {
   "calendar_sources": "calendar_sources",
   "calendar_view": "calendar_view",
   "calendar_week_start": "calendar_week_start",
+  "calendar_writable_sources": "calendar_writable_sources",
   "center_clock": "center_clock",
   "climate_tabs": "climate_tabs",
   "color_rules": "color_rules",

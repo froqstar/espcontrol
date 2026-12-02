@@ -318,6 +318,7 @@ constexpr const char *CARD_CONTRACT_OPTION_NAME_CALENDAR_SOURCE_PROFILES = "cale
 constexpr const char *CARD_CONTRACT_OPTION_NAME_CALENDAR_SOURCES = "calendar_sources";
 constexpr const char *CARD_CONTRACT_OPTION_NAME_CALENDAR_VIEW = "calendar_view";
 constexpr const char *CARD_CONTRACT_OPTION_NAME_CALENDAR_WEEK_START = "calendar_week_start";
+constexpr const char *CARD_CONTRACT_OPTION_NAME_CALENDAR_WRITABLE_SOURCES = "calendar_writable_sources";
 constexpr const char *CARD_CONTRACT_OPTION_NAME_CENTER_CLOCK = "center_clock";
 constexpr const char *CARD_CONTRACT_OPTION_NAME_CLIMATE_TABS = "climate_tabs";
 constexpr const char *CARD_CONTRACT_OPTION_NAME_COLOR_RULES = "color_rules";

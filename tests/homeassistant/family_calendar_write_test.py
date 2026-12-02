@@ -11,6 +11,7 @@ from types import MappingProxyType
 
 from homeassistant import bootstrap, loader
 from homeassistant.components.calendar import DATA_COMPONENT
+from homeassistant.components.esphome.manager import ESPHomeManager
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
@@ -120,8 +121,29 @@ async def check(directory: Path) -> None:
         entity.async_create_event = create
         assert (await action("create", request_id="7" * 32, fields=uncertain))["status"] == "unknown"
         assert sum(event.summary == "Saved before acknowledgement" for event in await events()) == 1
+
+        class NativeReply:
+            def __init__(self):
+                self.hass = hass
+                self.responses = []
+
+            def _send_service_call_response(self, call_id, **data):
+                self.responses.append((call_id, data))
+
+        native = NativeReply()
+        timed = {"title": "Morning practice", "start": "2026-12-08T08:30:00Z",
+                 "end": "2026-12-08T09:00:00Z", "repeat": "daily"}
+        await ESPHomeManager._handle_service_call_with_response(native, DOMAIN, "panel", {
+            "command": "create", "entity_id": SOURCE, "request_id": "8" * 32, "fields": json.dumps(timed),
+        }, 55)
+        assert len(native.responses) == 1
+        call_id, response = native.responses[0]
+        assert call_id == 55 and response["success"]
+        assert json.loads(response["response_data"]) == {"response": {"protocol": 1, "status": "saved"}}
+        starts = [event.start.isoformat() for event in await events() if event.summary == timed["title"]]
+        assert starts == ["2026-12-08T08:30:00+00:00", "2026-12-09T08:30:00+00:00"]
         print("Local Calendar action passed source permission, bounded detail, deduplication, saved and conflicting writes, "
-              "ambiguous selection, recurring occurrence edit/delete, and missing acknowledgement checks.")
+              "ambiguous selection, recurring occurrence edit/delete, missing acknowledgements, and the ESPHome response envelope.")
     finally:
         await hass.async_stop(force=True)
 

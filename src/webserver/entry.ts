@@ -164,7 +164,8 @@ function registerCards(context: ApplicationContext) {
   registerTimerCardTypes(registry);
   registerFlightsCardTypes(registry, cardUi);
   registerCalendarCardTypes(registry, context.configuration.dateTimeOptions, fields);
-  registerFamilyCalendarCard(registry, () => context.configuration.native.supportsFamilyCalendar());
+  registerFamilyCalendarCard(registry, () => context.configuration.native.supportsFamilyCalendar(),
+    () => context.configuration.native.supportsFamilyCalendarWrite());
   registerClimateCardTypes(
     registry,
     context.configuration.modalTabs,

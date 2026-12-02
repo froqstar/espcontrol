@@ -4,6 +4,7 @@ export const MAX_CALENDAR_PROFILES = 8;
 const NAME_BYTES = 31;
 export const CALENDAR_PROFILES = "calendar_profiles";
 export const CALENDAR_SOURCE_PROFILES = "calendar_source_profiles";
+export const CALENDAR_WRITABLE_SOURCES = "calendar_writable_sources";
 
 export type CalendarProfile = { name: string; colour: string };
 

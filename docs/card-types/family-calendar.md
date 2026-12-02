@@ -18,7 +18,7 @@ For a card at least two columns wide, turn on **Show next event on wide cards** 
 
 ## Organise calendars by profile
 
-In the configurator, open **Family profiles** to add up to eight names and colours. Assign each calendar to one or more of those profiles. Any calendar left unassigned is available under **Unassigned** on the panel. The configurator shows the current read-only access for each source.
+In the configurator, open **Family profiles** to add up to eight names and colours. Assign each calendar to one or more of those profiles. Any calendar left unassigned is available under **Unassigned** on the panel. Calendars start in read-only mode.
 
 On the panel, tap **Filter**, choose whose events to show, then tap **Done**. Shared events appear once when any of their profiles is selected. Tap **Show all** to restore every profile, or choose **Refresh** to request the current range from Home Assistant.
 
@@ -42,4 +42,18 @@ In Schedule, swipe up or down the time grid to browse hours. Switch between one-
 
 Tap an event to see its local dates and times, assigned profiles, and source calendar. A question mark marks an event that the source reports as tentative. The panel can load a short location and notes preview when it finds a unique match in Home Assistant. The details stay open during a calendar refresh. Tap **Back** to return to the same spot in the calendar.
 
-If Home Assistant goes offline, the panel can show the last loaded range and its refresh time, including after you close and reopen the same card. A date outside that range shows that it hasn't loaded. The panel keeps one calendar range in memory and clears it when the dashboard configuration changes or the device needs the memory. Add or change events in Home Assistant or the calendar provider's app.
+If Home Assistant goes offline, the panel can show the last loaded range and its refresh time, including after you close and reopen the same card. A date outside that range shows that it hasn't loaded. The panel keeps one calendar range in memory and clears it when the dashboard configuration changes or the device needs the memory.
+
+## Create and edit Local Calendar events
+
+On supported firmware, you can enable on-panel editing for Home Assistant Local Calendar. The optional [EspControl Calendar integration](https://github.com/jtenniswood/espcontrol/tree/main/common/homeassistant/custom_components/espcontrol_calendar) must be installed in Home Assistant. Copy the integration folder to `custom_components/espcontrol_calendar` next to `configuration.yaml`, add the Local Calendar entity IDs you want to allow, then restart Home Assistant.
+
+```yaml
+espcontrol_calendar:
+  writable_calendars:
+    - calendar.family
+```
+
+In the configurator, open **Family profiles** and turn on **Allow editing on this panel** for each Local Calendar you want this card to edit. On the panel, tap **+ Event** to create an event. Choose the calendar, enter a title and set the dates using `YYYY-MM-DD`. For an all-day event, the end date is the last day you want included. For a timed event, enter the start and end as 24-hour times, such as `14:30`. Location, notes and repeat are optional.
+
+Open an eligible event for **Edit** or **Delete**. For a repeating event, the action applies to the selected occurrence. If the panel shows **Check calendar to confirm** after saving, check whether the change is present before trying again. Google Calendar, CalDAV and subscribed calendars can be read through Home Assistant. Make changes to those calendars in Home Assistant or the calendar provider's app.

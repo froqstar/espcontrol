@@ -67,6 +67,7 @@ interface Capabilities {
     durable_document_version?: unknown;
     preserves_inactive_records?: unknown;
     family_calendar?: unknown;
+    family_calendar_write?: unknown;
   };
 }
 
@@ -120,6 +121,7 @@ export class NativePanelConfigClient {
   private maxDurableDocumentBytes_: number | null = null;
   private preservesInactiveRecords_ = false;
   private familyCalendar_ = false;
+  private familyCalendarWrite_ = false;
   private readDepth_ = 1;
   private writeDepth_ = 1;
   private durableVersion_ = 1;
@@ -134,6 +136,7 @@ export class NativePanelConfigClient {
   supportsSensorColorRules(): boolean { return this.sensorColorRules_; }
   supportsExtendedSensorColorRules(): boolean { return this.extendedSensorColorRules_; }
   supportsFamilyCalendar(): boolean { return this.supported_ && this.familyCalendar_; }
+  supportsFamilyCalendarWrite(): boolean { return this.supportsFamilyCalendar() && this.familyCalendarWrite_; }
   lastDocument(): PanelConfigDocument | null { return this.lastDocument_; }
   acceptSnapshot(document: PanelConfigDocument): void { this.lastDocument_ = document; }
   preservesInactiveRecords(): boolean { return this.supported_ && this.preservesInactiveRecords_; }
@@ -185,6 +188,7 @@ export class NativePanelConfigClient {
         const configuration = (capabilities as Capabilities | null)?.configuration;
         this.preservesInactiveRecords_ = supported === true && configuration?.preserves_inactive_records === true;
         this.familyCalendar_ = configuration?.family_calendar === true;
+        this.familyCalendarWrite_ = configuration?.family_calendar_write === true;
         // A readable/readonly/newer native contract must not be mistaken for
         // firmware that only stores legacy text entities.
         const versions = Array.isArray(configuration?.document_versions) ? configuration.document_versions : [];

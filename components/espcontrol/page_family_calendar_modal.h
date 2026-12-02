@@ -73,6 +73,15 @@ class PageFamilyCalendarModal final : public PageModalPort {
         (!main_calendar.empty() && !family_calendar::ui::configure_sources(*view, more, '|'))) {
       view->source_count = 0;
     }
+#if defined(ESPCONTROL_FAMILY_CALENDAR_EDITOR) && LV_USE_KEYBOARD && LV_USE_TEXTAREA && LV_USE_DROPDOWN && LV_USE_CHECKBOX
+    const auto writable = cfg_option_value(options, "calendar_writable_sources");
+    std::array<std::string_view, family_calendar::MAX_SOURCES> picked{};
+    uint8_t picked_count = 0;
+    if (family_calendar::append_sources(picked, picked_count, writable, '|'))
+      for (uint8_t i = 0; i < view->source_count; ++i)
+        if (std::find(picked.begin(), picked.begin() + picked_count, view->sources[i]) != picked.begin() + picked_count)
+          view->write_sources |= 1u << i;
+#endif
     const auto start_view = cfg_option_value(options, "calendar_view");
     if (start_view == "week") view->mode = family_calendar::CalendarView::WEEK;
     if (start_view == "month") view->mode = family_calendar::CalendarView::MONTH;
@@ -115,6 +124,7 @@ class PageFamilyCalendarModal final : public PageModalPort {
   }
   void update(void *context, PageModalToken token) override {
     if (context != view_ || token.opening != token_.opening) return;
+    family_calendar::ui::update_editor(*view_);
     const uint32_t tick = lv_tick_get();
     if (tick - last_check_ < 1000) return;
     last_check_ = tick;

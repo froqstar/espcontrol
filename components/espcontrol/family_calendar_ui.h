@@ -12,7 +12,7 @@
 
 namespace espcontrol::family_calendar::ui {
 
-enum class Action : uint8_t { BACK, PREVIOUS, TODAY, NEXT, EARLIER, LATER, VIEWS, FILTER, TOMORROW };
+enum class Action : uint8_t { BACK, PREVIOUS, TODAY, NEXT, EARLIER, LATER, VIEWS, FILTER, TOMORROW, ADD, EDIT, DELETE };
 enum class Sheet : uint8_t { NONE, FILTER, VIEWS };
 enum class ReadState { READY, LOADING, PARTIAL, STALE, UNAVAILABLE };
 enum class PreviewState : uint8_t { NONE, PENDING, IN_FLIGHT, READY, UNAVAILABLE };
@@ -41,6 +41,8 @@ struct MonthCell {
   bool complete{false};
 };
 
+struct Editor;
+
 struct View {
   CompactSnapshot *fixture{nullptr};
   std::optional<CompactEventCache> cache;
@@ -62,6 +64,11 @@ struct View {
   lv_obj_t *filter_button{nullptr}, *filter_label{nullptr};
   lv_obj_t *tomorrow_button{nullptr}, *detail_panel{nullptr}, *event_text{nullptr};
   std::array<lv_obj_t *, 4> toolbar{};
+  std::array<lv_obj_t *, 3> write_actions{};
+  Editor *editor{nullptr};
+  uint32_t write_connection{0};
+  uint8_t write_sources{0}, write_checked{0}, create_sources{0}, edit_sources{0}, delete_sources{0};
+  uint8_t write_probe{MAX_SOURCES};
   lv_timer_t *timeout{nullptr};
   uint32_t request{0}, last_read{0};
   uint8_t source_count{0}, source_index{0}, slice{0}, slices_remaining{0};
@@ -86,6 +93,11 @@ struct View {
   MonthCell month[MAX_VIEW_DAYS];
   ScheduleDay schedule[MAX_SLICE_DAYS];
 };
+
+inline void destroy_editor(View &);
+inline void open_editor(View &, Action);
+inline void update_editor(View &);
+inline bool paint_write_controls(View &);
 
 inline View *&active() {
   static View *view = nullptr;
@@ -143,6 +155,7 @@ template<typename T> void release(T *object) {
 inline uint32_t clear_request(View &view) {
   const uint32_t call = view.request;
   view.request = 0;
+  view.write_probe = MAX_SOURCES;
   if (view.timeout) {
     lv_timer_del(view.timeout);
     view.timeout = nullptr;
@@ -175,6 +188,7 @@ inline void retire(View &view) {
 
 inline CompactEventCache::Bank *destroy(View *view, bool retain_cache = false) {
   CompactEventCache::Bank *saved = nullptr;
+  destroy_editor(*view);
   if (view->overlay) lv_obj_del(view->overlay);
   if (view->cache) {
     const auto buffers = view->cache->storage();
@@ -401,7 +415,8 @@ inline void render_event_text(View &view) {
     if (event.profiles & (1u << index)) append_line(view.profiles.entries[index].name);
   if (event.source < view.source_count) {
     append_line(view.source_names[event.source]);
-    append_line(espcontrol_i18n("Read-only"));
+    if (!ha_api_state_connected() || !((view.edit_sources | view.delete_sources) & (1u << event.source)))
+      append_line(espcontrol_i18n("Read-only"));
   }
   switch (view.preview_state) {
     case PreviewState::NONE: break;
@@ -442,12 +457,14 @@ inline void render(View &view) {
   const bool calendar_ready = view.time_valid && (view.cache || view.fixture);
   const bool shortcut = calendar_ready && !detail_open && view.sheet == Sheet::NONE &&
       view.mode == CalendarView::DAY && view.date.day == view.today.day;
+  const bool add_event = paint_write_controls(view);
   if (shortcut) std::snprintf(view.heading_text, sizeof(view.heading_text), "%d %s", date.day, calendar_month_name(date.month));
   const char *heading = view.sheet == Sheet::FILTER ? espcontrol_i18n("Filter") :
       view.sheet == Sheet::VIEWS ? espcontrol_i18n("Calendar views") :
       detail_open ? espcontrol_i18n("Event details") : view.time_valid ? view.heading_text : espcontrol_i18n("Family Calendar");
   lv_obj_set_x(view.heading, view.heading_inset + (shortcut ? view.heading_shortcut : 0));
-  lv_obj_set_width(view.heading, view.heading_width - (shortcut ? view.heading_shortcut : 0));
+  lv_obj_set_width(view.heading, view.heading_width - (shortcut ? view.heading_shortcut : 0) -
+      (add_event ? view.heading_shortcut : 0));
   lv_label_set_text_static(view.heading, heading);
   lv_label_set_text_static(view.mode_label, view.sheet == Sheet::VIEWS ? espcontrol_i18n("Done") : view_caption(view.mode));
   lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.detail_panel, !detail_open);
@@ -671,6 +688,7 @@ inline void read_next(View &view, bool navigating) {
 }
 
 inline void show_range(View &view) {
+  if (view.editor) return;
   view.window = selected_window(view);
   if (view.cache && view.time_valid) {
     if (view.preview_state == PreviewState::IN_FLIGHT) view.preview_state = PreviewState::PENDING;
@@ -686,9 +704,11 @@ inline void show_range(View &view) {
 
 inline void on_action(lv_event_t *event) {
   auto *view = active();
-  if (!accepts_input(view)) return;
+  if (!accepts_input(view) || view->editor) return;
   const auto action = static_cast<Action>(reinterpret_cast<uintptr_t>(lv_event_get_user_data(event)));
   if (!view->time_valid && action != Action::BACK) return;
+  if (action == Action::ADD || action == Action::EDIT || action == Action::DELETE)
+    return open_editor(*view, action);
   if (view->selection.open) {
     if (action != Action::BACK) return;
     const bool preview_pending = view->preview_state == PreviewState::IN_FLIGHT;
@@ -726,6 +746,7 @@ inline void on_action(lv_event_t *event) {
   const int step = schedule ? view->schedule_days : view->mode == CalendarView::WEEK ? 7 : 1;
   switch (action) {
     case Action::BACK: break;
+    case Action::ADD: case Action::EDIT: case Action::DELETE: break;
     case Action::FILTER: break;
     case Action::VIEWS: break;
     case Action::PREVIOUS:
@@ -1251,7 +1272,7 @@ inline void on_agenda_touch(View &view, lv_event_code_t code, lv_point_t touch, 
 inline void on_grid(lv_event_t *event) {
   auto &view = *static_cast<View *>(lv_event_get_user_data(event));
   auto *input = lv_indev_get_act();
-  if (!input || active() != &view || !accepts_input(&view) || view.selection.open) return;
+  if (!input || active() != &view || !accepts_input(&view) || view.selection.open || view.editor) return;
   lv_point_t touch;
   lv_indev_get_point(input, &touch);
   lv_area_t area;
@@ -1387,6 +1408,13 @@ inline bool build_widgets(View &view, int width, int height) {
   view.filter_button = action_button(view, Action::FILTER, "Filter", width - inset - filter_width, 0, filter_width, 44);
   view.tomorrow_button = action_button(view, Action::TOMORROW, "Tomorrow", inset, 0, filter_width, 44);
   if (!view.filter_button || !view.tomorrow_button) return false;
+  if (view.write_sources) {
+    view.write_actions[0] = action_button(view, Action::ADD, "+ Event", width - inset - 2 * filter_width - gap, 0, filter_width, 44);
+    view.write_actions[1] = action_button(view, Action::EDIT, "Edit", width - inset - 2 * filter_width - gap, 44, filter_width, 46);
+    view.write_actions[2] = action_button(view, Action::DELETE, "Delete", width - inset - filter_width, 44, filter_width, 46);
+    if (std::any_of(view.write_actions.begin(), view.write_actions.end(), [](const auto *button) { return !button; }))
+      return false;
+  }
   lv_obj_set_style_border_color(view.filter_button, lv_color_hex(current_theme().text_primary), LV_PART_MAIN);
   constexpr const char *captions[] = {"Back", "‹", "Today", "›"};
   const int toolbar_width = (content_width - gap * 4) / 6;
@@ -1512,3 +1540,5 @@ inline void open(Date today, const lv_font_t *font, bool use_12h, const char *so
 }
 
 }  // namespace espcontrol::family_calendar::ui
+
+#include "family_calendar_editor.h"

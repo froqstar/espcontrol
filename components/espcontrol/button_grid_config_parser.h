@@ -1636,6 +1636,7 @@ inline ParsedCfg normalize_parsed_cfg(ParsedCfg p) {
     const auto profiles = cfg_option_value(p.options, "calendar_profiles");
     const auto assignments = cfg_option_value(p.options, "calendar_source_profiles");
     const bool show_next = cfg_option_token_present(p.options, "calendar_show_next");
+    const auto writable = cfg_option_value(p.options, "calendar_writable_sources");
     p.icon = p.icon_on = "Auto";
     p.sensor.clear();
     p.unit.clear();
@@ -1662,6 +1663,7 @@ inline ParsedCfg normalize_parsed_cfg(ParsedCfg p) {
       if (!p.options.empty()) p.options += ',';
       p.options += "calendar_show_next";
     }
+    if (!writable.empty()) append("calendar_writable_sources", encode_compact_field(writable));
   } else if (p.type == "flights") {
     const auto area = cfg_option_value(p.options, "area");
     const bool sensor_title = cfg_option_value(p.options, "title_source") == "sensor";

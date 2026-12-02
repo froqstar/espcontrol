@@ -390,6 +390,7 @@ async function installRoutes(context, slug, options = {}) {
           configuration: { read: true, write: true, document_versions: nativeState.documentVersions || [1],
             preserves_inactive_records: nativeState.preservesInactiveRecords,
             family_calendar: nativeState.familyCalendar,
+            family_calendar_write: nativeState.familyCalendarWrite,
             max_record_body_bytes: nativeState.maxRecordBodyBytes, max_v2_document_bytes: 524288,
             max_durable_document_bytes: nativeState.maxDurableDocumentBytes,
             max_navigation_depth: nativeState.readDepth,
@@ -6574,9 +6575,10 @@ async function assertAiLayoutAccessSettings(browser, testCase) {
 }
 
 async function assertFamilyCalendarEditor(browser, testCase) {
-  for (const advertised of [undefined, true]) {
+  for (const [advertised, editing] of [[undefined, undefined], [true, undefined], [true, true]]) {
     const nativeState = nativeConfigState(testCase.slug);
     nativeState.familyCalendar = advertised;
+    nativeState.familyCalendarWrite = editing;
     nativeState.maxRecordBodyBytes = 4096;
     const context = await browser.newContext({ viewport: testCase.viewport });
     await installRoutes(context, testCase.slug, { nativeState });
@@ -6614,6 +6616,14 @@ async function assertFamilyCalendarEditor(browser, testCase) {
       const family = page.getByRole("group", { name: "calendar.family", exact: true });
       const school = page.getByRole("group", { name: "calendar.school", exact: true });
       await profileDisclosure.click();
+      const writable = family.getByRole("checkbox", { name: "Allow editing on this panel", exact: true });
+      if (editing) {
+        assert(!await writable.isChecked());
+        await family.getByText("Allow editing on this panel", { exact: true }).click();
+      } else {
+        assert.strictEqual(await writable.count(), 0);
+        assert(await family.getByText("Read-only", { exact: true }).isVisible());
+      }
       await addProfile.click();
       await page.getByLabel("Profile 1 name", { exact: true }).fill("Alex | home");
       await page.getByLabel("Profile 1 name", { exact: true }).press("Tab");
@@ -6638,6 +6648,7 @@ async function assertFamilyCalendarEditor(browser, testCase) {
       assert(saved[8].split(",").includes("calendar_show_next"), saved[8]);
       assert.strictEqual(configOptionValue(saved[8], "calendar_profiles"), "A428ED:Alex %7C home|B76ED6:Sam");
       assert.strictEqual(configOptionValue(saved[8], "calendar_source_profiles"), "010300");
+      assert.strictEqual(configOptionValue(saved[8], "calendar_writable_sources"), editing ? "calendar.family" : "");
       await page.reload({ waitUntil: "domcontentloaded" });
       await page.waitForSelector("#sp-app");
       await seedNativeDocument(page, nativeState);
@@ -6652,6 +6663,10 @@ async function assertFamilyCalendarEditor(browser, testCase) {
       assert.strictEqual(await page.getByLabel("Maximum days in Schedule", { exact: true }).inputValue(), "3");
       assert(await nextEvent.isChecked());
       await profileDisclosure.click();
+      if (editing) {
+        assert(await writable.isChecked());
+        assert(!await school.getByRole("checkbox", { name: "Allow editing on this panel", exact: true }).isChecked());
+      }
       assert.strictEqual(await page.getByLabel("Profile 1 name", { exact: true }).inputValue(), "Alex | home");
       assert.strictEqual(await page.getByLabel("Profile 1 colour", { exact: true }).inputValue(), "#a428ed");
       assert(await family.getByRole("checkbox", { name: "Alex | home", exact: true }).isChecked());

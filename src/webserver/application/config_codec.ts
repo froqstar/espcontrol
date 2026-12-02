@@ -1,5 +1,5 @@
 import { childPageKey, pageDepth, parentPageKey } from "../model/page_keys";
-import { CALENDAR_PROFILES, CALENDAR_SOURCE_PROFILES, decodeCalendarProfiles, validCalendarAssignments } from "../model/family_calendar_profiles";
+import { CALENDAR_PROFILES, CALENDAR_SOURCE_PROFILES, CALENDAR_WRITABLE_SOURCES, decodeCalendarProfiles, validCalendarAssignments } from "../model/family_calendar_profiles";
 import { state } from "../state/app_instance";
 import * as EspControlModel from "../model";
 import {
@@ -561,7 +561,8 @@ export function createConfigCodecFeature(
             const assignments = configOptionValue(options, CALENDAR_SOURCE_PROFILES);
             if (validCalendarAssignments(assignments)) normalized = setConfigOptionValue(normalized, CALENDAR_SOURCE_PROFILES, assignments);
         }
-        return setConfigOption(normalized, "calendar_show_next", configOptionEnabled(options, "calendar_show_next"));
+        normalized = setConfigOption(normalized, "calendar_show_next", configOptionEnabled(options, "calendar_show_next"));
+        return setConfigOptionValue(normalized, CALENDAR_WRITABLE_SOURCES, configOptionValue(options, CALENDAR_WRITABLE_SOURCES));
     }
     function buttonConfigFields(this: any, b?: any) {
         var type: any = b && b.type || "";

@@ -5029,6 +5029,12 @@
           "label": "Show next event on wide cards",
           "kind": "flag",
           "omitDefault": true
+        },
+        {
+          "name": "calendar_writable_sources",
+          "label": "Calendars allowed to edit",
+          "kind": "text",
+          "omitDefault": true
         }
       ],
       "normalization": {
@@ -5072,7 +5078,8 @@
           "calendar_schedule_days",
           "calendar_profiles",
           "calendar_source_profiles",
-          "calendar_show_next"
+          "calendar_show_next",
+          "calendar_writable_sources"
         ]
       },
       "default": {
