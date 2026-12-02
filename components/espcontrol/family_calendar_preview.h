@@ -3,13 +3,13 @@
 // The optional hardware preview shares the dashboard's modal lifecycle.
 #include <new>
 
-#include "family_calendar_response.h"
+#include "family_calendar_cache.h"
 
 namespace espcontrol::family_calendar::preview {
 
 constexpr size_t MAX_ROWS = 10, NO_EVENT = SIZE_MAX;
 enum class Action : uint8_t { BACK, PREVIOUS, TODAY, NEXT, EARLIER, LATER };
-enum class ReadState { READY, LOADING, PARTIAL, UNAVAILABLE };
+enum class ReadState { READY, LOADING, PARTIAL, STALE, UNAVAILABLE };
 
 struct Row {
   lv_obj_t *button{nullptr}, *label{nullptr};
@@ -18,17 +18,19 @@ struct Row {
 };
 
 struct View {
-  CompactSnapshot *events{nullptr};
-  Date today, date, loaded_date;
+  CompactSnapshot *fixture{nullptr};
+  CompactEventCache *cache{nullptr};
+  Date today, date;
+  Window window;
   const lv_font_t *font{nullptr};
-  const char *entity{nullptr};
+  std::array<std::string_view, MAX_SOURCES> sources;
   lv_obj_t *overlay{nullptr}, *heading{nullptr}, *detail{nullptr};
   lv_obj_t *earlier{nullptr}, *later{nullptr}, *read_status{nullptr};
   lv_timer_t *timeout{nullptr};
   uint32_t request{0};
+  uint8_t source_count{0}, source_index{0}, slice{0};
   size_t rows_visible{0}, offset{0}, selected{NO_EVENT};
   bool use_12h{false};
-  ReadState read_state{ReadState::READY};
   char heading_text[64]{}, detail_text[MAX_TITLE_BYTES + 48]{};
   Row rows[MAX_ROWS];
 };
@@ -82,7 +84,8 @@ inline void close() {
   active() = nullptr;
   cancel_request(*view);
   control_modal_delete_overlay(ControlModalKind::FAMILY_CALENDAR, view->overlay);
-  release(view->events);
+  release(view->cache);
+  release(view->fixture);
   release(view);
   log_memory("closed");
 }
@@ -105,7 +108,7 @@ inline void populate_fixture(View &view) {
   Event event;
   event.interval = {view.today.day, view.today.day + 2};
   event.all_day = true;
-  view.events->append(event, "Family visit");
+  view.fixture->append(event, "Family visit");
   event.all_day = false;
   constexpr const char *titles[] = {"Swim practice", "School pickup", "Food shop"};
   for (int day = -1; day <= 1; ++day) {
@@ -113,10 +116,26 @@ inline void populate_fixture(View &view) {
     for (int index = 0; index < (day == 0 ? 24 : 3); ++index) {
       const auto start = range.start + 8 * 3600 + index * 1800;
       event.interval = {start, start + (index % 2 == 0 ? 1800 : 3600)};
-      view.events->append(event, titles[index % 3]);
+      view.fixture->append(event, titles[index % 3]);
     }
   }
-  view.events->sort();
+  view.fixture->sort();
+}
+
+inline ReadState coverage(const View &view) {
+  if (!view.cache) return ReadState::READY;
+  if (view.source_index < view.source_count) return ReadState::LOADING;
+  size_t loaded = 0, complete = 0, failed = 0;
+  for (uint8_t source = 0; source < view.source_count; ++source) {
+    const auto status = view.cache->status(view.date, source);
+    if (!status.seen) continue;
+    ++loaded;
+    failed += status.failed;
+    complete += !status.failed && !status.partial;
+  }
+  if (!loaded) return ReadState::UNAVAILABLE;
+  if (failed == loaded) return ReadState::STALE;
+  return complete == view.source_count ? ReadState::READY : ReadState::PARTIAL;
 }
 
 inline void render(View &view) {
@@ -125,19 +144,27 @@ inline void render(View &view) {
                 calendar_month_name(date.month), date.year);
   lv_label_set_text_static(view.heading, view.heading_text);
   const bool detail_open = view.selected != NO_EVENT;
-  const bool has_day = view.events && (!view.entity[0] || view.loaded_date.day == view.date.day);
+  const auto &events = view.cache ? view.cache->snapshot() : *view.fixture;
+  const auto day = local_day(view.date);
+  const auto state = coverage(view);
+  const auto limit = detail_open ? 0 : view.rows_visible;
   size_t rows = 0;
-  const auto remaining = !has_day ? 0 : view.events->day_rows(local_day(view.date), {}, view.offset,
-      detail_open ? 0 : view.rows_visible, [&](size_t index, const Event &event, const char *title) {
-        auto &row = view.rows[rows++];
-        row.index = index;
-        char time[32];
-        if (event.all_day) std::snprintf(time, sizeof(time), "%s", espcontrol_i18n("All day"));
-        else format_time(time, sizeof(time), event.interval.start, view.use_12h);
-        std::snprintf(row.text, sizeof(row.text), "%s   %s", time, title);
-        lv_label_set_text_static(row.label, row.text);
-        lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(row.button, false);
-      });
+  const auto show_row = [&](size_t index, const Event &event, const char *title) {
+    auto &row = view.rows[rows++];
+    row.index = index;
+    char time[32];
+    if (event.all_day) std::snprintf(time, sizeof(time), "%s", espcontrol_i18n("All day"));
+    else format_time(time, sizeof(time), event.interval.start, view.use_12h);
+    std::snprintf(row.text, sizeof(row.text), "%s   %s", time, title);
+    lv_label_set_text_static(row.label, row.text);
+    lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(row.button, false);
+  };
+  const auto remaining = view.cache ? view.cache->day_rows(day, {}, view.offset, limit, show_row) :
+      events.day_rows(day, {}, view.offset, limit, show_row);
+  if (!detail_open && view.offset != 0 && remaining == 0) {
+    view.offset = 0;
+    return render(view);
+  }
   for (size_t index = rows; index < view.rows_visible; ++index) {
     view.rows[index].index = NO_EVENT;
     lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.rows[index].button, true);
@@ -145,20 +172,21 @@ inline void render(View &view) {
   lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.earlier, detail_open || view.offset == 0);
   lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.later, detail_open || remaining <= view.rows_visible);
   const char *status = "";
-  switch (view.read_state) {
+  switch (state) {
     case ReadState::READY: break;
     case ReadState::LOADING: status = espcontrol_i18n("Loading"); break;
     case ReadState::PARTIAL: status = espcontrol_i18n("Partial calendar data"); break;
+    case ReadState::STALE: status = espcontrol_i18n("Calendar may be out of date"); break;
     case ReadState::UNAVAILABLE: status = espcontrol_i18n("Calendar unavailable"); break;
   }
   lv_label_set_text_static(view.read_status, status);
   if (!detail_open) {
-    const bool complete = view.read_state == ReadState::READY;
+    const bool complete = state == ReadState::READY;
     lv_label_set_text_static(view.detail, complete && remaining == 0 ? espcontrol_i18n("No events") : "");
     return;
   }
-  const auto &event = view.events->event(view.selected);
-  const char *title = view.events->title(event);
+  const auto &event = events.event(view.selected);
+  const char *title = events.title(event);
   if (event.all_day) {
     std::snprintf(view.detail_text, sizeof(view.detail_text), "%s\n%s", title, espcontrol_i18n("All day"));
   } else {
@@ -177,41 +205,52 @@ inline bool format_utc(int64_t seconds, char (&text)[24]) {
       std::strftime(text, sizeof(text), "%Y-%m-%dT%H:%M:%SZ", &utc);
 }
 
+inline void read_next(View &view);
+
+inline void finish_read(View &view, bool succeeded) {
+  if (!succeeded) view.cache->mark_failure(view.window, view.slice, view.source_index);
+  ++view.source_index;
+  if (view.source_index < view.source_count) {
+    // Leave the native API callback before registering the next response.
+    view.timeout = lv_timer_create([](lv_timer_t *) {
+      if (auto *current = active()) {
+        clear_request(*current);
+        read_next(*current);
+      }
+    }, 1, nullptr);
+    if (!view.timeout) {
+      while (view.source_index < view.source_count) {
+        view.cache->mark_failure(view.window, view.slice, view.source_index++);
+      }
+    }
+  }
+  render(view);
+}
+
 inline void accept(uint32_t call, uint32_t connection, const esphome::api::ActionResponse &response) {
   auto *view = active();
   if (!view || view->request != call) return;
   clear_request(*view);
-  view->read_state = ReadState::UNAVAILABLE;
+  bool succeeded = false;
   if (response.is_success() && ha_api_state_connected() &&
       connection == ha_read_coordinator().connection_generation()) {
     const auto json = response.get_json();
     const auto *payload = json["response"].as<const char *>();
     const auto size = payload ? strnlen(payload, MAX_RESPONSE_BYTES + 1) : 0;
     if (size && size <= MAX_RESPONSE_BYTES) {
-      if (auto *candidate = allocate<CompactSnapshot>()) {
-        const auto coverage = decode_response({payload, size}, 0, 0, *candidate);
-        log_memory("response decoded");
-        if (coverage != Coverage::MALFORMED) {
-          candidate->sort();
-          release(view->events);
-          view->events = candidate;
-          candidate = nullptr;
-          view->loaded_date = view->date;
-          view->offset = 0;
-          view->selected = NO_EVENT;
-          view->read_state = coverage == Coverage::COMPLETE ? ReadState::READY : ReadState::PARTIAL;
-        }
-        release(candidate);
-      }
+      succeeded = view->cache->accept(view->window, view->slice, view->source_index, 0, {payload, size},
+                                     std::time(nullptr)) != Coverage::MALFORMED;
+      if (succeeded) view->selected = NO_EVENT;
     }
   }
-  render(*view);
+  finish_read(*view, succeeded);
   log_memory("action settled");
 }
 
 inline bool send_read(View &view) {
   if (!ha_api_state_connected() || !ha_internal_heap_available("calendar preview request")) return false;
-  const auto interval = local_day(view.date).instants;
+  const auto range = view.window.slice(view.slice);
+  const Interval interval{local_midnight(range.first), local_midnight(range.end())};
   char start[24], end[24];
   if (!interval.valid() || !format_utc(interval.start, start) || !format_utc(interval.end, end)) return false;
   // The other dashboard actions use low call-id ranges.
@@ -221,7 +260,10 @@ inline bool send_read(View &view) {
   if (!ha_action_begin(request, "calendar.get_events", false, 3, call)) return false;
   request.wants_response = true;
   ha_set_action_string(request.response_template, RESPONSE_TEMPLATE);
-  ha_action_add_data(request, "entity_id", view.entity);
+  const auto entity = view.sources[view.source_index];
+  auto &target = request.data.emplace_back();
+  ha_set_action_string(target.key, "entity_id");
+  target.value = decltype(target.value)(entity.data(), entity.size());
   ha_action_add_data(request, "start_date_time", start);
   ha_action_add_data(request, "end_date_time", end);
   const auto connection = ha_read_coordinator().connection_generation();
@@ -229,8 +271,7 @@ inline bool send_read(View &view) {
     auto *current = active();
     if (!current) return;
     cancel_request(*current);
-    current->read_state = ReadState::UNAVAILABLE;
-    render(*current);
+    finish_read(*current, false);
   }, 12000, nullptr);
   if (!view.timeout) return false;
   view.request = call;
@@ -243,11 +284,21 @@ inline bool send_read(View &view) {
   return true;
 }
 
+inline void read_next(View &view) {
+  for (; view.source_index < view.source_count; ++view.source_index) {
+    if (send_read(view)) break;
+    view.cache->mark_failure(view.window, view.slice, view.source_index);
+  }
+  render(view);
+}
+
 inline void show_day(View &view) {
-  if (view.entity[0]) {
+  if (view.cache) {
     cancel_request(view);
-    view.read_state = ReadState::LOADING;
-    if (!send_read(view)) view.read_state = ReadState::UNAVAILABLE;
+    view.window = view_window(view.date, CalendarView::DAY, true);
+    view.slice = view.window.slice_for(view.date);
+    view.source_index = 0;
+    return read_next(view);
   }
   render(view);
 }
@@ -350,24 +401,43 @@ inline bool build_widgets(View &view, int width, int height) {
   return true;
 }
 
-inline void open(Date today, const lv_font_t *font, bool use_12h, const char *entity) {
+inline bool configure_sources(View &view, std::string_view list) {
+  while (!list.empty()) {
+    const auto separator = list.find(',');
+    auto name = list.substr(0, separator);
+    const auto first = name.find_first_not_of(" \t");
+    if (first == name.npos) return false;
+    name = name.substr(first, name.find_last_not_of(" \t") - first + 1);
+    if (name.substr(0, 9) != "calendar." || name.size() <= 9 || name.size() > 96 ||
+        name.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_", 9) != name.npos ||
+        view.source_count == MAX_SOURCES) return false;
+    const auto end = view.sources.begin() + view.source_count;
+    if (std::find(view.sources.begin(), end, name) != end) return false;
+    view.sources[view.source_count++] = name;
+    if (separator == list.npos) return true;
+    list.remove_prefix(separator + 1);
+    if (list.empty()) return false;
+  }
+  return true;
+}
+
+inline void open(Date today, const lv_font_t *font, bool use_12h, const char *sources) {
   auto *core = active_espcontrol_app_core();
   auto *display = lv_disp_get_default();
   if (active() || !core || !display || !font || screen_lock_enabled() ||
+      control_modal_active().kind != ControlModalKind::NONE ||
       !core->display().current_mode_is(DisplayMode::ACTIVE)) return;
-  const std::string_view name(entity);
-  if (!name.empty() && (name.substr(0, 9) != "calendar." || name.size() <= 9 ||
-      name.size() > 96 || name.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_", 9) != name.npos)) return;
-  control_modal_close_active();
-  if (control_modal_active().kind != ControlModalKind::NONE) return;
   log_memory("before open");
   auto *storage = allocate<View>();
   if (!storage) return;
   auto &view = *storage;
+  if (!configure_sources(view, sources)) {
+    ESP_LOGW("family_calendar", "Expected up to eight distinct calendar entity IDs");
+    return release(storage);
+  }
   active() = &view;
   view.today = view.date = today;
   view.font = font;
-  view.entity = entity;
   view.use_12h = use_12h;
   view.overlay = lv_obj_create(lv_layer_top());
   if (!view.overlay) return close();
@@ -378,9 +448,12 @@ inline void open(Date today, const lv_font_t *font, bool use_12h, const char *en
   if (!build_widgets(view, lv_disp_get_hor_res(display), lv_disp_get_ver_res(display))) return close();
   control_modal_set_active(ControlModalKind::FAMILY_CALENDAR, view.overlay, close,
                            ControlModalDismissPolicy::DISMISS);
-  if (!entity[0]) {
-    view.events = allocate<CompactSnapshot>();
-    if (!view.events) return close();
+  if (view.source_count) {
+    view.cache = allocate<CompactEventCache>();
+    if (!view.cache) return close();
+  } else {
+    view.fixture = allocate<CompactSnapshot>();
+    if (!view.fixture) return close();
     populate_fixture(view);
   }
   show_day(view);

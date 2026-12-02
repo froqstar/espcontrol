@@ -18,7 +18,7 @@ constexpr size_t MAX_VIEW_DAYS = 42;
 struct Event {
   Interval interval;
   uint16_t title_offset{0};
-  uint8_t source{0}, profiles{0};
+  uint8_t source{0}, profiles{0}, slices{0};
   bool all_day{false}, tentative{false};
 
   bool occurs_on(LocalDay day) const {
@@ -62,6 +62,7 @@ template<size_t EventCapacity, size_t TextCapacity>
 class EventSnapshot {
  public:
   static_assert(EventCapacity > 0 && TextCapacity > 0 && TextCapacity <= UINT16_MAX);
+  static constexpr size_t CAPACITY = EventCapacity;
 
   void clear() { count_ = text_used_ = 0; }
   size_t count() const { return count_; }
@@ -91,16 +92,19 @@ class EventSnapshot {
   }
 
   const Event &event(size_t index) const { return events_[index]; }
+  Event &event(size_t index) { return events_[index]; }
   const char *title(const Event &event) const { return text_.data() + event.title_offset; }
 
   // The offset counts matching events. Return the exact remaining count even
   // when the caller has space for only the first visible rows.
   template<typename Visit>
-  size_t day_rows(LocalDay day, ProfileFilter filter, size_t offset, size_t limit, Visit visit) const {
+  size_t day_rows(LocalDay day, ProfileFilter filter, size_t offset, size_t limit, Visit visit,
+                  uint8_t membership = 0) const {
     size_t matches = 0;
     for (size_t index = 0; index < count_; ++index) {
       const auto &event = events_[index];
-      if (!filter.matches(event.profiles) || !event.occurs_on(day)) continue;
+      if ((membership && (event.slices & membership) == 0) ||
+          !filter.matches(event.profiles) || !event.occurs_on(day)) continue;
       if (matches >= offset && matches - offset < limit) visit(index, event, title(event));
       ++matches;
     }

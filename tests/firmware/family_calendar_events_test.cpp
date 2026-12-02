@@ -3,7 +3,7 @@
 #include <cstring>
 #include <ctime>
 
-#include "family_calendar_response.h"
+#include "family_calendar_cache.h"
 
 using namespace espcontrol::family_calendar;
 
@@ -127,9 +127,95 @@ static void response_coverage() {
   assert(decode_response("FC1E", 0, 0, scratch) == Coverage::MALFORMED);
 }
 
+static void view_windows() {
+  const Date selected = civil_date(2026, 12, 2);
+  const auto day = view_window(selected, CalendarView::DAY, true);
+  assert(day.valid() && day.slice_count() == 7 && day.slice_for(selected) == 2);
+  assert(day.slice(2).first.day == selected.day && day.slice(2).days == 1);
+  assert(day.slice(7).days == 0);
+  const auto week = view_window(selected, CalendarView::WEEK, false);
+  assert(week.slice_count() == 1 && week.range.first.day == civil_date(2026, 11, 29).day);
+  assert(week.slice(0).days == 7);
+  const auto month = view_window(civil_date(2026, 8, 15), CalendarView::MONTH, true);
+  assert(month.valid() && month.range.days == 42 && month.slice_count() == 6);
+  assert(month.range.first.day == civil_date(2026, 7, 27).day);
+  assert(month.range.end().day == civil_date(2026, 9, 7).day);
+  const auto schedule = view_window(selected, CalendarView::SCHEDULE, true, 255);
+  assert(schedule.slice_count() == 1 && schedule.range.days == 7 && schedule.range.first.day == selected.day);
+  assert(view_window(selected, CalendarView::SCHEDULE, true, 0).range.days == 1);
+  assert((!Window{{selected, 42}, 1}.valid()));
+}
+
+template<typename Cache>
+static size_t visible(const Cache &cache, Date date, ProfileFilter filter = {}) {
+  return cache.day_rows(local_day(date), filter, 0, 0, [](size_t, const Event &, const char *) {});
+}
+
+static void range_cache_refresh() {
+  using Cache = EventRangeCache<EventSnapshot<6, 180>>;
+  Cache cache;
+  const auto first_day = civil_date(2026, 11, 30);
+  const Date second_day{first_day.day + 1};
+  const auto window = view_window(first_day, CalendarView::DAY, true);
+  constexpr auto duplicate = "FC1C\n2026-11-30|2026-12-02|-|Family visit\n"
+      "2026-11-30|2026-12-02|T|Family visit\n.";
+  constexpr auto one = "FC1C\n2026-11-30|2026-12-02|-|Family visit\n.";
+  constexpr auto empty = "FC1C\n.";
+
+  assert(cache.accept(window, 0, 0, 1, duplicate, 1) == Coverage::COMPLETE);
+  assert(cache.accept(window, 0, 1, 2, one, 2) == Coverage::COMPLETE);
+  assert(visible(cache, first_day) == 3 && visible(cache, second_day) == 0);
+  assert(visible(cache, first_day, {1, false}) == 2);
+  assert(visible(cache, first_day, {2, false}) == 1);
+
+  assert(cache.accept(window, 1, 0, 1, duplicate, 3) == Coverage::COMPLETE);
+  assert(cache.snapshot().count() == 3);
+  assert(visible(cache, first_day) == 3 && visible(cache, second_day) == 2);
+  assert(cache.status(first_day, 0).updated == 1 && cache.status(second_day, 0).updated == 3);
+
+  constexpr auto partial = "FC1P\n2026-11-30|2026-12-02|-|Family visit\n.";
+  assert(cache.accept(window, 0, 0, 1, partial, 4) == Coverage::PARTIAL);
+  assert(cache.status(first_day, 0).partial && visible(cache, first_day) == 3);
+  const auto *last_good = &cache.snapshot();
+  assert(cache.accept(window, 0, 0, 1, "FC1C\nbroken\n.", 5) == Coverage::MALFORMED);
+  assert(&cache.snapshot() == last_good && cache.status(first_day, 0).failed);
+  assert(cache.status(first_day, 0).updated == 4 && visible(cache, first_day) == 3);
+
+  assert(cache.accept(window, 0, 0, 1, empty, 6) == Coverage::COMPLETE);
+  assert(!cache.status(first_day, 0).failed && !cache.status(first_day, 0).partial);
+  assert(visible(cache, first_day) == 1);
+  assert(visible(cache, second_day) == 2);
+  assert(cache.accept(window, 1, 0, 1, empty, 7) == Coverage::COMPLETE);
+  assert(cache.snapshot().count() == 1 && visible(cache, second_day) == 0);
+  assert(cache.status(second_day, 0).seen && !cache.status(second_day, 1).seen);
+
+  const Date later{first_day.day + 7};
+  const auto new_window = view_window(later, CalendarView::DAY, true);
+  cache.mark_failure(new_window, 0, 0);
+  assert(cache.window() == window && visible(cache, first_day) == 1);
+  assert(cache.accept(new_window, 0, 0, 1, empty, 8) == Coverage::COMPLETE);
+  assert(cache.window() == new_window && visible(cache, first_day) == 0);
+  assert(cache.status(later, 0).seen && cache.status(later, 0).updated == 8);
+}
+
+static void capacity_reports_partial() {
+  EventRangeCache<EventSnapshot<2, 25>> cache;
+  const Date date = civil_date(2026, 11, 30);
+  const auto window = view_window(date, CalendarView::DAY, true);
+  constexpr auto events = "FC1C\n2026-11-30|2026-12-01|-|Exercise\n"
+      "2026-11-30|2026-12-01|-|Lunch\n.";
+  assert(cache.accept(window, 0, 0, 1, events, 1) == Coverage::COMPLETE);
+  assert(cache.accept(window, 0, 1, 2, events, 2) == Coverage::PARTIAL);
+  assert(cache.status(date, 1).partial && !cache.status(date, 0).partial);
+  assert(visible(cache, date, {1, false}) == 2 && visible(cache, date, {2, false}) == 0);
+}
+
 int main() {
   civil_dates_and_instants();
   local_days();
   bounded_rows();
   response_coverage();
+  view_windows();
+  range_cache_refresh();
+  capacity_reports_partial();
 }
