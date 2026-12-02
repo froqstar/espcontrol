@@ -57,7 +57,7 @@ struct View {
   lv_obj_t *overlay{nullptr}, *heading{nullptr}, *detail{nullptr};
   lv_obj_t *later{nullptr}, *read_status{nullptr};
   lv_obj_t *later_label{nullptr}, *today_label{nullptr};
-  lv_obj_t *date_grid{nullptr}, *mode_label{nullptr}, *screen_cover{nullptr};
+  lv_obj_t *date_grid{nullptr}, *mode_label{nullptr}, *covered_screen{nullptr};
   lv_obj_t *tomorrow_button{nullptr}, *detail_panel{nullptr}, *event_title{nullptr}, *event_date{nullptr}, *event_text{nullptr};
   std::array<lv_obj_t *, 4> toolbar{};
   std::array<lv_obj_t *, 3> write_actions{};
@@ -223,11 +223,23 @@ inline void bench_refresh_complete(lv_event_t *event) {
 
 inline void animate_scroll(void *, int32_t);
 
+inline void screen_deleted(lv_event_t *event) {
+  static_cast<View *>(lv_event_get_user_data(event))->covered_screen = nullptr;
+}
+
+inline void uncover_screen(View &view) {
+  if (!view.covered_screen) return;
+  lv_obj_remove_event_cb_with_user_data(view.covered_screen, screen_deleted, &view);
+  lv_obj_remove_flag(view.covered_screen, LV_OBJ_FLAG_HIDDEN);
+  view.covered_screen = nullptr;
+}
+
 inline void retire(View &view) {
   lv_anim_delete(&view, animate_scroll);
   if (active() == &view) active() = nullptr;
   cancel_request(view);
   if (view.overlay) lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.overlay, true);
+  uncover_screen(view);
 }
 
 inline CompactEventCache::Bank *destroy(View *view, bool retain_cache = false) {
@@ -238,7 +250,7 @@ inline CompactEventCache::Bank *destroy(View *view, bool retain_cache = false) {
   bench::record(bench::Calendar::CLOSED);
 #endif
   destroy_editor(*view);
-  if (view->screen_cover) lv_obj_delete(view->screen_cover);
+  uncover_screen(*view);
   if (view->overlay) lv_obj_del(view->overlay);
   if (view->cache) {
     release_working_buffers(*view->cache);
@@ -1784,27 +1796,15 @@ inline bool configure_sources(View &view, std::string_view list, char delimiter)
   return true;
 }
 
-// LVGL searches the active screen for the top opaque object before it paints the
-// separate modal layer. Mark the opaque calendar footprint there too, so a swipe
-// doesn't also rasterize every dashboard card behind the calendar.
-inline void install_timeline_cover(View &view) {
-  view.screen_cover = lv_obj_create(lv_screen_active());
-  if (!view.screen_cover) return;
-  lv_obj_remove_style_all(view.screen_cover);
-  lvgl_flags::set<LV_OBJ_FLAG_CLICKABLE>(view.screen_cover, false);
-  lvgl_flags::set<LV_OBJ_FLAG_SCROLLABLE>(view.screen_cover, false);
-  lv_obj_add_flag(view.screen_cover, LV_OBJ_FLAG_FLOATING);
-  lv_obj_set_size(view.screen_cover, LV_PCT(100), LV_PCT(100));
-  lv_obj_null_on_delete(&view.screen_cover);
-  lv_obj_add_event_cb(view.screen_cover, [](lv_event_t *event) {
-    auto &v = *static_cast<View *>(lv_event_get_user_data(event));
-    if (active() != &v || !lv_obj_is_visible(v.overlay)) return;
-    lv_area_t bounds;
-    lv_obj_get_coords(v.overlay, &bounds);
-    const auto &a = *lv_event_get_cover_area(event);
-    if (a.x1 >= bounds.x1 && a.y1 >= bounds.y1 && a.x2 <= bounds.x2 && a.y2 <= bounds.y2)
-      lv_event_stop_processing(event);  // Keep LVGL's initial COVER answer for this opaque area.
-  }, static_cast<lv_event_code_t>(LV_EVENT_COVER_CHECK | LV_EVENT_PREPROCESS), &view);
+// The opaque calendar is on the top layer. Keep the dashboard as the active
+// screen for navigation, but suppress its drawing and its children's invalidations.
+inline void cover_screen(View &view) {
+  auto *screen = lv_screen_active();
+  if (screen && !lv_obj_has_flag(screen, LV_OBJ_FLAG_HIDDEN) &&
+      lv_obj_add_event_cb(screen, screen_deleted, LV_EVENT_DELETE, &view)) {
+    view.covered_screen = screen;
+    lv_obj_add_flag(screen, LV_OBJ_FLAG_HIDDEN);
+  }
 }
 
 inline bool initialize(View &view, bool fixture, CompactEventCache::Bank **warm = nullptr) {
@@ -1839,7 +1839,7 @@ inline bool initialize(View &view, bool fixture, CompactEventCache::Bank **warm 
     populate_fixture(view);
   }
   active() = &view;
-  install_timeline_cover(view);
+  cover_screen(view);
 #ifdef ESPCONTROL_FAMILY_CALENDAR_BENCH
   view.bench_display = display;
   lv_display_add_event_cb(display, bench_refresh_complete, LV_EVENT_REFR_READY, &view);
