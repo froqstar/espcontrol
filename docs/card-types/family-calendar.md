@@ -34,7 +34,7 @@ If you set a custom card background, past and upcoming events use that colour. E
 
 Tap an event for details. Tap a date heading in Multi Day to open its Day timeline, then tap the Day heading for a scrollable list of that date’s events. A crowded or very short event can also open the list. If the list shows **More**, tap it to browse additional pages. Use the arrows to change pages, **Source** to switch calendars, or **Retry** if the calendar changed. The back chevron returns to the previous screen.
 
-Month shows a grid of dates. Tap a date to open its Day timeline. Month starts each week on Monday by default. Under **Card Settings**, choose Sunday to make it the first column.
+Month marks today with a coloured date badge. Wider displays show event titles inside each date tile when space allows. Tap a date to open its Day timeline. Month starts each week on Monday by default. Under **Card Settings**, choose Sunday to make it the first column.
 
 ## Check event details
 

@@ -1120,13 +1120,17 @@ inline void draw_fill(lv_layer_t *layer, const lv_area_t &area, lv_color_t color
 inline void draw_event_title(const View &view, lv_layer_t *layer, const Event &event, const char *title,
                              lv_area_t area, lv_color_t colour, bool active) {
   if (const auto fill = view.event_fill(active)) {
-    draw_fill(layer, area, lv_color_hex(*fill), 3);
+    draw_fill(layer, area, lv_color_hex(*fill), 5);
     colour = lv_color_hex(display_text_color_for_bg(*fill));
   }
-  const auto *profile = display_profile(view, event);
-  if (profile && lv_area_get_width(&area) > 12) {
-    draw_fill(layer, {area.x1, area.y1, area.x1 + 2, area.y2}, lv_color_hex(profile->colour));
-    area.x1 += 5;
+  area.x1 += 5;
+  area.x2 -= 4;
+  area.y1 += 2;
+  area.y2 -= 2;
+  if (const auto *profile = display_profile(view, event)) {
+    const int mid = (area.y1 + area.y2) / 2;
+    draw_fill(layer, {area.x1, mid - 2, area.x1 + 4, mid + 2}, lv_color_hex(profile->colour), 2);
+    area.x1 += 9;
   }
   char caption[MAX_TITLE_BYTES + 33];
   draw_text(layer, view.secondary_font, profile_caption(view, event, title, caption), area, colour, LV_TEXT_ALIGN_LEFT);
@@ -1178,7 +1182,9 @@ void draw_agenda_rows(const View &view, lv_layer_t *layer, const lv_area_t &area
   }
 }
 
-inline int month_header(const View &view) { return lv_font_get_line_height(view.font) + 4; }
+inline int month_header(const View &view) {
+  return lv_font_get_line_height(view.secondary_font) + (view.roomy_grid ? 14 : 8);
+}
 
 inline void draw_agenda(const View &view, lv_layer_t *layer, const lv_area_t &area) {
   if (view.pager.active()) {
@@ -1210,6 +1216,7 @@ inline void draw_month(const View &view, lv_layer_t *layer, const lv_area_t &are
   const int width = lv_area_get_width(&area);
   const int line = lv_font_get_line_height(view.font);
   const int event_line = lv_font_get_line_height(view.secondary_font);
+  const int event_height = event_line + (view.roomy_grid ? 4 : 0);
   const int first_y = area.y1 + month_header(view);
   const int height = area.y2 + 1 - first_y;
   const auto &theme = current_theme();
@@ -1217,65 +1224,74 @@ inline void draw_month(const View &view, lv_layer_t *layer, const lv_area_t &are
   const auto secondary = lv_color_hex(theme.text_muted);
   const auto &events = view.cache ? view.cache->snapshot() : *view.fixture;
   const auto month = civil_fields(view.date).month;
-  draw_fill(layer, {area.x1, first_y, area.x2, area.y2}, calendar_grid_line(theme.surface_primary));
+  const int inset = view.roomy_grid ? 4 : 2;
+  const int pad = view.roomy_grid ? 8 : 3;
+  const int row_gap = view.roomy_grid ? 3 : 2;
+  const auto day_bg = lv_color_hex(calendar_tint(theme.surface_secondary, theme.surface_primary, 55));
+  const auto selected_bg = lv_color_hex(theme.surface_primary);
   for (int column = 0; column < 7; ++column) {
     const int left = area.x1 + column * width / 7;
     const int right = area.x1 + (column + 1) * width / 7 - 1;
-    draw_text(layer, view.font, weekday_caption({view.window.range.first.day + column}), {left, area.y1, right, first_y - 1},
-              secondary, LV_TEXT_ALIGN_CENTER);
+    draw_text(layer, view.secondary_font, weekday_caption({view.window.range.first.day + column}),
+              {left + inset + pad, area.y1 + 3, right - inset - pad, first_y - 1}, secondary,
+              view.roomy_grid ? LV_TEXT_ALIGN_LEFT : LV_TEXT_ALIGN_CENTER);
     for (int week = 0; week < weeks; ++week) {
+      const int top = first_y + week * height / weeks;
+      const int bottom = first_y + (week + 1) * height / weeks - 1;
+      const lv_area_t tile{left + inset, top + inset, right - inset, bottom - inset};
+      if (!intersects_clip(layer, tile)) continue;
       const int index = week * 7 + column;
       const Date date{view.window.range.first.day + index};
       const auto civil = civil_fields(date);
       const auto &cell = view.month[index];
-      const int top = first_y + week * height / weeks;
-      const int bottom = first_y + (week + 1) * height / weeks - 1;
-      const lv_area_t tile{left + 1, top + 1, right - 1, bottom - 1};
-      lv_draw_rect_dsc_t background;
-      lv_draw_rect_dsc_init(&background);
-      background.bg_color = lv_color_hex(date.day == view.date.day ? theme.surface_secondary : theme.surface_primary);
-      background.bg_opa = LV_OPA_COVER;
-      background.radius = 4;
-      if (date.day == view.today.day) {
-        background.border_color = primary;
-        background.border_opa = LV_OPA_COVER;
-        background.border_width = 2;
-      }
-      lv_draw_rect(layer, &background, &tile);
+      const bool today = date.day == view.today.day;
+      const bool in_month = civil.month == month;
+      if (date.day == view.date.day || in_month)
+        draw_fill(layer, tile, date.day == view.date.day ? selected_bg : day_bg, view.roomy_grid ? 9 : 6);
+
       char text[12];
       std::snprintf(text, sizeof(text), "%d", civil.day);
-      const int y = top + 3;
-      const auto color = civil.month == month ? primary : secondary;
-      draw_text(layer, view.font, text, {left + 4, y, right - 4, y + line - 1}, color,
-                view.roomy_grid ? LV_TEXT_ALIGN_LEFT : LV_TEXT_ALIGN_CENTER);
+      const auto color = in_month ? primary : secondary;
+      const int y = tile.y1 + std::min(pad, std::max(0, (static_cast<int>(lv_area_get_height(&tile)) - line) / 2));
+      lv_area_t date_box{tile.x1 + pad, y, tile.x2 - pad, std::min<int>(tile.y2, y + line - 1)};
+      if (today) {
+        const int badge_width = std::min<int>(lv_area_get_width(&date_box), line + 8);
+        if (!view.roomy_grid) date_box.x1 += (lv_area_get_width(&date_box) - badge_width) / 2;
+        date_box.x2 = date_box.x1 + badge_width - 1;
+        draw_fill(layer, date_box, lv_color_hex(view.on_color), line / 2);
+      }
+      draw_text(layer, view.font, text, date_box, today ? lv_color_hex(display_text_color_for_bg(view.on_color)) : color,
+                today || !view.roomy_grid ? LV_TEXT_ALIGN_CENTER : LV_TEXT_ALIGN_LEFT);
       if (!cell.total) continue;
-      const int lines = (bottom - y + 1 - line) / event_line;
+
+      const int events_y = y + line + row_gap;
+      const int available = tile.y2 - pad + 1 - events_y;
+      const int lines = (available + row_gap) / (event_height + row_gap);
       if (!view.roomy_grid || lines < 1) {
+        const int center = (left + right) / 2;
         if (lines >= 1 && cell.complete) {
           std::snprintf(text, sizeof(text), "%u", static_cast<unsigned>(cell.total));
-          draw_text(layer, view.secondary_font, text, {left + 4, y + line, right - 4, bottom}, secondary, LV_TEXT_ALIGN_CENTER);
+          draw_text(layer, view.secondary_font, text, {tile.x1, events_y, tile.x2, events_y + event_line - 1},
+                    secondary, LV_TEXT_ALIGN_CENTER);
         } else {
-          lv_draw_rect_dsc_t dot;
-          lv_draw_rect_dsc_init(&dot);
-          dot.bg_opa = LV_OPA_COVER;
-          dot.bg_color = color;
-          dot.radius = 2;
-          const int center = (left + right) / 2;
-          const lv_area_t marker{center - 2, bottom - 6, center + 2, bottom - 2};
-          lv_draw_rect(layer, &dot, &marker);
+          // Keep the marker alongside the date on very short rows.
+          const bool beside = tile.y2 - date_box.y2 < 6;
+          const int x = beside ? tile.x2 - 5 : center;
+          const int mid = beside ? (date_box.y1 + date_box.y2) / 2 : tile.y2 - 4;
+          draw_fill(layer, {x - 2, mid - 2, x + 2, mid + 2}, secondary, 2);
         }
         continue;
       }
       const int titles = std::min<int>(cell.total, std::min<int>(std::size(cell.events), lines));
       for (int row = 0; row < titles; ++row) {
-        const int row_y = y + line + row * event_line;
+        const int row_y = events_y + row * (event_height + row_gap);
         const auto &event = events.event(cell.events[row]);
         draw_event_title(view, layer, event, events.title(event),
-                         {left + 4, row_y, right - 4, row_y + event_line - 1}, color,
-                         date.day == view.today.day && event.active_at(view.event_now, view.today));
+                         {tile.x1 + pad, row_y, tile.x2 - pad, row_y + event_height - 1}, color,
+                         today && event.active_at(view.event_now, view.today));
       }
       if (!cell.complete)
-        draw_text(layer, view.secondary_font, "…", {left + 4, y, right - 4, y + line - 1}, secondary, LV_TEXT_ALIGN_RIGHT);
+        draw_text(layer, view.secondary_font, "…", {tile.x1 + pad, y, tile.x2 - pad, date_box.y2}, secondary, LV_TEXT_ALIGN_RIGHT);
     }
   }
 }
