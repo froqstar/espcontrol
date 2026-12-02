@@ -9,10 +9,10 @@ All day         ┌──────────── Family away ────
                 ┌ School ┐                +2 more
 ────────────────────────────────────────────────────────────────────────────────────
 09:00           ┌ Swim ┐ ┌ Club ┐
-                │09:00 │ │09:00│         ┌ Breakfast ┐
-                │      │ └─────┘         │09:30–10:15│
+                │ team │ │     │         ┌ Breakfast ┐
+                │      │ └─────┘         │ with Sam  │
                 │      │ ┌ Lesson ┐      └───────────┘
-10:00           └──────┘ │09:45   │
+10:00           └──────┘ │        │
                          └────────┘
 ```
 
@@ -22,7 +22,7 @@ The toolbar sits above the day headings. Each column carries its date. Controls 
 
 - Place a card at its actual local start and end. Events that meet at an endpoint can reuse the same lane. Order simultaneous starts by longest duration, then by their stable order in the source list.
 - Show up to three side-by-side lanes in a day column. Keep lane widths consistent across each connected group of overlaps. An event becomes a full-width card again in the next group when it has no conflict.
-- Give each card its own hit area. Show the title first and a smaller time range where the height allows it. Clip long text within the card. Tapping the block opens the complete details.
+- Give each card its own hit area. Wrap the title onto as many complete lines as fit inside the card. The hourly ruler shows when events fall. Tapping a block opens its full title and exact start and end times.
 - Show a day overflow affordance when a fourth event, a very short event, or an incomplete response prevents the grid from showing the full set. Use an exact count only for complete data. The overflow marker opens the event list. The date heading opens a single-day timeline, whose heading opens the same list. The agenda lists every available event independently and offers paging for dense sources.
 - An overnight timed event continues into the next column. Mark the clipped edges and keep its real dates and times in details. All-day events occupy their own band and leave timed lanes available.
 

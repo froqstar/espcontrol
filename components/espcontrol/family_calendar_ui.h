@@ -1309,7 +1309,7 @@ inline void draw_schedule_card(const View &view, lv_layer_t *layer, const lv_are
   }
   const int line = lv_font_get_line_height(view.font);
   if (lv_area_get_height(&box) < line + 4 || lv_area_get_width(&box) < 24) return;
-  const int top = box.y1 + 3;
+  const int top = box.y1 + (before ? 5 : 3);
   const int left = box.x1 + 7;
   int right = box.x2 - 5;
   const uint8_t profiles = event.profiles;
@@ -1321,24 +1321,14 @@ inline void draw_schedule_card(const View &view, lv_layer_t *layer, const lv_are
       ++displayed;
     }
   }
+  const int bottom = box.y2 - (after ? 4 : 1);
+  const int lines = (bottom - top + 1) / line;
+  if (!lines) return;
+  const lv_area_t title_area{left, top, right, top + lines * line - 1};
+  if (!intersects_clip(layer, title_area)) return;
   char caption[MAX_TITLE_BYTES + 8];
-  const int time_line = lv_font_get_line_height(view.secondary_font);
-  const bool has_time = !event.all_day && lv_area_get_height(&box) >= line + time_line + 6;
-  const int title_height = lv_area_get_height(&box) >= line * 3 + 6 && lv_area_get_width(&box) < 140 ? 2 * line : line;
-  const lv_area_t title_area{left, top, right, has_time ? top + title_height - 1 : box.y2 - 2};
-  if (intersects_clip(layer, title_area)) {
-    if (event.tentative) std::snprintf(caption, sizeof(caption), "? %s", title);
-    draw_text(layer, view.font, event.tentative ? caption : title, title_area, text, LV_TEXT_ALIGN_LEFT);
-  }
-  const lv_area_t time_area{left, top + title_height, box.x2 - 5, top + title_height + time_line - 1};
-  if (has_time && intersects_clip(layer, time_area)) {
-    char first[20], last[20];
-    format_time(first, sizeof(first), event.interval.start, view.use_12h);
-    format_time(last, sizeof(last), event.interval.end, view.use_12h);
-    std::snprintf(caption, sizeof(caption), "%s - %s", first, last);
-    draw_text(layer, view.secondary_font, lv_area_get_width(&box) >= (view.use_12h ? 172 : 120) ? caption : first,
-              time_area, text, LV_TEXT_ALIGN_LEFT);
-  }
+  if (event.tentative) std::snprintf(caption, sizeof(caption), "? %s", title);
+  draw_text(layer, view.font, event.tentative ? caption : title, title_area, text, LV_TEXT_ALIGN_LEFT);
 }
 
 inline void draw_schedule(const View &view, lv_layer_t *layer, const lv_area_t &area) {
