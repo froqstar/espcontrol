@@ -5,7 +5,16 @@ import { configOptionValue, setConfigOptionValue } from "../model/config_primiti
 const TYPE = "family_calendar";
 const SOURCES = "calendar_sources";
 const START_VIEW = "calendar_view";
+const WEEK_START = "calendar_week_start";
+const SCHEDULE_DAYS = "calendar_schedule_days";
 const ADDITIONAL_LIMIT = 7;
+
+const PREFERENCES: Array<{ key: string; label: string; options: [string, string][] }> = [
+  { key: START_VIEW, label: "Starting view", options: [["", "Automatic"], ["day", "Day"], ["week", "Week"], ["month", "Month"], ["schedule", "Schedule"]] },
+  { key: WEEK_START, label: "Week starts on", options: [["", "Monday"], ["sunday", "Sunday"]] },
+  { key: SCHEDULE_DAYS, label: "Maximum days in Schedule", options: [["", "Automatic"], ["1", "1 day"], ["2", "2 days"],
+    ["3", "3 days"], ["4", "4 days"], ["5", "5 days"], ["6", "6 days"], ["7", "7 days"]] },
+];
 
 function validCalendar(value: string): boolean {
   return /^calendar\.[a-z0-9_]{1,87}$/.test(value);
@@ -73,18 +82,20 @@ export function registerFamilyCalendarCard(registry: CardRegistry, supported: ()
       if (inputs.length < ADDITIONAL_LIMIT) addSource("");
       primary.input.addEventListener("change", syncSources);
 
-      helpers.renderCardModeSelector(panel, button, helpers, {
-        mode: {
-          label: "Starting view",
-          idSuffix: "calendar-view",
-          options: [["", "Automatic"], ["day", "Day"], ["week", "Week"], ["month", "Month"], ["schedule", "Schedule"]],
-          value: configOptionValue(button.options, START_VIEW),
-          onChange(this: HTMLSelectElement) {
-            button.options = setConfigOptionValue(button.options, START_VIEW, this.value);
-            helpers.saveField("options", button.options);
+      for (const { key, label, options } of PREFERENCES) {
+        helpers.renderCardModeSelector(panel, button, helpers, {
+          mode: {
+            label,
+            idSuffix: key.replaceAll("_", "-"),
+            options,
+            value: configOptionValue(button.options, key),
+            onChange(this: HTMLSelectElement) {
+              button.options = setConfigOptionValue(button.options, key, this.value);
+              helpers.saveField("options", button.options);
+            },
           },
-        },
-      });
+        });
+      }
     },
     renderPreview(button, helpers) {
       return {

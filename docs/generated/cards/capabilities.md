@@ -54,4 +54,4 @@ This generated reference lists stable setup facts from the shared card contract.
 | QR Card | wifi_qr_card | switch | Yes | Wifi Sharing (wifi_qr) | Network name; Security: wpa, open; Password; Hidden network; Visible Tabs: qr, credentials, guest | Visible |
 | Weather Forecast | weather_forecast | weather | Yes | Own picker item | None | Hidden |
 | Flights | flights | sensor | Yes | Own picker item | Area view: current, entered, exited; Title source: view, sensor; Icon source: auto, custom | Visible |
-| Family Calendar | family_calendar | calendar | Yes | Own picker item | Additional calendars; Starting view: default, day, week, month, schedule | Visible |
+| Family Calendar | family_calendar | calendar | Yes | Own picker item | Additional calendars; Starting view: default, day, week, month, schedule; Week starts on: default, sunday; Maximum days in Schedule: default, 1, 2, 3, 4, 5, 6, 7 | Visible |

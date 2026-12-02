@@ -51,6 +51,10 @@ class PageFamilyCalendarModal final : public PageModalPort {
     if (start_view == "month") view->mode = family_calendar::CalendarView::MONTH;
     if (start_view == "schedule") view->mode = family_calendar::CalendarView::SCHEDULE;
     view->automatic_view = start_view.empty();
+    view->monday = cfg_option_value(options, "calendar_week_start") != "sunday";
+    const auto schedule_days = cfg_option_value(options, "calendar_schedule_days");
+    if (schedule_days.size() == 1 && schedule_days[0] >= '1' && schedule_days[0] <= '7')
+      view->schedule_limit = schedule_days[0] - '0';
     view->font = font;
     view->use_12h = calendar_date_state().use_12h;
     view->owner = this;

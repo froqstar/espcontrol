@@ -141,6 +141,9 @@ static void view_windows() {
   assert(month.valid() && month.range.days == 42 && month.slice_count() == 6);
   assert(month.range.first.day == civil_date(2026, 7, 27).day);
   assert(month.range.end().day == civil_date(2026, 9, 7).day);
+  const auto sunday_month = view_window(civil_date(2026, 8, 15), CalendarView::MONTH, false);
+  assert(sunday_month.range.first.day == civil_date(2026, 7, 26).day);
+  assert(sunday_month.range.end().day == civil_date(2026, 9, 6).day);
   assert(view_window(civil_date(2027, 2, 28), CalendarView::MONTH, true).slice_count() == 4);
   assert(view_window(civil_date(2026, 12, 31), CalendarView::MONTH, true).slice_count() == 5);
   const auto schedule = view_window(selected, CalendarView::SCHEDULE, true, 255);

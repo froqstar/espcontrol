@@ -18,10 +18,12 @@ Add a **Family Calendar** card to open a full-screen calendar from your dashboar
 
 Use **Today** to return to the current date. The arrows move by one day, week, or month, depending on the view. Automatic opens Day on compact panels and Week on wider panels.
 
+Weeks start on Monday by default. Under **Card Settings**, choose Sunday to make it the first column in Week and Month.
+
 On a wide display, tap an event in the Week grid for details. Tap a day heading or its overflow count for the day's full agenda. On a compact display, tap a date in the seven-day selector to switch agendas. Tap **Back** to leave event details or return to the dashboard.
 
 In Month view, tap any date to open its Day agenda, then use **Back** to return to the grid. Compact displays show an event count or dot. Wider displays can show event titles and an overflow count when there is room and all data for that date has loaded.
 
-In Schedule, swipe up or down the time grid to browse hours. Switch between one-hour and half-hour lines to change the scale. The arrows move by the number of days on screen, and **Today** brings the current time into view. Tap a day heading or a crowded column marker to see the Day agenda.
+In Schedule, swipe up or down the time grid to browse hours. Switch between one-hour and half-hour lines to change the scale. The arrows move by the number of days on screen, and **Today** brings the current time into view. Tap a day heading or a crowded column marker to see the Day agenda. Use **Maximum days in Schedule** to show fewer columns on wider screens. Compact screens show one day.
 
 If Home Assistant goes offline, the open calendar can still show events it has already loaded for the current range. The panel flags stale or partial data. Add or change events in Home Assistant or the calendar provider's app.

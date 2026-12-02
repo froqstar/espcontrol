@@ -6601,6 +6601,9 @@ async function assertFamilyCalendarEditor(browser, testCase) {
       await additional.nth(1).fill("calendar.work");
       await additional.nth(1).dispatchEvent("change");
       await page.getByLabel("Starting view", { exact: true }).selectOption("schedule");
+      await page.getByRole("button", { name: "Card Settings", exact: true }).click();
+      await page.getByLabel("Week starts on", { exact: true }).selectOption("sunday");
+      await page.getByLabel("Maximum days in Schedule", { exact: true }).selectOption("3");
       await page.locator(".sp-settings-modal .sp-save-btn").click();
       await waitForNativeState(nativeState, () => nativeState.puts.length > 0, "Family Calendar save");
       const fields = Object.values(nativeState.document.buttons).map(value => value.startsWith("~")
@@ -6610,6 +6613,8 @@ async function assertFamilyCalendarEditor(browser, testCase) {
       assert.strictEqual(saved[0], "calendar.family");
       assert(saved[8].includes("calendar_sources=calendar.school%7Ccalendar.work"), saved[8]);
       assert(saved[8].includes("calendar_view=schedule"), saved[8]);
+      assert(saved[8].includes("calendar_week_start=sunday"), saved[8]);
+      assert(saved[8].includes("calendar_schedule_days=3"), saved[8]);
       await page.reload({ waitUntil: "domcontentloaded" });
       await page.waitForSelector("#sp-app");
       await seedNativeDocument(page, nativeState);
@@ -6619,6 +6624,9 @@ async function assertFamilyCalendarEditor(browser, testCase) {
       assert.deepStrictEqual(await page.getByLabel("Additional calendar", { exact: true }).evaluateAll(inputs =>
         inputs.map(input => input.value)), ["calendar.school", "calendar.work", ""]);
       assert.strictEqual(await page.getByLabel("Starting view", { exact: true }).inputValue(), "schedule");
+      await page.getByRole("button", { name: "Card Settings", exact: true }).click();
+      assert.strictEqual(await page.getByLabel("Week starts on", { exact: true }).inputValue(), "sunday");
+      assert.strictEqual(await page.getByLabel("Maximum days in Schedule", { exact: true }).inputValue(), "3");
     } finally {
       await context.close();
     }

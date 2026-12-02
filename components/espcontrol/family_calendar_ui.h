@@ -52,10 +52,10 @@ struct View {
   size_t rows_visible{0}, page_size{0}, offset{0}, selected{NO_EVENT};
   int pane_bottom{0}, row_height{0}, week_header{0};
   int schedule_top{480}, schedule_scale{60}, schedule_now{-1}, schedule_touch_y{0};
-  uint8_t schedule_days{1};
+  uint8_t schedule_days{1}, schedule_limit{MAX_SLICE_DAYS};
   bool schedule_touch{false}, schedule_dragged{false};
   bool use_12h{false}, wide_week{false}, automatic_view{false}, diagnostics{false};
-  bool time_valid{true};
+  bool time_valid{true}, monday{true};
   char heading_text[96]{}, detail_text[MAX_TITLE_BYTES + 48]{};
   WeekDay week[7];
   MonthCell month[MAX_VIEW_DAYS];
@@ -204,7 +204,7 @@ size_t day_rows(const View &view, Date date, size_t offset, size_t limit, Visit 
 constexpr int PANE_TOP = 100, ROW_GAP = 6;
 
 inline void prepare_week(View &view) {
-  const auto first = week_start(view.date, true);
+  const auto first = week_start(view.date, view.monday);
   for (int column = 0; column < 7; ++column) {
     auto &day = view.week[column];
     day.date = {first.day + column};
@@ -241,7 +241,7 @@ inline void prepare_schedule(View &view) {
 }
 
 inline Window selected_window(const View &view) {
-  return view_window(view.date, view.mode, true, view.schedule_days);
+  return view_window(view.date, view.mode, view.monday, view.schedule_days);
 }
 
 inline int schedule_header(const View &view) { return 2 * view.row_height; }
@@ -268,7 +268,7 @@ inline void render(View &view) {
   const bool month = view.mode == CalendarView::MONTH;
   const bool schedule = view.mode == CalendarView::SCHEDULE;
   if (week || (schedule && view.schedule_days > 1)) {
-    const auto first = week ? week_start(view.date, true) : view.date;
+    const auto first = week ? week_start(view.date, view.monday) : view.date;
     const auto start = civil_fields(first);
     const auto end = civil_fields({first.day + (week ? 7 : view.schedule_days) - 1});
     std::snprintf(view.heading_text, sizeof(view.heading_text), "%d %s – %d %s %d",
@@ -566,6 +566,11 @@ inline void draw_text(lv_layer_t *layer, const lv_font_t *font, const char *text
 
 inline int month_header(const View &view) { return lv_font_get_line_height(view.font) + 4; }
 
+inline const char *weekday_caption(Date date) {
+  constexpr const char *days[] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+  return espcontrol_i18n(days[weekday(date)]);
+}
+
 inline void draw_month(const View &view, lv_layer_t *layer, const lv_area_t &area) {
   const int weeks = view.window.range.days / 7;
   const int width = lv_area_get_width(&area);
@@ -577,11 +582,10 @@ inline void draw_month(const View &view, lv_layer_t *layer, const lv_area_t &are
   const auto secondary = lv_color_hex(theme.text_muted);
   const auto &events = view.cache ? view.cache->snapshot() : *view.fixture;
   const auto month = civil_fields(view.date).month;
-  constexpr const char *days[] = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
   for (int column = 0; column < 7; ++column) {
     const int left = area.x1 + column * width / 7;
     const int right = area.x1 + (column + 1) * width / 7 - 1;
-    draw_text(layer, view.font, espcontrol_i18n(days[column]), {left, area.y1, right, first_y - 1},
+    draw_text(layer, view.font, weekday_caption({view.window.range.first.day + column}), {left, area.y1, right, first_y - 1},
               secondary, LV_TEXT_ALIGN_CENTER);
     for (int week = 0; week < weeks; ++week) {
       const int index = week * 7 + column;
@@ -690,7 +694,6 @@ inline void draw_schedule(const View &view, lv_layer_t *layer, const lv_area_t &
   const int line = lv_font_get_line_height(view.font);
   const int scale = view.schedule_scale;
   const int first_hour = (view.schedule_top + scale - 1) / scale * scale;
-  constexpr const char *days[] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
   char caption[64];
   draw_text(layer, view.font, espcontrol_i18n("All day"),
             {area.x1, area.y1 + view.row_height + 3, area.x1 + schedule_gutter(view) - 2, first_y - 2},
@@ -715,7 +718,7 @@ inline void draw_schedule(const View &view, lv_layer_t *layer, const lv_area_t &
     const bool today = date.day == view.today.day;
     draw_fill(layer, {column.x1, column.y1, column.x1, column.y2}, divider);
     draw_fill(layer, {column.x1 + 1, column.y1, column.x2, column.y1 + view.row_height - 2}, today ? block_bg : bg, 5);
-    std::snprintf(caption, sizeof(caption), "%s %d%s", espcontrol_i18n(days[weekday(date)]),
+    std::snprintf(caption, sizeof(caption), "%s %d%s", weekday_caption(date),
                   civil_fields(date).day, day.hidden ? "  …" : "");
     draw_text(layer, view.font, caption, {column.x1 + 3, column.y1 + 4, column.x2 - 3, column.y1 + view.row_height - 2},
               text, LV_TEXT_ALIGN_CENTER);
@@ -782,7 +785,6 @@ inline void draw_grid(lv_event_t *event) {
   const auto &theme = current_theme();
   const auto text_color = lv_color_hex(theme.text_primary);
   const auto &events = view.cache ? view.cache->snapshot() : *view.fixture;
-  constexpr const char *days[] = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
   for (int column = 0; column < 7; ++column) {
     const auto &day = view.week[column];
     const int left = area.x1 + column * width / 7;
@@ -801,7 +803,7 @@ inline void draw_grid(lv_event_t *event) {
     }
     lv_draw_rect(layer, &background, &header);
     char text[40];
-    std::snprintf(text, sizeof(text), "%s%s%d", espcontrol_i18n(days[column]),
+    std::snprintf(text, sizeof(text), "%s%s%d", weekday_caption(day.date),
                   view.wide_week ? " " : "\n", civil_fields(day.date).day);
     header.y1 += 3;
     draw_text(layer, view.font, text, header, text_color, LV_TEXT_ALIGN_CENTER);
@@ -988,7 +990,7 @@ inline bool build_widgets(View &view, int width, int height) {
   view.week_header = view.wide_week ? row_height :
       std::max(row_height, 2 * static_cast<int>(lv_font_get_line_height(view.font)) + 6);
   const int available = view.pane_bottom - PANE_TOP;
-  view.schedule_days = schedule_columns(width, content_width, schedule_gutter(view));
+  view.schedule_days = std::min(view.schedule_limit, schedule_columns(width, content_width, schedule_gutter(view)));
   view.rows_visible = std::clamp(available / (row_height + gap), 1, static_cast<int>(MAX_ROWS));
   view.heading = label(view, view.overlay, content_width);
   view.detail = label(view, view.overlay, content_width);

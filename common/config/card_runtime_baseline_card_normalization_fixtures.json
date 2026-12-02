@@ -16,7 +16,7 @@
   },
   {
     "name": "family_calendar: schedule launcher",
-    "input": "~calendar.family,,Auto,Auto,,,family_calendar,,calendar_sources%3Dcalendar.school%2Ccalendar_view%3Dschedule",
+    "input": "~calendar.family,,Auto,Auto,,,family_calendar,,calendar_sources%3Dcalendar.school%2Ccalendar_view%3Dschedule%2Ccalendar_week_start%3Dsunday%2Ccalendar_schedule_days%3D3",
     "expected": {
       "entity": "calendar.family",
       "label": "",
@@ -26,7 +26,7 @@
       "unit": "",
       "type": "family_calendar",
       "precision": "",
-      "options": "calendar_sources=calendar.school,calendar_view=schedule"
+      "options": "calendar_sources=calendar.school,calendar_view=schedule,calendar_week_start=sunday,calendar_schedule_days=3"
     }
   },
   {

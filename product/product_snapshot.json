@@ -6815,6 +6815,34 @@
             ],
             "defaultValue": "",
             "omitDefault": true
+          },
+          {
+            "name": "calendar_week_start",
+            "label": "Week starts on",
+            "kind": "choice",
+            "values": [
+              "",
+              "sunday"
+            ],
+            "defaultValue": "",
+            "omitDefault": true
+          },
+          {
+            "name": "calendar_schedule_days",
+            "label": "Maximum days in Schedule",
+            "kind": "choice",
+            "values": [
+              "",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7"
+            ],
+            "defaultValue": "",
+            "omitDefault": true
           }
         ],
         "normalization": {
@@ -6853,7 +6881,9 @@
           "unknownOptions": "drop",
           "canonicalOptionOrder": [
             "calendar_sources",
-            "calendar_view"
+            "calendar_view",
+            "calendar_week_start",
+            "calendar_schedule_days"
           ]
         },
         "default": {

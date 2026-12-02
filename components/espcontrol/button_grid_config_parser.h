@@ -1630,15 +1630,25 @@ inline ParsedCfg normalize_parsed_cfg(ParsedCfg p) {
   if (p.type == "family_calendar") {
     const auto calendars = cfg_option_value(p.options, "calendar_sources");
     const auto view = cfg_option_value(p.options, "calendar_view");
+    const auto week_start = cfg_option_value(p.options, "calendar_week_start");
+    const auto schedule_days = cfg_option_value(p.options, "calendar_schedule_days");
     p.icon = p.icon_on = "Auto";
     p.sensor.clear();
     p.unit.clear();
     p.precision.clear();
     p.options = calendars.empty() ? "" : "calendar_sources=" + encode_compact_field(calendars);
-    if (view == "day" || view == "week" || view == "month" || view == "schedule") {
+    const auto append = [&](std::string_view key, std::string_view value) {
       if (!p.options.empty()) p.options += ",";
-      p.options += "calendar_view=" + view;
+      p.options += key;
+      p.options += "=";
+      p.options += value;
+    };
+    if (view == "day" || view == "week" || view == "month" || view == "schedule") {
+      append("calendar_view", view);
     }
+    if (week_start == "sunday") append("calendar_week_start", week_start);
+    if (schedule_days.size() == 1 && schedule_days[0] >= '1' && schedule_days[0] <= '7')
+      append("calendar_schedule_days", schedule_days);
   } else if (p.type == "flights") {
     const auto area = cfg_option_value(p.options, "area");
     const bool sensor_title = cfg_option_value(p.options, "title_source") == "sensor";

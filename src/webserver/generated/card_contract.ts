@@ -4473,6 +4473,34 @@ export const CARD_CONTRACT_CARDS: Readonly<Record<string, CardTypeSpec>> = {
         ],
         "defaultValue": "",
         "omitDefault": true
+      },
+      {
+        "name": "calendar_week_start",
+        "label": "Week starts on",
+        "kind": "choice",
+        "values": [
+          "",
+          "sunday"
+        ],
+        "defaultValue": "",
+        "omitDefault": true
+      },
+      {
+        "name": "calendar_schedule_days",
+        "label": "Maximum days in Schedule",
+        "kind": "choice",
+        "values": [
+          "",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "defaultValue": "",
+        "omitDefault": true
       }
     ],
     "normalization": {
@@ -4511,7 +4539,9 @@ export const CARD_CONTRACT_CARDS: Readonly<Record<string, CardTypeSpec>> = {
       "unknownOptions": "drop",
       "canonicalOptionOrder": [
         "calendar_sources",
-        "calendar_view"
+        "calendar_view",
+        "calendar_week_start",
+        "calendar_schedule_days"
       ]
     },
     "default": {
@@ -5249,8 +5279,10 @@ export const CARD_CONTRACT_OPTION_NAMES: Readonly<Record<string, string>> = {
   "active_color": "active_color",
   "alarm_card_type": "alarm_card_type",
   "area": "area",
+  "calendar_schedule_days": "calendar_schedule_days",
   "calendar_sources": "calendar_sources",
   "calendar_view": "calendar_view",
+  "calendar_week_start": "calendar_week_start",
   "center_clock": "center_clock",
   "climate_tabs": "climate_tabs",
   "color_rules": "color_rules",

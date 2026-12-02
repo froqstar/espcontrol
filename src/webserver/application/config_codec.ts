@@ -545,9 +545,15 @@ export function createConfigCodecFeature(
     function normalizeFamilyCalendarOptions(options: string): string {
         const calendars = configOptionValue(options, "calendar_sources");
         const view = configOptionValue(options, "calendar_view");
-        const sources = setConfigOptionValue("", "calendar_sources", calendars);
-        return view === "day" || view === "week" || view === "month" || view === "schedule"
-            ? setConfigOptionValue(sources, "calendar_view", view) : sources;
+        const weekStart = configOptionValue(options, "calendar_week_start");
+        const scheduleDays = configOptionValue(options, "calendar_schedule_days");
+        let normalized = setConfigOptionValue("", "calendar_sources", calendars);
+        if (view === "day" || view === "week" || view === "month" || view === "schedule") {
+            normalized = setConfigOptionValue(normalized, "calendar_view", view);
+        }
+        if (weekStart === "sunday") normalized = setConfigOptionValue(normalized, "calendar_week_start", weekStart);
+        if (/^[1-7]$/.test(scheduleDays)) normalized = setConfigOptionValue(normalized, "calendar_schedule_days", scheduleDays);
+        return normalized;
     }
     function buttonConfigFields(this: any, b?: any) {
         var type: any = b && b.type || "";
