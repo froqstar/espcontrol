@@ -109,6 +109,8 @@ class PageFamilyCalendarModal final : public PageModalPort {
     };
     view->time_valid = local_today(view->today);
     view->date = view->today;
+    modal_label_ = store.field(*row, CardField::LABEL);
+    if (modal_label_.empty()) modal_label_ = espcontrol_i18n("Family Calendar");
     view_ = view;
     token_ = token;
     retain_cache_ = false;
@@ -119,7 +121,9 @@ class PageFamilyCalendarModal final : public PageModalPort {
     if (context != view_ || token.opening != token_.opening) return false;
     last_check_ = lv_tick_get();
     connection_ = ha_read_coordinator().connection_generation();
-    return family_calendar::ui::initialize(*view_, false, &warm_);
+    if (!family_calendar::ui::initialize(*view_, false, &warm_)) return false;
+    set_clock_bar_modal_label(modal_label_);
+    return true;
   }
   bool visible(void *context) const override {
     return context == view_ && view_ && view_->overlay &&
@@ -164,6 +168,7 @@ class PageFamilyCalendarModal final : public PageModalPort {
   ControlModalDismissPolicy dismiss_policy(void *) const override { return ControlModalDismissPolicy::DISMISS; }
   void retire(void *, PageModalClose reason) override {
     retain_cache_ = reason == PageModalClose::USER || reason == PageModalClose::SWITCH;
+    if (family_calendar::ui::active() == view_) set_clock_bar_modal_label("");
     family_calendar::ui::retire(*view_);
   }
   void destroy(void *) override {
@@ -196,6 +201,7 @@ class PageFamilyCalendarModal final : public PageModalPort {
   }
 
   PageFamilyCalendarStyle style_;
+  std::string modal_label_;
   void *owner_;
   OriginValid valid_;
   PageModalRuntime *runtime_{nullptr};

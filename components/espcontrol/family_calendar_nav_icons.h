@@ -7,7 +7,7 @@ namespace espcontrol::family_calendar::nav_icons {
 // Material Symbols Outlined, opsz 24. Draw on a 24-unit grid so each device
 // can use its modal icon size without allocating or resizing a bitmap.
 // Source: https://fonts.google.com/icons, common/assets/fonts/material-symbols-LICENSE.txt
-enum class Icon { BACK, LEFT, RIGHT, DAY, MULTI_DAY, MONTH };
+enum class Icon { BACK, LEFT, RIGHT, TODAY, DAY, MULTI_DAY, MONTH };
 
 inline void draw(lv_layer_t *layer, const lv_area_t &box, int size, Icon icon, lv_color_t color) {
   const int left = box.x1 + (lv_area_get_width(&box) - size) / 2;
@@ -40,6 +40,14 @@ inline void draw(lv_layer_t *layer, const lv_area_t &box, int size, Icon icon, l
   rect.border_color = color;
   rect.border_width = px(2);
   rect.radius = px(2);
+  if (icon == Icon::TODAY) {
+    const lv_area_t calendar{left + px(3), top + px(4), left + px(21) - 1, top + px(22) - 1};
+    lv_draw_rect(layer, &rect, &calendar);
+    stroke(7, 2, 7, 5);
+    stroke(17, 2, 17, 5);
+    stroke(4, 9, 20, 9);
+    return;
+  }
   const lv_area_t outline{left + px(day ? 3 : 2), top + px(day ? 7 : 4),
                           left + px(day ? 21 : 22) - 1, top + px(day ? 17 : 20) - 1};
   lv_draw_rect(layer, &rect, &outline);

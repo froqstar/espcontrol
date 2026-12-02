@@ -58,7 +58,7 @@ struct View {
   void (*request_close)(void *){nullptr};
   lv_obj_t *overlay{nullptr}, *panel{nullptr}, *heading{nullptr}, *detail{nullptr};
   lv_obj_t *later{nullptr}, *read_status{nullptr};
-  lv_obj_t *later_label{nullptr}, *today_switch{nullptr}, *source_button{nullptr};
+  lv_obj_t *later_label{nullptr}, *source_button{nullptr};
   int icon_size{0}, panel_padding{0}, clock_height{0};
   lv_obj_t *date_grid{nullptr}, *covered_screen{nullptr};
   lv_obj_t *detail_panel{nullptr}, *event_title{nullptr}, *event_date{nullptr}, *event_text{nullptr};
@@ -237,7 +237,22 @@ inline void screen_deleted(lv_event_t *event) {
   static_cast<View *>(lv_event_get_user_data(event))->covered_screen = nullptr;
 }
 
+// The dashboard normally supplies the background behind the top-layer clock.
+inline void draw_clock_background(lv_event_t *event) {
+  const auto &view = *static_cast<View *>(lv_event_get_user_data(event));
+  auto *layer = lv_event_get_layer(event);
+  if (view.clock_height <= layer->_clip_area.y1 || !view.covered_screen || view.covered_screen != lv_screen_active()) return;
+  lv_draw_rect_dsc_t rect;
+  lv_draw_rect_dsc_init(&rect);
+  rect.bg_color = lv_obj_get_style_bg_color(view.covered_screen, LV_PART_MAIN);
+  rect.bg_opa = LV_OPA_COVER;
+  const lv_area_t strip{layer->_clip_area.x1, 0, layer->_clip_area.x2, view.clock_height - 1};
+  lv_draw_rect(layer, &rect, &strip);
+}
+
 inline void uncover_screen(View &view) {
+  if (view.overlay)
+    lv_obj_remove_event_cb_with_user_data(lv_obj_get_parent(view.overlay), draw_clock_background, &view);
   if (!view.covered_screen) return;
   lv_obj_remove_event_cb_with_user_data(view.covered_screen, screen_deleted, &view);
   lv_obj_remove_flag(view.covered_screen, LV_OBJ_FLAG_HIDDEN);
@@ -562,8 +577,7 @@ inline void render(View &view) {
   lv_obj_set_style_text_font(view.heading, view.time_valid && !detail_open && !paging &&
       (month || view.agenda_open) ? view.font : view.secondary_font, LV_PART_MAIN);
   lv_label_set_text_static(view.heading, heading);
-  lv_obj_set_state(view.today_switch, LV_STATE_CHECKED, view.time_valid && view.date.day == view.today.day);
-  lv_obj_set_state(view.today_switch, LV_STATE_DISABLED, !view.time_valid);
+  lv_obj_set_state(view.toolbar[1], LV_STATE_DISABLED, !view.time_valid);
   lv_obj_invalidate(view.toolbar[3]);
   lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.detail_panel, !detail_open);
   for (auto *button : view.toolbar) lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(button, detail_open);
@@ -1130,6 +1144,17 @@ inline const char *weekday_caption(Date date) {
   return espcontrol_i18n(days[weekday(date)]);
 }
 
+inline uint32_t calendar_tint(uint32_t background, uint32_t colour, unsigned weight) {
+  const auto channel = [&](unsigned shift) {
+    return ((((background >> shift) & 255u) * (100 - weight) + ((colour >> shift) & 255u) * weight) / 100) << shift;
+  };
+  return channel(16) | channel(8) | channel(0);
+}
+
+inline lv_color_t calendar_grid_line(uint32_t surface) {
+  return lv_color_hex(calendar_tint(surface, current_theme().text_muted, 55));
+}
+
 inline void draw_month(const View &view, lv_layer_t *layer, const lv_area_t &area) {
   const int weeks = view.window.range.days / 7;
   const int width = lv_area_get_width(&area);
@@ -1142,6 +1167,7 @@ inline void draw_month(const View &view, lv_layer_t *layer, const lv_area_t &are
   const auto secondary = lv_color_hex(theme.text_muted);
   const auto &events = view.cache ? view.cache->snapshot() : *view.fixture;
   const auto month = civil_fields(view.date).month;
+  draw_fill(layer, {area.x1, first_y, area.x2, area.y2}, calendar_grid_line(theme.surface_primary));
   for (int column = 0; column < 7; ++column) {
     const int left = area.x1 + column * width / 7;
     const int right = area.x1 + (column + 1) * width / 7 - 1;
@@ -1207,13 +1233,6 @@ inline void draw_month(const View &view, lv_layer_t *layer, const lv_area_t &are
 }
 
 inline int schedule_gutter(const View &view) { return view.use_12h ? 104 : 74; }
-
-inline uint32_t calendar_tint(uint32_t background, uint32_t colour, unsigned weight) {
-  const auto channel = [&](unsigned shift) {
-    return ((((background >> shift) & 255u) * (100 - weight) + ((colour >> shift) & 255u) * weight) / 100) << shift;
-  };
-  return channel(16) | channel(8) | channel(0);
-}
 
 inline int minute_y_at(const View &view, int minute, const lv_area_t &area, int first_minute) {
   return area.y1 + schedule_header(view) + (minute - first_minute) * view.row_height / view.schedule_scale;
@@ -1397,7 +1416,7 @@ inline void draw_schedule(const View &view, lv_layer_t *layer, const lv_area_t &
   const auto &theme = current_theme();
   const auto text = lv_color_hex(theme.text_primary);
   const auto muted = lv_color_hex(theme.text_muted);
-  const auto divider = lv_color_hex(calendar_tint(theme.surface_secondary, theme.border, 60));
+  const auto divider = calendar_grid_line(theme.surface_secondary);
   const auto block_bg = lv_color_hex(theme.surface_secondary);
   const auto &events = view.cache ? view.cache->snapshot() : *view.fixture;
   const int first_y = area.y1 + schedule_header(view);
@@ -1705,6 +1724,7 @@ inline void draw_navigation_icon(lv_event_t *event) {
     case Action::BACK: icon = Icon::BACK; break;
     case Action::PREVIOUS: icon = Icon::LEFT; break;
     case Action::NEXT: icon = Icon::RIGHT; break;
+    case Action::TODAY: icon = Icon::TODAY; break;
     case Action::NEXT_VIEW:
       icon = view->mode == CalendarView::MONTH ? Icon::MONTH :
              view->mode == CalendarView::SCHEDULE ? Icon::MULTI_DAY : Icon::DAY;
@@ -1745,29 +1765,6 @@ inline lv_obj_t *action_button(View &view, Action action, const char *caption, i
   return obj;
 }
 
-inline lv_obj_t *today_control(View &view, int x, int y, int width, int height) {
-  auto *group = lv_obj_create(view.panel);
-  if (!group) return nullptr;
-  lv_obj_remove_style_all(group);
-  lv_obj_remove_flag(group, LV_OBJ_FLAG_SCROLLABLE);
-  lv_obj_remove_flag(group, LV_OBJ_FLAG_CLICKABLE);
-  lv_obj_set_size(group, width, height);
-  lv_obj_set_pos(group, x, y);
-  const int track = std::min(64, width / 2);
-  view.today_switch = lv_switch_create(group);
-  auto *caption = label(view, group, width - track - 6);
-  if (!view.today_switch || !caption) return nullptr;
-  lv_obj_set_size(view.today_switch, track, track / 2);
-  lv_obj_align(view.today_switch, LV_ALIGN_RIGHT_MID, 0, 0);
-  lv_obj_set_ext_click_area(view.today_switch, 5);
-  lv_label_set_text_static(caption, espcontrol_i18n("Today"));
-  lv_obj_set_style_text_align(caption, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN);
-  lv_obj_align(caption, LV_ALIGN_LEFT_MID, 0, 0);
-  lv_obj_add_event_cb(view.today_switch, on_action, LV_EVENT_VALUE_CHANGED,
-                      reinterpret_cast<void *>(static_cast<uintptr_t>(Action::TODAY)));
-  return group;
-}
-
 inline bool build_widgets(View &view, int width, int height, int nav_height) {
   constexpr int button_height = 46;
   const int gap = width >= 1100 ? 14 : 8;
@@ -1786,13 +1783,12 @@ inline bool build_widgets(View &view, int width, int height, int nav_height) {
   const int detail_top = view.write_sources ? std::max(view.pane_top, DEFAULT_PANE_TOP) : view.pane_top;
   view.multi_days = schedule_day_count(width, content_width, schedule_gutter(view), view.schedule_limit);
   const int action_width = std::min(146, content_width / 4);
-  const int today_width = std::clamp(content_width / 3, 120, 160);
-  const int icon_width = view.wide_toolbar ? nav_height : (content_width - today_width - gap * 4) / 4;
-  view.icon_size = std::min(icon_width, nav_height) * 3 / 4;
+  const int icon_width = view.wide_toolbar ? nav_height : (content_width - gap * 4) / 5;
+  view.icon_size = std::max(24, std::min(icon_width, nav_height) / 2);
   const int controls_right = width - (view.write_sources ? action_width + gap : 0);
-  const int prev_x = view.wide_toolbar ? controls_right - today_width - 3 * (icon_width + gap) : icon_width + gap;
+  const int prev_x = view.wide_toolbar ? controls_right - 4 * icon_width - 3 * gap : icon_width + gap;
   const int today_x = prev_x + icon_width + gap;
-  const int next_x = today_x + today_width + gap;
+  const int next_x = today_x + icon_width + gap;
   const int heading_x = view.wide_toolbar ? icon_width + gap : 0;
   view.heading_width = view.wide_toolbar ? prev_x - heading_x - gap : content_width;
   view.heading_action_width = action_width + gap;
@@ -1813,8 +1809,8 @@ inline bool build_widgets(View &view, int width, int height, int nav_height) {
   }
   if (!action_button(view, Action::BACK, nullptr, 0, nav_y, icon_width, nav_height)) return false;
   view.toolbar[0] = action_button(view, Action::PREVIOUS, nullptr, prev_x, nav_y, icon_width, nav_height);
-  view.toolbar[1] = today_control(view, today_x, nav_y, today_width, nav_height);
-  view.source_button = action_button(view, Action::TODAY, "Source", today_x, nav_y, today_width, nav_height);
+  view.toolbar[1] = action_button(view, Action::TODAY, nullptr, today_x, nav_y, icon_width, nav_height);
+  view.source_button = action_button(view, Action::TODAY, "Source", today_x, nav_y, icon_width, nav_height);
   view.toolbar[2] = action_button(view, Action::NEXT, nullptr, next_x, nav_y, icon_width, nav_height);
   view.toolbar[3] = action_button(view, Action::NEXT_VIEW, nullptr, next_x + icon_width + gap, nav_y, icon_width, nav_height);
   if (!view.source_button || std::any_of(view.toolbar.begin(), view.toolbar.end(), [](const auto *obj) { return !obj; }))
@@ -1881,8 +1877,12 @@ inline void cover_screen(View &view) {
   auto *screen = lv_screen_active();
   if (screen && !lv_obj_has_flag(screen, LV_OBJ_FLAG_HIDDEN) &&
       lv_obj_add_event_cb(screen, screen_deleted, LV_EVENT_DELETE, &view)) {
-    view.covered_screen = screen;
-    lv_obj_add_flag(screen, LV_OBJ_FLAG_HIDDEN);
+    if (lv_obj_add_event_cb(lv_obj_get_parent(view.overlay), draw_clock_background, LV_EVENT_DRAW_MAIN, &view)) {
+      view.covered_screen = screen;
+      lv_obj_add_flag(screen, LV_OBJ_FLAG_HIDDEN);
+    } else {
+      lv_obj_remove_event_cb_with_user_data(screen, screen_deleted, &view);
+    }
   }
 }
 
