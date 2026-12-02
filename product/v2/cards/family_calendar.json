@@ -18,9 +18,8 @@
       "values": [
         "",
         "day",
-        "week",
-        "month",
-        "schedule"
+        "schedule",
+        "month"
       ],
       "defaultValue": "",
       "omitDefault": true
@@ -35,7 +34,7 @@
     },
     {
       "name": "calendar_schedule_days",
-      "label": "Maximum days in Schedule",
+      "label": "Maximum days in Multi Day",
       "kind": "choice",
       "values": ["", "1", "2", "3", "4", "5", "6", "7"],
       "defaultValue": "",

@@ -32,7 +32,7 @@ public:
   virtual ~PageNativeSceneStyles() = default;
   virtual const char *icon(std::string_view name,
                            std::string_view domain) const = 0;
-  virtual const lv_font_t *calendar_font(PageId) const { return LV_FONT_DEFAULT; }
+  virtual const lv_font_t *calendar_font(PageId, bool) const { return LV_FONT_DEFAULT; }
 #define PAGE_NATIVE_STYLE(Environment)                                         \
   virtual bool resolve(const PageStore &, PageId, PageModalToken,              \
                        const ParsedCfg &, Environment &) const = 0
@@ -1189,10 +1189,10 @@ private:
   PageNativeModalStyles modal_styles() {
     PageNativeModalStyles s;
     s.calendar.owner = this;
-    s.calendar.font = [](void *o, PageModalToken token) -> const lv_font_t * {
+    s.calendar.font = [](void *o, PageModalToken token, bool secondary) -> const lv_font_t * {
       auto &scene = self(o);
       const auto page = scene.source_page(token);
-      return page == NO_PAGE ? nullptr : scene.styles_.calendar_font(page);
+      return page == NO_PAGE ? nullptr : scene.styles_.calendar_font(page, secondary);
     };
 #define PAGE_NATIVE_RESOLVER(Field, Environment)                               \
   s.Field.owner = this;                                                        \

@@ -15,9 +15,9 @@ const ADDITIONAL_LIMIT = 7;
 const PROFILE_COLOURS = ["438BE0", "B76ED6", "3D9E7C", "CC8144", "D76777", "7F82DA", "D49C42", "479BA7"];
 
 const PREFERENCES: Array<{ key: string; label: string; options: [string, string][] }> = [
-  { key: START_VIEW, label: "Starting view", options: [["", "Automatic"], ["day", "Day"], ["week", "Week"], ["month", "Month"], ["schedule", "Schedule"]] },
+  { key: START_VIEW, label: "Starting view", options: [["", "Automatic"], ["day", "Day"], ["schedule", "Multi Day"], ["month", "Month"]] },
   { key: WEEK_START, label: "Week starts on", options: [["", "Monday"], ["sunday", "Sunday"]] },
-  { key: SCHEDULE_DAYS, label: "Maximum days in Schedule", options: [["", "Automatic"], ["1", "1 day"], ["2", "2 days"],
+  { key: SCHEDULE_DAYS, label: "Maximum days in Multi Day", options: [["", "Automatic"], ["1", "1 day"], ["2", "2 days"],
     ["3", "3 days"], ["4", "4 days"], ["5", "5 days"], ["6", "6 days"], ["7", "7 days"]] },
 ];
 

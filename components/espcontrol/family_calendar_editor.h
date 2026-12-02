@@ -144,7 +144,8 @@ inline bool editor_field(View &view, EditField field, const char *caption, const
   if (!input) return false;
   const bool notes = field == EditField::NOTES;
   lv_obj_set_width(input, lv_pct(100));
-  lv_obj_set_style_text_font(input, view.font, LV_PART_MAIN);
+  const bool large_text = field == EditField::TITLE || field == EditField::FIRST_DATE || field == EditField::LAST_DATE;
+  lv_obj_set_style_text_font(input, large_text ? view.font : view.secondary_font, LV_PART_MAIN);
   lv_textarea_set_one_line(input, !notes);
   lv_obj_set_height(input, notes ? 106 : 45);
   lv_textarea_set_max_length(input, limit);
@@ -212,7 +213,7 @@ inline bool build_editor_profiles(View &view) {
     if (!field) return field;
     lv_obj_set_height(field, 45);
     lv_checkbox_set_text_static(field, text);
-    lv_obj_set_style_text_font(field, view.font, LV_PART_MAIN);
+    lv_obj_set_style_text_font(field, view.secondary_font, LV_PART_MAIN);
     lv_obj_add_event_cb(field, [](lv_event_t *) {
       auto *current = active();
       if (!accepts_input(current) || !current->editor || !current->editor->ready) return;
@@ -245,7 +246,7 @@ inline bool build_editor_form(View &view) {
     if (!editor.destination) return false;
     lv_obj_set_width(editor.destination, lv_pct(100));
     lv_obj_set_height(editor.destination, 45);
-    lv_obj_set_style_text_font(editor.destination, view.font, LV_PART_MAIN);
+    lv_obj_set_style_text_font(editor.destination, view.secondary_font, LV_PART_MAIN);
     std::string names;
     uint8_t count = 0;
     for (uint8_t source = 0; source < view.source_count; ++source) {
@@ -266,7 +267,7 @@ inline bool build_editor_form(View &view) {
   if (!editor.all_day) return false;
   lv_obj_set_height(editor.all_day, 45);
   lv_checkbox_set_text_static(editor.all_day, espcontrol_i18n("All day"));
-  lv_obj_set_style_text_font(editor.all_day, view.font, LV_PART_MAIN);
+  lv_obj_set_style_text_font(editor.all_day, view.secondary_font, LV_PART_MAIN);
   lv_obj_add_event_cb(editor.all_day, [](lv_event_t *) {
     auto *current = active();
     if (!accepts_input(current) || !current->editor) return;
@@ -287,7 +288,7 @@ inline bool build_editor_form(View &view) {
     if (!editor.repeat) return false;
     lv_obj_set_width(editor.repeat, lv_pct(100));
     lv_obj_set_height(editor.repeat, 45);
-    lv_obj_set_style_text_font(editor.repeat, view.font, LV_PART_MAIN);
+    lv_obj_set_style_text_font(editor.repeat, view.secondary_font, LV_PART_MAIN);
     std::string options;
     for (const char *title : {"Never", "Daily", "Weekly", "Monthly", "Yearly"}) {
       if (!options.empty()) options += '\n';

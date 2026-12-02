@@ -6,7 +6,7 @@ namespace espcontrol::pages {
 
 struct PageFamilyCalendarStyle {
   void *owner{nullptr};
-  const lv_font_t *(*font)(void *, PageModalToken){nullptr};
+  const lv_font_t *(*font)(void *, PageModalToken, bool secondary){nullptr};
 };
 
 class PageFamilyCalendarModal final : public PageModalPort {
@@ -61,7 +61,7 @@ class PageFamilyCalendarModal final : public PageModalPort {
         !ha_internal_heap_available("family calendar")) return nullptr;
     if (warm_ && (cached_card_.generation != card.generation || cached_card_.index != card.index || cache_under_pressure()))
       clear_cache();
-    const auto *font = style_.font(style_.owner, token);
+    const auto *font = style_.font(style_.owner, token, false);
     if (!font) return nullptr;
 #ifdef ESPCONTROL_FAMILY_CALENDAR_BENCH
     family_calendar::ui::log_memory("before open");
@@ -86,9 +86,8 @@ class PageFamilyCalendarModal final : public PageModalPort {
           view->write_sources |= 1u << i;
 #endif
     const auto start_view = cfg_option_value(options, "calendar_view");
-    if (start_view == "week") view->mode = family_calendar::CalendarView::WEEK;
     if (start_view == "month") view->mode = family_calendar::CalendarView::MONTH;
-    if (start_view == "schedule") view->mode = family_calendar::CalendarView::SCHEDULE;
+    if (start_view == "schedule" || start_view == "week") view->mode = family_calendar::CalendarView::SCHEDULE;
     view->automatic_view = start_view.empty();
     view->monday = cfg_option_value(options, "calendar_week_start") != "sunday";
     const auto schedule_days = cfg_option_value(options, "calendar_schedule_days");
@@ -97,6 +96,7 @@ class PageFamilyCalendarModal final : public PageModalPort {
     view->profiles.load(cfg_option_value(options, "calendar_profiles"),
                         cfg_option_value(options, "calendar_source_profiles"));
     view->font = font;
+    view->secondary_font = style_.font(style_.owner, token, true);
     view->use_12h = calendar_date_state().use_12h;
     view->owner = this;
     view->input_allowed = [](void *owner) {
@@ -149,12 +149,12 @@ class PageFamilyCalendarModal final : public PageModalPort {
       if (connection != connection_ && view_->selection.open && view_->preview_state == family_calendar::ui::PreviewState::UNAVAILABLE)
         view_->preview_state = family_calendar::ui::PreviewState::PENDING;
       connection_ = connection;
-      if (move_to_today && view_->mode == family_calendar::CalendarView::SCHEDULE)
+      if (move_to_today && family_calendar::ui::shows_timeline(*view_))
         family_calendar::ui::center_schedule(*view_);
       if (view_->pager.active()) family_calendar::ui::render(*view_);
       else family_calendar::ui::show_range(*view_);
     }
-    if (view_->mode == family_calendar::CalendarView::SCHEDULE)
+    if (family_calendar::ui::shows_timeline(*view_))
       family_calendar::ui::update_schedule_clock(*view_, family_calendar::local_minute(std::time(nullptr)));
   }
   ControlModalDismissPolicy dismiss_policy(void *) const override { return ControlModalDismissPolicy::DISMISS; }

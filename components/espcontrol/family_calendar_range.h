@@ -42,7 +42,7 @@ struct Window {
   }
 };
 
-enum class CalendarView { DAY, WEEK, MONTH, SCHEDULE };
+enum class CalendarView { DAY, MONTH, SCHEDULE };
 
 // Match cells whose edges are each computed as floor(index * extent / count).
 constexpr int grid_index_at(int position, int extent, int count) {
@@ -59,8 +59,6 @@ constexpr Window view_window(Date selected, CalendarView view, bool monday, uint
       // A week of single-day slices keeps adjacent loaded dates handy while
       // letting a busy day have the full response budget.
       return {{week_start(selected, monday), 7}, 1};
-    case CalendarView::WEEK:
-      return {{week_start(selected, monday), 7}, 7};
     case CalendarView::MONTH: {
       const auto month = civil_fields(selected);
       const auto first = civil_date(month.year, month.month, 1);

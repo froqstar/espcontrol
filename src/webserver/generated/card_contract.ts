@@ -4467,9 +4467,8 @@ export const CARD_CONTRACT_CARDS: Readonly<Record<string, CardTypeSpec>> = {
         "values": [
           "",
           "day",
-          "week",
-          "month",
-          "schedule"
+          "schedule",
+          "month"
         ],
         "defaultValue": "",
         "omitDefault": true
@@ -4487,7 +4486,7 @@ export const CARD_CONTRACT_CARDS: Readonly<Record<string, CardTypeSpec>> = {
       },
       {
         "name": "calendar_schedule_days",
-        "label": "Maximum days in Schedule",
+        "label": "Maximum days in Multi Day",
         "kind": "choice",
         "values": [
           "",

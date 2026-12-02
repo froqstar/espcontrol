@@ -1,29 +1,29 @@
 # Native Family Calendar schedule layout
 
-The 10-inch landscape panel opens **Schedule** when a card uses the **Automatic** start view. Start with five days on the 1280 × 800 display. Its default 30-minute scale keeps several hours visible while giving event labels room. Saved Day, Week, Month, Schedule, and maximum-day choices still apply. Compact screens open **Day** automatically and display fewer columns in Schedule.
+The 10-inch landscape panel opens **Multi Day** when a card uses the **Automatic** start view. Start with five days on the 1280 × 800 display. Its default 30-minute scale keeps several hours visible while giving event labels room. Day uses a single timeline column. Saved Week and Schedule choices open Multi Day. Compact screens open **Day** automatically and display fewer columns in Multi Day.
 
 ```text
-‹ Dashboard     2–6 December 2026           ‹  Today  ›   Schedule   + Event
+‹                                           ‹  Today  ›   Multi Day   + Event
                 Wed 2        Thu 3        Fri 4          Sat 5          Sun 6
 All day         ┌──────────── Family away ────────────┐  ┌ Concert ┐
                 ┌ School ┐                +2 more
 ────────────────────────────────────────────────────────────────────────────────────
 09:00           ┌ Swim ┐ ┌ Club ┐
                 │09:00 │ │09:00│         ┌ Breakfast ┐
-09:30           │      │ └─────┘         │09:30–10:15│
+                │      │ └─────┘         │09:30–10:15│
                 │      │ ┌ Lesson ┐      └───────────┘
 10:00           └──────┘ │09:45   │
                          └────────┘
 ```
 
-The date range and navigation sit directly above the day headings. A light grid separates the days and times. Rounded event blocks borrow their colour from the configured profile and adapt to EspControl’s light or dark theme. Shared events show a few profile markers within one block. **+ Event** appears for an editable calendar.
+The toolbar sits above the day headings. Each column carries its date. Controls and hour labels use the secondary text size. Dates and event titles use the primary label size. A light grid separates the days and times. Rounded event blocks borrow their colour from the configured profile and adapt to EspControl’s light or dark theme. Shared events show a few profile markers within one block. **+ Event** appears for an editable calendar.
 
 ## Timed overlaps
 
 - Place a card at its actual local start and end. Events that meet at an endpoint can reuse the same lane. Order simultaneous starts by longest duration, then by their stable order in the source list.
 - Show up to three side-by-side lanes in a day column. Keep lane widths consistent across each connected group of overlaps. An event becomes a full-width card again in the next group when it has no conflict.
 - Give each card its own hit area. Show the title first and a smaller time range where the height allows it. Clip long text within the card. Tapping the block opens the complete details.
-- Show a day overflow affordance when a fourth event, a very short event, or an incomplete response prevents the grid from showing the full set. Use an exact count only for complete data. The affordance opens the Day agenda at that date. The agenda lists every available event independently and offers paging for dense sources.
+- Show a day overflow affordance when a fourth event, a very short event, or an incomplete response prevents the grid from showing the full set. Use an exact count only for complete data. The overflow marker opens the event list. The date heading opens a single-day timeline, whose heading opens the same list. The agenda lists every available event independently and offers paging for dense sources.
 - An overnight timed event continues into the next column. Mark the clipped edges and keep its real dates and times in details. All-day events occupy their own band and leave timed lanes available.
 
 ## All-day band

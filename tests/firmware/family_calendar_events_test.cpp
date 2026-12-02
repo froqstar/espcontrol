@@ -150,9 +150,6 @@ static void view_windows() {
   assert(day.valid() && day.slice_count() == 7 && day.slice_for(selected) == 2);
   assert(day.slice(2).first.day == selected.day && day.slice(2).days == 1);
   assert(day.slice(7).days == 0);
-  const auto week = view_window(selected, CalendarView::WEEK, false);
-  assert(week.slice_count() == 1 && week.range.first.day == civil_date(2026, 11, 29).day);
-  assert(week.slice(0).days == 7);
   const auto month = view_window(civil_date(2026, 8, 15), CalendarView::MONTH, true);
   assert(month.valid() && month.range.days == 42 && month.slice_count() == 6);
   assert(month.range.first.day == civil_date(2026, 7, 27).day);

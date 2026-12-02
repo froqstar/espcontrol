@@ -1649,7 +1649,7 @@ inline ParsedCfg normalize_parsed_cfg(ParsedCfg p) {
       p.options += value;
     };
     if (view == "day" || view == "week" || view == "month" || view == "schedule") {
-      append("calendar_view", view);
+      append("calendar_view", view == "week" ? "schedule" : view);
     }
     if (week_start == "sunday") append("calendar_week_start", week_start);
     if (schedule_days.size() == 1 && schedule_days[0] >= '1' && schedule_days[0] <= '7')

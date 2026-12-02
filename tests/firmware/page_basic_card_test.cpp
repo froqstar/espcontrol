@@ -75,7 +75,7 @@ void family_calendar_launcher(const DeviceUiLimits &limits) {
   const auto parsed = parse_cfg(value);
   assert(parsed.type == "family_calendar" && parsed.entity == "calendar.family");
   assert(cfg_option_value(parsed.options, "calendar_sources") == "calendar.school|calendar.work");
-  assert(cfg_option_value(parsed.options, "calendar_view") == "week");
+  assert(cfg_option_value(parsed.options, "calendar_view") == "schedule");
 
   Fixture config(limits, value);
   BasicCardDefinition card;

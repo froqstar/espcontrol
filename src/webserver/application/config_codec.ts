@@ -551,7 +551,7 @@ export function createConfigCodecFeature(
         const scheduleDays = configOptionValue(options, "calendar_schedule_days");
         let normalized = setConfigOptionValue("", "calendar_sources", calendars);
         if (view === "day" || view === "week" || view === "month" || view === "schedule") {
-            normalized = setConfigOptionValue(normalized, "calendar_view", view);
+            normalized = setConfigOptionValue(normalized, "calendar_view", view === "week" ? "schedule" : view);
         }
         if (weekStart === "sunday") normalized = setConfigOptionValue(normalized, "calendar_week_start", weekStart);
         if (/^[1-7]$/.test(scheduleDays)) normalized = setConfigOptionValue(normalized, "calendar_schedule_days", scheduleDays);

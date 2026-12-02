@@ -11,7 +11,7 @@
       "unit": "",
       "type": "family_calendar",
       "precision": "",
-      "options": "calendar_sources=calendar.school,calendar_view=week"
+      "options": "calendar_sources=calendar.school,calendar_view=schedule"
     }
   },
   {

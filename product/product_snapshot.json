@@ -6809,9 +6809,8 @@
             "values": [
               "",
               "day",
-              "week",
-              "month",
-              "schedule"
+              "schedule",
+              "month"
             ],
             "defaultValue": "",
             "omitDefault": true
@@ -6829,7 +6828,7 @@
           },
           {
             "name": "calendar_schedule_days",
-            "label": "Maximum days in Schedule",
+            "label": "Maximum days in Multi Day",
             "kind": "choice",
             "values": [
               "",

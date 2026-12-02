@@ -5,13 +5,13 @@ description: Browse events from your Home Assistant calendars on an EspControl t
 
 # Family Calendar
 
-Add a **Family Calendar** card to open a full-screen calendar from your dashboard. You can combine up to eight Home Assistant calendars, browse by day, week, or month, see timed events in Schedule, and tap events for details.
+Add a **Family Calendar** card to open a full-screen calendar from your dashboard. You can combine up to eight Home Assistant calendars, browse a daily or multi-day timeline, see a month at a glance, and tap events for details.
 
 ## Set up the card
 
 1. Set up a calendar in Home Assistant, such as a Local Calendar or a calendar connected through Google Calendar or CalDAV.
 2. In the ESPHome integration in Home Assistant, open the panel’s configuration and enable **Allow the device to perform Home Assistant actions**. The panel uses this permission to request events.
-3. In the EspControl configurator, add a **Family Calendar** card to Home or a subpage. Select your first calendar, then add any additional calendars. Set the starting view to Day, Week, Month, Schedule, or Automatic.
+3. In the EspControl configurator, add a **Family Calendar** card to Home or a subpage. Select your first calendar, then add any additional calendars. Set the starting view to Day, Multi Day, Month, or Automatic.
 4. Apply the dashboard changes and tap the card on your panel.
 
 For a card at least two columns wide, turn on **Show next event on wide cards** under **Card Settings**. While that dashboard page is visible, the card can show the next event from its selected calendars for today or tomorrow. An all-day event already in progress can appear here. The preview is off by default.
@@ -24,27 +24,19 @@ Profile colours help identify events. An event assigned to several profiles appe
 
 ## Browse events
 
-Use **Today** to return to the current date. The arrows move by one day, week, or month, depending on the view. Automatic opens Schedule on a 10-inch landscape panel, Week on mid-sized landscape panels, and Day on compact panels.
+Tap the view name to choose **Day**, **Multi Day**, or **Month**, or choose **Refresh** to reload events. Automatic opens Multi Day on roomy landscape displays and Day on compact panels. Cards previously set to Week open Multi Day.
 
-Tap the name of the current view to pick **Day**, **Week**, **Month**, or **Schedule**. Switching views keeps the selected date. Choose **Refresh** in the same menu to reload the current range. In today's Day view, tap **Tomorrow** to go straight to the next day's agenda.
+Day shows one date on a timeline. Multi Day uses the same timeline with five columns by default on the 10-inch landscape panel. Set **Maximum days in Multi Day** in Card Settings to change how many dates fit. The arrows move by the number of dates shown. **Today** returns to the current date and time. In today's Day view, **Tomorrow** opens the following date.
 
-Swipe up or down in the Day agenda to browse events. All-day events appear above timed events. An arrow before a time means the event started on an earlier date.
+Swipe up or down to browse the hours. The time labels mark whole hours, and each timed event sits at its actual start and end. The day headings and all-day band stay pinned. Multi-day all-day events span the dates they cover. Up to three overlapping timed events appear side by side.
 
-If a busy day shows **More**, tap it to browse the calendar in pages. Use the arrows to move between pages and **Source** to switch between calendars with additional events. If events change while you are paging, use **Retry** to start with the updated list.
+Tap an event for details. Tap a date heading in Multi Day to open its Day timeline, then tap the Day heading for a scrollable list of that date’s events. A crowded or very short event can also open the list. If the list shows **More**, tap it to browse additional pages. Use the arrows to change pages, **Source** to switch calendars, or **Retry** if the calendar changed. The back chevron returns to the previous screen.
 
-Weeks start on Monday by default. Under **Card Settings**, choose Sunday to make it the first column in Week and Month.
-
-On a wide display, the Week grid uses a shared row for multi-day all-day events. Tap a span or an event for details, or tap a day heading or overflow count to open that day's full agenda. On a compact display, tap a date in the seven-day selector to switch agendas. Tap **Back** to leave event details or return to the dashboard.
-
-In Month view, tap any date to open its Day agenda, then use **Back** to return to the grid. Compact displays show an event count or dot. Wider displays can show event titles and an overflow count when there is room and all data for that date has loaded.
-
-In Schedule, swipe up or down to browse the hours. The day headings and all-day band stay pinned. Multi-day all-day events span the dates they cover. Timed events that overlap appear side by side in up to three lanes. Tap an event for details, or tap the day heading to reach the full agenda when the grid is crowded or an event is too short to tap comfortably.
-
-Switch between one-hour and half-hour lines to change the scale. The arrows move by the number of days on screen, and **Today** brings the current time into view. A 10-inch landscape screen shows five days by default. Use **Maximum days in Schedule** to fit up to seven days where space allows. Compact screens show one day.
+Month shows a grid of dates. Tap a date to open its Day timeline. Month starts each week on Monday by default. Under **Card Settings**, choose Sunday to make it the first column.
 
 ## Check event details
 
-Tap an event to see its local dates and times, assigned profiles, and source calendar. A question mark marks an event that the source reports as tentative. The panel can load a short location and notes preview when it finds a unique match in Home Assistant. The details stay open during a calendar refresh. Tap **Back** to return to the same spot in the calendar.
+Tap an event to see its local dates and times, assigned profiles, and source calendar. A question mark marks an event that the source reports as tentative. The panel can load a short location and notes preview when it finds a unique match in Home Assistant. The details stay open during a calendar refresh. Tap the back chevron to return to the same spot in the calendar.
 
 If Home Assistant goes offline, the panel can show the last loaded range and its refresh time, including after you close and reopen the same card. A date outside that range shows that it hasn't loaded. The panel keeps one calendar range in memory and clears it when the dashboard configuration changes or the device needs the memory.
 

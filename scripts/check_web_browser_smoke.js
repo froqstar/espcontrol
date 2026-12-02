@@ -6607,7 +6607,7 @@ async function assertFamilyCalendarEditor(browser, testCase) {
       await page.getByLabel("Starting view", { exact: true }).selectOption("schedule");
       await page.getByRole("button", { name: "Card Settings", exact: true }).click();
       await page.getByLabel("Week starts on", { exact: true }).selectOption("sunday");
-      await page.getByLabel("Maximum days in Schedule", { exact: true }).selectOption("3");
+      await page.getByLabel("Maximum days in Multi Day", { exact: true }).selectOption("3");
       const nextEvent = page.getByRole("checkbox", { name: "Show next event on wide cards", exact: true });
       assert(!await nextEvent.isChecked());
       await page.getByText("Show next event on wide cards", { exact: true }).click();
@@ -6660,7 +6660,7 @@ async function assertFamilyCalendarEditor(browser, testCase) {
       assert.strictEqual(await page.getByLabel("Starting view", { exact: true }).inputValue(), "schedule");
       await page.getByRole("button", { name: "Card Settings", exact: true }).click();
       assert.strictEqual(await page.getByLabel("Week starts on", { exact: true }).inputValue(), "sunday");
-      assert.strictEqual(await page.getByLabel("Maximum days in Schedule", { exact: true }).inputValue(), "3");
+      assert.strictEqual(await page.getByLabel("Maximum days in Multi Day", { exact: true }).inputValue(), "3");
       assert(await nextEvent.isChecked());
       await profileDisclosure.click();
       if (editing) {
