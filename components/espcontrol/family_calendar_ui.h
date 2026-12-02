@@ -58,7 +58,8 @@ struct View {
   void (*request_close)(void *){nullptr};
   lv_obj_t *overlay{nullptr}, *panel{nullptr}, *heading{nullptr}, *detail{nullptr};
   lv_obj_t *later{nullptr}, *read_status{nullptr};
-  lv_obj_t *later_label{nullptr};
+  lv_obj_t *later_label{nullptr}, *today_switch{nullptr}, *source_button{nullptr};
+  int icon_size{0}, panel_padding{0}, clock_height{0};
   lv_obj_t *date_grid{nullptr}, *covered_screen{nullptr};
   lv_obj_t *detail_panel{nullptr}, *event_title{nullptr}, *event_date{nullptr}, *event_text{nullptr};
   std::array<lv_obj_t *, 4> toolbar{};
@@ -521,7 +522,7 @@ inline void render_event_text(View &view) {
 
 inline void layout_footer(View &view, const char *status, bool action) {
   constexpr int inset = 6;
-  const int bottom = lv_obj_get_style_height(view.panel, LV_PART_MAIN) - inset;
+  const int bottom = lv_obj_get_style_height(view.panel, LV_PART_MAIN) - 2 * view.panel_padding;
   lv_point_t text_size{};
   if (*status) {
     lv_text_get_size(&text_size, status, view.secondary_font,
@@ -561,15 +562,17 @@ inline void render(View &view) {
   lv_obj_set_style_text_font(view.heading, view.time_valid && !view.choosing_view && !detail_open && !paging &&
       (month || view.agenda_open) ? view.font : view.secondary_font, LV_PART_MAIN);
   lv_label_set_text_static(view.heading, heading);
-  lv_obj_invalidate(view.toolbar[1]);
+  lv_obj_set_state(view.today_switch, LV_STATE_CHECKED, view.time_valid && view.date.day == view.today.day);
+  lv_obj_set_state(view.today_switch, LV_STATE_DISABLED, !view.time_valid);
   lv_obj_invalidate(view.toolbar[3]);
   lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.detail_panel, !detail_open);
   for (auto *button : view.toolbar) lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(button, detail_open);
+  lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.source_button, detail_open || !paging || !connected ||
+      (view.pager.source_mask & (view.pager.source_mask - 1)) == 0);
   if (paging && !detail_open) {
     lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.toolbar[0], !connected || view.pager.index == 0 ||
         view.pager.state == AgendaPageState::LOADING);
-    lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.toolbar[1], !connected ||
-        (view.pager.source_mask & (view.pager.source_mask - 1)) == 0);
+    lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.toolbar[1], true);
     lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.toolbar[2], !connected || !view.pager.can_advance());
     lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.toolbar[3], true);
   }
@@ -1760,66 +1763,35 @@ inline void draw_navigation_icon(lv_event_t *event) {
   const auto action = static_cast<Action>(reinterpret_cast<uintptr_t>(lv_event_get_user_data(event)));
   lv_area_t box;
   lv_obj_get_coords(lv_event_get_target_obj(event), &box);
-  auto *layer = lv_event_get_layer(event);
-  const auto color = lv_color_hex(current_theme().text_primary);
-  if (action == Action::TODAY && view->pager.active()) {
-    const int line = lv_font_get_line_height(view->secondary_font);
-    const int top = box.y1 + (lv_area_get_height(&box) - line) / 2;
-    draw_text(layer, view->secondary_font, espcontrol_i18n("Source"),
-              {box.x1, top, box.x2, top + line - 1}, color, LV_TEXT_ALIGN_CENTER);
-    return;
-  }
-  const lv_image_dsc_t *icon = nullptr;
+  using nav_icons::Icon;
+  Icon icon;
   switch (action) {
-    case Action::PREVIOUS: icon = &nav_icons::arrow_left_alt; break;
-    case Action::NEXT: icon = &nav_icons::arrow_right_alt; break;
-    case Action::TODAY: icon = &nav_icons::calendar_today; break;
+    case Action::BACK: icon = Icon::BACK; break;
+    case Action::PREVIOUS: icon = Icon::LEFT; break;
+    case Action::NEXT: icon = Icon::RIGHT; break;
     case Action::VIEWS:
-      icon = view->mode == CalendarView::MONTH ? &nav_icons::calendar_view_month :
-             view->mode == CalendarView::SCHEDULE ? &nav_icons::calendar_view_week : &nav_icons::calendar_view_day;
+      icon = view->mode == CalendarView::MONTH ? Icon::MONTH :
+             view->mode == CalendarView::SCHEDULE ? Icon::MULTI_DAY : Icon::DAY;
       break;
     default: return;
   }
-  const int x = box.x1 + (lv_area_get_width(&box) - icon->header.w) / 2;
-  const int y = box.y1 + (lv_area_get_height(&box) - icon->header.h) / 2;
-  const lv_area_t area{x, y, x + icon->header.w - 1, y + icon->header.h - 1};
-  lv_draw_image_dsc_t image;
-  lv_draw_image_dsc_init(&image);
-  image.src = icon;
-  image.recolor = color;
-  image.recolor_opa = LV_OPA_COVER;
-  lv_draw_image(layer, &image, &area);
+  nav_icons::draw(lv_event_get_layer(event), box, view->icon_size, icon, lv_color_hex(current_theme().text_primary));
 }
 
 inline lv_obj_t *action_button(View &view, Action action, const char *caption, int x, int y, int width, int height) {
-  auto *obj = make_button(view, x, y, width, height);
-  if (!obj) return nullptr;
-  if (action == Action::BACK) {
-    lv_obj_add_event_cb(obj, [](lv_event_t *event) {
-      lv_area_t area;
-      lv_obj_get_coords(static_cast<lv_obj_t *>(lv_event_get_target(event)), &area);
-      const int x = (area.x1 + area.x2) / 2, y = (area.y1 + area.y2) / 2;
-      lv_draw_line_dsc_t line;
-      lv_draw_line_dsc_init(&line);
-      line.color = lv_color_hex(current_theme().text_primary);
-      line.width = 3;
-      line.round_start = line.round_end = true;
-      line.p1 = {x + 4, y - 8};
-      line.p2 = {x - 4, y};
-      lv_draw_line(lv_event_get_layer(event), &line);
-      line.p1 = line.p2;
-      line.p2 = {x + 4, y + 8};
-      lv_draw_line(lv_event_get_layer(event), &line);
-    }, LV_EVENT_DRAW_MAIN, nullptr);
-    bind_navigation_button_action(obj, on_action, reinterpret_cast<void *>(static_cast<uintptr_t>(action)));
-    return obj;
-  }
+  auto *data = reinterpret_cast<void *>(static_cast<uintptr_t>(action));
   if (!caption) {
-    auto *data = reinterpret_cast<void *>(static_cast<uintptr_t>(action));
+    auto *obj = lv_btn_create(view.panel);
+    if (!obj) return nullptr;
+    lv_obj_remove_style_all(obj);
+    lv_obj_set_size(obj, width, height);
+    lv_obj_set_pos(obj, x, y);
     lv_obj_add_event_cb(obj, draw_navigation_icon, LV_EVENT_DRAW_MAIN, data);
     bind_navigation_button_action(obj, on_action, data);
     return obj;
   }
+  auto *obj = make_button(view, x, y, width, height);
+  if (!obj) return nullptr;
   auto *text = label(view, obj, width - 8);
   if (!text) return nullptr;
   lv_obj_set_style_text_align(text, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
@@ -1831,66 +1803,84 @@ inline lv_obj_t *action_button(View &view, Action action, const char *caption, i
   return obj;
 }
 
-inline bool build_widgets(View &view, int width, int height) {
-  constexpr int inset = 10, button_height = 46;
+inline lv_obj_t *today_control(View &view, int x, int y, int width, int height) {
+  auto *group = lv_obj_create(view.panel);
+  if (!group) return nullptr;
+  lv_obj_remove_style_all(group);
+  lv_obj_remove_flag(group, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_remove_flag(group, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_set_size(group, width, height);
+  lv_obj_set_pos(group, x, y);
+  const int track = std::min(64, width / 2);
+  view.today_switch = lv_switch_create(group);
+  auto *caption = label(view, group, width - track - 6);
+  if (!view.today_switch || !caption) return nullptr;
+  lv_obj_set_size(view.today_switch, track, track / 2);
+  lv_obj_align(view.today_switch, LV_ALIGN_RIGHT_MID, 0, 0);
+  lv_obj_set_ext_click_area(view.today_switch, 5);
+  lv_label_set_text_static(caption, espcontrol_i18n("Today"));
+  lv_obj_set_style_text_align(caption, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN);
+  lv_obj_align(caption, LV_ALIGN_LEFT_MID, 0, 0);
+  lv_obj_add_event_cb(view.today_switch, on_action, LV_EVENT_VALUE_CHANGED,
+                      reinterpret_cast<void *>(static_cast<uintptr_t>(Action::TODAY)));
+  return group;
+}
+
+inline bool build_widgets(View &view, int width, int height, int nav_height) {
+  constexpr int button_height = 46;
   const int gap = width >= 1100 ? 14 : 8;
-  const int content_width = width - 2 * inset;
+  const int content_width = width;
   const int row_height = std::max(button_height, static_cast<int>(lv_font_get_line_height(view.font)) + 10);
-  view.pane_bottom = height - 6;
+  view.pane_bottom = height;
   view.row_height = view.band_viewport = row_height;
   view.wide_detail = content_width >= 840;
-  view.wide_toolbar = width >= 1100 && height >= 650;
+  view.wide_toolbar = width >= 1100;
   const int nav_width = view.wide_toolbar ? 112 : (content_width - gap * 4) / 5;
-  view.pane_top = view.wide_toolbar ? 78 : DEFAULT_PANE_TOP;
+  const int nav_y = view.wide_toolbar ? 0 : 44;
+  view.pane_top = nav_y + nav_height + gap;
   view.roomy_grid = view.wide_detail && view.pane_bottom - view.pane_top >= row_height * 6;
   view.schedule_band_rows = view.roomy_grid ? SCHEDULE_ALL_DAY_ROWS : 1;
   if (view.wide_toolbar) view.schedule_scale = 30;
   const int detail_top = view.write_sources ? std::max(view.pane_top, DEFAULT_PANE_TOP) : view.pane_top;
   view.multi_days = schedule_day_count(width, content_width, schedule_gutter(view), view.schedule_limit);
   const int action_width = std::min(146, content_width / 4);
-  constexpr int back_width = 58;
-  const int controls_right = width - inset - (view.write_sources ? action_width + gap : 0);
-  constexpr std::array<int, 4> control_widths{64, 88, 64, 64};
-  int control_left = controls_right - 3 * gap;
-  for (const int control_width : control_widths) control_left -= control_width;
-  const int heading_inset = view.wide_toolbar ? inset + back_width + gap : inset;
-  view.heading_width = view.wide_toolbar ? control_left - heading_inset - gap : content_width;
+  const int today_width = std::clamp(content_width / 3, 120, 160);
+  const int icon_width = view.wide_toolbar ? nav_height : (content_width - today_width - gap * 4) / 4;
+  view.icon_size = std::min(icon_width, nav_height) * 3 / 4;
+  const int controls_right = width - (view.write_sources ? action_width + gap : 0);
+  const int prev_x = view.wide_toolbar ? controls_right - today_width - 3 * (icon_width + gap) : icon_width + gap;
+  const int today_x = prev_x + icon_width + gap;
+  const int next_x = today_x + today_width + gap;
+  const int heading_x = view.wide_toolbar ? icon_width + gap : 0;
+  view.heading_width = view.wide_toolbar ? prev_x - heading_x - gap : content_width;
   view.heading_action_width = action_width + gap;
   view.heading = label(view, view.panel, view.heading_width);
   view.detail = label(view, view.panel, content_width);
   if (!view.heading || !view.detail) return false;
-  lv_obj_set_pos(view.heading, heading_inset, view.wide_toolbar ? 21 : 10);
+  lv_obj_set_pos(view.heading, heading_x, view.wide_toolbar ? (nav_height - lv_font_get_line_height(view.font)) / 2 : 6);
   lv_label_set_long_mode(view.heading, LV_LABEL_LONG_CLIP);
-  lv_obj_set_pos(view.detail, inset, view.pane_top);
+  lv_obj_set_pos(view.detail, 0, view.pane_top);
   lv_obj_set_style_text_align(view.heading, view.wide_toolbar ? LV_TEXT_ALIGN_LEFT : LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
-  const int upper = view.wide_toolbar ? 12 : 0;
   if (view.write_sources) {
-    view.write_actions[0] = action_button(view, Action::ADD, "+ Event", width - inset - action_width, upper, action_width, 44);
-    view.write_actions[1] = action_button(view, Action::EDIT, "Edit", width - inset - 2 * action_width - gap, 44, action_width, 46);
-    view.write_actions[2] = action_button(view, Action::DELETE, "Delete", width - inset - action_width, 44, action_width, 46);
+    const int add_y = view.wide_toolbar ? (nav_height - 44) / 2 : 0;
+    view.write_actions[0] = action_button(view, Action::ADD, "+ Event", width - action_width, add_y, action_width, 44);
+    view.write_actions[1] = action_button(view, Action::EDIT, "Edit", width - 2 * action_width - gap, 44, action_width, 46);
+    view.write_actions[2] = action_button(view, Action::DELETE, "Delete", width - action_width, 44, action_width, 46);
     if (std::any_of(view.write_actions.begin(), view.write_actions.end(), [](const auto *button) { return !button; }))
       return false;
   }
-  const int toolbar_width = (content_width - gap * 4) / 6;
-  for (size_t i = 0; i < 4; ++i) {
-    const int left = view.wide_toolbar ? (i ? control_left : inset) : inset + i * (toolbar_width + gap);
-    const int control_width = view.wide_toolbar ? (i ? control_widths[i - 1] : back_width) : toolbar_width;
-    auto *button = action_button(view, static_cast<Action>(i), nullptr, left,
-                                  view.wide_toolbar ? upper : 44, control_width, button_height);
-    if (!button) return false;
-    if (i) {
-      view.toolbar[i - 1] = button;
-      control_left += control_width + gap;
-    }
-  }
-  const int view_left = 4 * (toolbar_width + gap);
-  view.toolbar.back() = action_button(view, Action::VIEWS, nullptr, view.wide_toolbar ? control_left : inset + view_left,
-      view.wide_toolbar ? upper : 44, view.wide_toolbar ? control_widths.back() : content_width - view_left, button_height);
-  if (!view.toolbar.back()) return false;
+  if (!action_button(view, Action::BACK, nullptr, 0, nav_y, icon_width, nav_height)) return false;
+  view.toolbar[0] = action_button(view, Action::PREVIOUS, nullptr, prev_x, nav_y, icon_width, nav_height);
+  view.toolbar[1] = today_control(view, today_x, nav_y, today_width, nav_height);
+  view.source_button = action_button(view, Action::TODAY, "Source", today_x, nav_y, today_width, nav_height);
+  view.toolbar[2] = action_button(view, Action::NEXT, nullptr, next_x, nav_y, icon_width, nav_height);
+  view.toolbar[3] = action_button(view, Action::VIEWS, nullptr, next_x + icon_width + gap, nav_y, icon_width, nav_height);
+  if (!view.source_button || std::any_of(view.toolbar.begin(), view.toolbar.end(), [](const auto *obj) { return !obj; }))
+    return false;
   view.date_grid = lv_obj_create(view.panel);
   if (!view.date_grid) return false;
   lv_obj_remove_style_all(view.date_grid);
-  lv_obj_set_pos(view.date_grid, inset, view.pane_top);
+  lv_obj_set_pos(view.date_grid, 0, view.pane_top);
   lv_obj_set_width(view.date_grid, content_width);
   lvgl_flags::set<LV_OBJ_FLAG_CLICKABLE>(view.date_grid, true);
   lvgl_flags::set<LV_OBJ_FLAG_PRESS_LOCK>(view.date_grid, true);
@@ -1903,9 +1893,9 @@ inline bool build_widgets(View &view, int width, int height) {
   const int status_width = content_width - 2 * (nav_width + gap);
   view.read_status = label(view, view.panel, status_width);
   if (!view.read_status) return false;
-  lv_obj_set_x(view.read_status, inset + nav_width + gap);
+  lv_obj_set_x(view.read_status, nav_width + gap);
   lv_obj_set_style_text_align(view.read_status, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
-  view.later = action_button(view, Action::LATER, "More", width - nav_width - inset, 0, nav_width, button_height);
+  view.later = action_button(view, Action::LATER, "More", width - nav_width, 0, nav_width, button_height);
   if (!view.later) return false;
   view.detail_panel = lv_obj_create(view.panel);
   if (!view.detail_panel) return false;
@@ -1914,7 +1904,7 @@ inline bool build_widgets(View &view, int width, int height) {
   control_modal_style_panel(view.detail_panel, 10);
   lv_obj_set_style_bg_color(view.detail_panel, lv_color_hex(theme_display_color(current_theme().surface_primary)), LV_PART_MAIN);
   lv_obj_set_width(view.detail_panel, detail_width);
-  lv_obj_set_pos(view.detail_panel, width - inset - detail_width, detail_top);
+  lv_obj_set_pos(view.detail_panel, width - detail_width, detail_top);
   lv_obj_set_style_pad_all(view.detail_panel, pad, LV_PART_MAIN);
   lv_obj_set_scroll_dir(view.detail_panel, LV_DIR_VER);
   lv_obj_set_scrollbar_mode(view.detail_panel, LV_SCROLLBAR_MODE_AUTO);
@@ -1955,6 +1945,20 @@ inline void cover_screen(View &view) {
   }
 }
 
+inline int clock_bar_height() {
+  auto *page = lv_screen_active();
+  return page && clock_bar_left_text_state().bar_visible ? lv_obj_get_style_pad_top(page, LV_PART_MAIN) : 0;
+}
+
+inline void layout_panel_height(View &view) {
+  constexpr int margin = 4;
+  view.clock_height = clock_bar_height();
+  const int height = lv_disp_get_ver_res(lv_disp_get_default()) - view.clock_height;
+  lv_obj_set_y(view.overlay, view.clock_height);
+  lv_obj_set_height(view.overlay, height);
+  lv_obj_set_height(view.panel, height - 2 * margin);
+}
+
 inline bool initialize(View &view, bool fixture, CompactEventCache::Bank **warm = nullptr) {
   auto *display = lv_disp_get_default();
   if (active() || !display || !view.font) return false;
@@ -1974,13 +1978,17 @@ inline bool initialize(View &view, bool fixture, CompactEventCache::Bank **warm 
   lvgl_flags::set<LV_OBJ_FLAG_CLICKABLE>(view.overlay, true);
   constexpr int margin = 4;
   const int width = lv_disp_get_hor_res(display) - 2 * margin;
-  const int height = lv_disp_get_ver_res(display) - 2 * margin;
+  const auto layout = control_modal_calc_layout(100);
+  view.panel_padding = layout.inset;
   view.panel = lv_obj_create(view.overlay);
   if (!view.panel) return false;
   control_modal_style_panel(view.panel, control_modal_card_radius(nullptr));
   lv_obj_set_pos(view.panel, margin, margin);
-  lv_obj_set_size(view.panel, width, height);
-  if (!build_widgets(view, width, height)) return false;
+  lv_obj_set_width(view.panel, width);
+  lv_obj_set_style_pad_all(view.panel, view.panel_padding, LV_PART_MAIN);
+  layout_panel_height(view);
+  const int height = lv_obj_get_style_height(view.panel, LV_PART_MAIN);
+  if (!build_widgets(view, width - 2 * view.panel_padding, height - 2 * view.panel_padding, layout.back_size)) return false;
   if (view.automatic_view && view.roomy_grid) view.mode = CalendarView::SCHEDULE;
   if (shows_timeline(view)) center_schedule(view);
   if (view.source_count) {

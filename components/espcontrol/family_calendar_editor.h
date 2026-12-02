@@ -304,9 +304,9 @@ inline bool build_editor(View &view) {
   editor.panel = lv_obj_create(view.panel);
   if (!editor.panel) return false;
   lv_obj_remove_style_all(editor.panel);
-  const auto panel_width = lv_obj_get_style_width(view.panel, LV_PART_MAIN);
-  const auto panel_height = lv_obj_get_style_height(view.panel, LV_PART_MAIN) - 12;
-  const int width = std::min<int>(640, panel_width - 24);
+  const auto panel_width = lv_obj_get_style_width(view.panel, LV_PART_MAIN) - 2 * view.panel_padding;
+  const auto panel_height = lv_obj_get_style_height(view.panel, LV_PART_MAIN) - 2 * view.panel_padding;
+  const int width = std::min<int>(640, panel_width);
   lv_obj_set_size(editor.panel, width, panel_height);
   lv_obj_center(editor.panel);
   control_modal_style_panel(editor.panel, 10);

@@ -131,6 +131,10 @@ class PageFamilyCalendarModal final : public PageModalPort {
     const uint32_t tick = lv_tick_get();
     if (tick - last_check_ < 1000) return;
     last_check_ = tick;
+    if (!view_->editor && view_->clock_height != family_calendar::ui::clock_bar_height()) {
+      family_calendar::ui::layout_panel_height(*view_);
+      family_calendar::ui::render(*view_);
+    }
     family_calendar::Date today;
     if (!local_today(today)) return;
     const auto connection = ha_read_coordinator().connection_generation();
