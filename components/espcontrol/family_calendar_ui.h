@@ -57,7 +57,7 @@ struct View {
   lv_obj_t *overlay{nullptr}, *heading{nullptr}, *detail{nullptr};
   lv_obj_t *later{nullptr}, *read_status{nullptr};
   lv_obj_t *later_label{nullptr}, *today_label{nullptr};
-  lv_obj_t *date_grid{nullptr}, *mode_label{nullptr};
+  lv_obj_t *date_grid{nullptr}, *mode_label{nullptr}, *screen_cover{nullptr};
   lv_obj_t *tomorrow_button{nullptr}, *detail_panel{nullptr}, *event_title{nullptr}, *event_date{nullptr}, *event_text{nullptr};
   std::array<lv_obj_t *, 4> toolbar{};
   std::array<lv_obj_t *, 3> write_actions{};
@@ -232,6 +232,7 @@ inline CompactEventCache::Bank *destroy(View *view, bool retain_cache = false) {
   bench::record(bench::Calendar::CLOSED);
 #endif
   destroy_editor(*view);
+  if (view->screen_cover) lv_obj_delete(view->screen_cover);
   if (view->overlay) lv_obj_del(view->overlay);
   if (view->cache) {
     release_working_buffers(*view->cache);
@@ -394,13 +395,16 @@ inline Window selected_window(const View &view) {
 
 inline int schedule_header(const View &view) { return (1 + view.schedule_band_rows) * view.row_height; }
 
+inline void invalidate_schedule_scroll(const View &view, int previous);
+
 inline void scroll_schedule(View &view, int minute) {
   const int viewport = view.pane_bottom - view.pane_top - schedule_header(view);
   const int maximum = MINUTES_PER_DAY - viewport * view.schedule_scale / view.row_height;
   const int top = std::clamp(minute, 0, std::max(0, maximum));
   if (top == view.schedule_top) return;
+  const int previous = view.schedule_top;
   view.schedule_top = top;
-  lv_obj_invalidate(view.date_grid);
+  invalidate_schedule_scroll(view, previous);
 }
 
 inline void center_schedule(View &view) {
@@ -972,7 +976,13 @@ inline void draw_text(lv_layer_t *layer, const lv_font_t *font, const char *text
   layer->_clip_area = original;
 }
 
+inline bool intersects_clip(const lv_layer_t *layer, const lv_area_t &area) {
+  const auto &clip = layer->_clip_area;
+  return area.x1 <= clip.x2 && area.x2 >= clip.x1 && area.y1 <= clip.y2 && area.y2 >= clip.y1;
+}
+
 inline void draw_fill(lv_layer_t *layer, const lv_area_t &area, lv_color_t color, int radius = 0) {
+  if (!intersects_clip(layer, area)) return;
   lv_draw_rect_dsc_t rect;
   lv_draw_rect_dsc_init(&rect);
   rect.bg_opa = LV_OPA_COVER;
@@ -1135,8 +1145,12 @@ inline uint32_t calendar_tint(uint32_t background, uint32_t colour, unsigned wei
   return channel(16) | channel(8) | channel(0);
 }
 
+inline int minute_y_at(const View &view, int minute, const lv_area_t &area, int first_minute) {
+  return area.y1 + schedule_header(view) + (minute - first_minute) * view.row_height / view.schedule_scale;
+}
+
 inline int minute_y(const View &view, int minute, const lv_area_t &area) {
-  return area.y1 + schedule_header(view) + (minute - view.schedule_top) * view.row_height / view.schedule_scale;
+  return minute_y_at(view, minute, area, view.schedule_top);
 }
 
 inline lv_area_t schedule_column(const View &view, const lv_area_t &area, int index) {
@@ -1162,6 +1176,49 @@ inline bool schedule_box(const View &view, const lv_area_t &column, const Schedu
   return true;
 }
 
+// The timetable is opaque. Between two offsets, only the ruler, horizontal lines,
+// timed cards and current-time marker change. Bound the damage without a pixel cache.
+inline void invalidate_schedule_scroll(const View &view, int previous) {
+  lv_area_t area;
+  lv_obj_get_coords(view.date_grid, &area);
+  const int first_y = area.y1 + schedule_header(view);
+  const lv_area_t body{area.x1, first_y, area.x2, area.y2};
+  if (first_y > area.y2) return;
+  const int scale = view.schedule_scale;
+  const int low = std::min(previous, view.schedule_top), high = std::max(previous, view.schedule_top);
+  // Large jumps and unusually tall viewports are cheaper as one contiguous update.
+  if ((high - low) * 2 >= scale || lv_area_get_height(&body) / view.row_height > 16) {
+    lv_obj_invalidate_area(view.date_grid, &body);
+    return;
+  }
+  const auto dirty = [&](int left, int top, int right, int bottom) {
+    const lv_area_t rect{left, std::max(top, first_y), right, std::min<int>(bottom, area.y2)};
+    if (rect.y1 <= rect.y2) lv_obj_invalidate_area(view.date_grid, &rect);
+  };
+  const int gutter_end = area.x1 + schedule_gutter(view);
+  dirty(area.x1, first_y, gutter_end - 1, area.y2);
+  for (int minute = (low + scale - 1) / scale * scale; minute < MINUTES_PER_DAY; minute += scale) {
+    const int top = minute_y_at(view, minute, area, high);
+    if (top > area.y2) break;
+    dirty(gutter_end, top, area.x2, minute_y_at(view, minute, area, low));
+  }
+  for (int i = 0; i < timeline_days(view); ++i) {
+    const auto column = schedule_column(view, area, i);
+    int top = area.y2 + 1, bottom = first_y - 1;
+    const auto include = [&](int start, int end) {
+      const int y1 = minute_y_at(view, start, area, high);
+      const int y2 = minute_y_at(view, end, area, low) + 1;
+      if (y2 < first_y || y1 > area.y2) return;
+      top = std::min(top, y1);
+      bottom = std::max(bottom, y2);
+    };
+    const auto &day = view.schedule[i];
+    for (unsigned n = 0; n < day.count; ++n) include(day.blocks[n].start, day.blocks[n].end);
+    if (view.date.day + i == view.today.day && view.schedule_now >= 0) include(view.schedule_now, view.schedule_now);
+    dirty(column.x1, top, column.x2, bottom);
+  }
+}
+
 inline lv_area_t schedule_span_box(const View &view, const lv_area_t &area, const ScheduleSpan &span) {
   const auto first = schedule_column(view, area, span.first);
   const auto last = schedule_column(view, area, span.end - 1);
@@ -1171,6 +1228,7 @@ inline lv_area_t schedule_span_box(const View &view, const lv_area_t &area, cons
 
 inline void draw_schedule_card(const View &view, lv_layer_t *layer, const lv_area_t &box, const Event &event,
                                const char *title, bool before, bool after) {
+  if (!intersects_clip(layer, box)) return;
   const auto &theme = current_theme();
   const auto *profile = display_profile(view, event);
   const auto base = theme.surface_card;
@@ -1235,7 +1293,8 @@ inline void draw_schedule(const View &view, lv_layer_t *layer, const lv_area_t &
     const int y = minute_y(view, minute, area);
     if (y > area.y2) break;
     draw_fill(layer, {area.x1 + schedule_gutter(view), y, area.x2, y}, divider);
-    if (minute % 60 != 0) continue;
+    if (minute % 60 != 0 || layer->_clip_area.x1 >= area.x1 + schedule_gutter(view) ||
+        y > layer->_clip_area.y2 || y + line <= layer->_clip_area.y1) continue;
     format_clock_time_without_suffix(caption, sizeof(caption), minute / 60, minute % 60, view.use_12h);
     if (view.use_12h) {
       const auto used = std::strlen(caption);
@@ -1247,27 +1306,30 @@ inline void draw_schedule(const View &view, lv_layer_t *layer, const lv_area_t &
   }
   for (int index = 0; index < timeline_days(view); ++index) {
     const auto column = schedule_column(view, area, index);
+    if (column.x1 > layer->_clip_area.x2 || column.x2 < layer->_clip_area.x1) continue;
     const Date date{view.date.day + index};
     const auto &day = view.schedule[index];
     const bool today = date.day == view.today.day;
     draw_fill(layer, {column.x1, column.y1, column.x1, column.y2}, divider);
     if (today) draw_fill(layer, {column.x1 + 2, column.y1 + 2, column.x2 - 2, column.y1 + view.row_height - 2}, block_bg, 5);
-    unsigned hidden = day.hidden + day.all_day - view.schedule_band.visible(index);
-    for (uint8_t entry = 0; entry < day.count; ++entry) {
-      const auto &block = day.blocks[entry];
-      hidden += block.lane < SCHEDULE_LANES && (block.end - block.start) * view.row_height / scale < 44;
-    }
-    const char *weekday = weekday_caption(date);
-    const auto fields = civil_fields(date);
-    if (timeline_days(view) == 1) {
-      std::snprintf(caption, sizeof(caption), "%s %d %s", weekday, fields.day, calendar_month_name(fields.month));
-    } else std::snprintf(caption, sizeof(caption), "%s %d", weekday, fields.day);
-    const auto header = lv_area_t{column.x1 + 8, column.y1 + 4, column.x2 - 6, column.y1 + view.row_height - 2};
-    draw_text(layer, view.font, caption, header, text, LV_TEXT_ALIGN_LEFT);
-    if (hidden || !day.complete) {
-      if (day.complete) std::snprintf(caption, sizeof(caption), "+%u", hidden);
-      else std::snprintf(caption, sizeof(caption), "%s", "…");
-      draw_text(layer, view.secondary_font, caption, header, muted, LV_TEXT_ALIGN_RIGHT);
+    if (layer->_clip_area.y1 < area.y1 + view.row_height) {
+      unsigned hidden = day.hidden + day.all_day - view.schedule_band.visible(index);
+      for (uint8_t entry = 0; entry < day.count; ++entry) {
+        const auto &block = day.blocks[entry];
+        hidden += block.lane < SCHEDULE_LANES && (block.end - block.start) * view.row_height / scale < 44;
+      }
+      const char *weekday = weekday_caption(date);
+      const auto fields = civil_fields(date);
+      if (timeline_days(view) == 1) {
+        std::snprintf(caption, sizeof(caption), "%s %d %s", weekday, fields.day, calendar_month_name(fields.month));
+      } else std::snprintf(caption, sizeof(caption), "%s %d", weekday, fields.day);
+      const auto header = lv_area_t{column.x1 + 8, column.y1 + 4, column.x2 - 6, column.y1 + view.row_height - 2};
+      draw_text(layer, view.font, caption, header, text, LV_TEXT_ALIGN_LEFT);
+      if (hidden || !day.complete) {
+        if (day.complete) std::snprintf(caption, sizeof(caption), "+%u", hidden);
+        else std::snprintf(caption, sizeof(caption), "%s", "…");
+        draw_text(layer, view.secondary_font, caption, header, muted, LV_TEXT_ALIGN_RIGHT);
+      }
     }
     for (uint8_t entry = 0; entry < day.count; ++entry) {
       const auto &block = day.blocks[entry];
@@ -1287,6 +1349,7 @@ inline void draw_schedule(const View &view, lv_layer_t *layer, const lv_area_t &
       if (y <= area.y2) draw_fill(layer, {column.x1, y, column.x2, std::min<int32_t>(y + 1, area.y2)}, lv_color_hex(0x168C95));
     }
   }
+  if (layer->_clip_area.y1 >= first_y) return;
   for (const auto &span : view.schedule_band) {
     const auto &event = events.event(span.event);
     draw_schedule_card(view, layer, schedule_span_box(view, area, span), event, events.title(event),
@@ -1670,6 +1733,29 @@ inline bool configure_sources(View &view, std::string_view list, char delimiter)
   return true;
 }
 
+// LVGL searches the active screen for the top opaque object before it paints the
+// separate modal layer. Mark the opaque timeline footprint there too, so a swipe
+// doesn't also rasterize every dashboard card behind the calendar.
+inline void install_timeline_cover(View &view) {
+  view.screen_cover = lv_obj_create(lv_screen_active());
+  if (!view.screen_cover) return;
+  lv_obj_remove_style_all(view.screen_cover);
+  lvgl_flags::set<LV_OBJ_FLAG_CLICKABLE>(view.screen_cover, false);
+  lvgl_flags::set<LV_OBJ_FLAG_SCROLLABLE>(view.screen_cover, false);
+  lv_obj_add_flag(view.screen_cover, LV_OBJ_FLAG_FLOATING);
+  lv_obj_set_size(view.screen_cover, LV_PCT(100), LV_PCT(100));
+  lv_obj_null_on_delete(&view.screen_cover);
+  lv_obj_add_event_cb(view.screen_cover, [](lv_event_t *event) {
+    auto &v = *static_cast<View *>(lv_event_get_user_data(event));
+    if (active() != &v || !shows_timeline(v) || v.choosing_view || !lv_obj_is_visible(v.date_grid)) return;
+    lv_area_t grid;
+    lv_obj_get_coords(v.date_grid, &grid);
+    const auto &a = *lv_event_get_cover_area(event);
+    if (a.x1 >= grid.x1 && a.y1 >= grid.y1 && a.x2 <= grid.x2 && a.y2 <= grid.y2)
+      lv_event_stop_processing(event);  // Keep LVGL's initial COVER answer for this opaque area.
+  }, static_cast<lv_event_code_t>(LV_EVENT_COVER_CHECK | LV_EVENT_PREPROCESS), &view);
+}
+
 inline bool initialize(View &view, bool fixture, CompactEventCache::Bank **warm = nullptr) {
   auto *display = lv_disp_get_default();
   if (active() || !display || !view.font) return false;
@@ -1701,6 +1787,7 @@ inline bool initialize(View &view, bool fixture, CompactEventCache::Bank **warm 
     populate_fixture(view);
   }
   active() = &view;
+  install_timeline_cover(view);
 #ifdef ESPCONTROL_FAMILY_CALENDAR_BENCH
   view.bench_display = display;
   lv_display_add_event_cb(display, bench_refresh_complete, LV_EVENT_REFR_READY, &view);
