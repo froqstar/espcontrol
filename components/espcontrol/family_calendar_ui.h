@@ -2,6 +2,7 @@
 
 // Native calendar surface, also used by the optional hardware preview.
 #include <new>
+#include <optional>
 
 #include "family_calendar_cache.h"
 #include "family_calendar_profiles.h"
@@ -33,7 +34,7 @@ struct MonthCell {
 
 struct View {
   CompactSnapshot *fixture{nullptr};
-  CompactEventCache *cache{nullptr};
+  std::optional<CompactEventCache> cache;
   Date today, date, return_date;
   Window window;
   CalendarView mode{CalendarView::DAY};
@@ -60,7 +61,8 @@ struct View {
   bool schedule_touch{false}, schedule_dragged{false};
   bool use_12h{false}, wide_week{false}, automatic_view{false}, diagnostics{false};
   bool time_valid{true}, monday{true}, filter_open{false};
-  char heading_text[96]{}, detail_text[MAX_TITLE_BYTES + 170 + MAX_PROFILES * (MAX_PROFILE_NAME_BYTES + 2)]{};
+  char heading_text[96]{}, read_status_text[160]{};
+  char detail_text[MAX_TITLE_BYTES + 170 + MAX_PROFILES * (MAX_PROFILE_NAME_BYTES + 2)]{};
   WeekDay week[7];
   MonthCell month[MAX_VIEW_DAYS];
   ScheduleDay schedule[MAX_SLICE_DAYS];
@@ -139,13 +141,21 @@ inline void retire(View &view) {
   if (view.overlay) lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.overlay, true);
 }
 
-inline void destroy(View *view) {
+inline CompactEventCache::Bank *destroy(View *view, bool retain_cache = false) {
+  CompactEventCache::Bank *saved = nullptr;
   if (view->overlay) lv_obj_del(view->overlay);
-  release(view->cache);
+  if (view->cache) {
+    const auto buffers = view->cache->storage();
+    release(buffers.incoming);
+    release(buffers.spare);
+    if (retain_cache && buffers.published->window.valid()) saved = buffers.published;
+    else release(buffers.published);
+  }
   release(view->fixture);
   const bool diagnostics = view->diagnostics;
   release(view);
   if (diagnostics) log_memory("closed");
+  return saved;
 }
 
 inline void close() {
@@ -204,16 +214,20 @@ inline ReadState coverage(const View &view, DateRange range, uint8_t step) {
       complete += !status.failed && !status.partial;
     }
   }
+  if (loaded && !ha_api_state_connected()) return ReadState::STALE;
   if (complete == expected) return ReadState::READY;
   if (view.slices_remaining) return ReadState::LOADING;
   if (!loaded) return ReadState::UNAVAILABLE;
   return failed == loaded ? ReadState::STALE : ReadState::PARTIAL;
 }
 
+inline DateRange visible_range(const View &view) {
+  return view.mode == CalendarView::DAY ? DateRange{view.date, 1} : view.window.range;
+}
+
 inline ReadState coverage(const View &view) {
   const auto step = view.cache && view.cache->window() == view.window ? view.window.days_per_slice : 1;
-  return view.mode == CalendarView::MONTH || view.mode == CalendarView::SCHEDULE ? coverage(view, view.window.range, step) :
-      coverage(view, {view.date, 1}, 1);
+  return coverage(view, visible_range(view), step);
 }
 
 template<typename Visit>
@@ -384,8 +398,27 @@ inline void render(View &view) {
     case ReadState::READY: break;
     case ReadState::LOADING: status = espcontrol_i18n("Loading"); break;
     case ReadState::PARTIAL: status = espcontrol_i18n("Partial calendar data"); break;
-    case ReadState::STALE: status = espcontrol_i18n("Calendar may be out of date"); break;
-    case ReadState::UNAVAILABLE: status = espcontrol_i18n("Calendar unavailable"); break;
+    case ReadState::STALE: {
+      status = espcontrol_i18n(ha_api_state_connected() ? "Calendar may be out of date" : "Offline");
+      const auto updated = view.cache->last_update(visible_range(view));
+      if (updated) {
+        char time[16];
+        format_time(time, sizeof(time), updated, view.use_12h);
+        const auto timestamp = static_cast<time_t>(updated);
+        std::tm local{};
+        if (localtime_r(&timestamp, &local)) {
+          const auto today = civil_fields(view.today);
+          if (today.year == local.tm_year + 1900 && today.month == local.tm_mon + 1 && today.day == local.tm_mday)
+            std::snprintf(view.read_status_text, sizeof(view.read_status_text), "%s\n%s %s", status, espcontrol_i18n("Last refresh"), time);
+          else
+            std::snprintf(view.read_status_text, sizeof(view.read_status_text), "%s\n%s %d %s %s", status, espcontrol_i18n("Last refresh"),
+                          local.tm_mday, calendar_month_name(local.tm_mon + 1), time);
+          status = view.read_status_text;
+        }
+      }
+      break;
+    }
+    case ReadState::UNAVAILABLE: status = espcontrol_i18n(ha_api_state_connected() ? "Calendar unavailable" : "Offline · date not loaded"); break;
   }
   const bool grid_no_matches = filtering(view) && (month ?
       std::none_of(view.month, view.month + view.window.range.days, [](const MonthCell &cell) { return cell.total; }) :
@@ -1215,7 +1248,7 @@ inline bool configure_sources(View &view, std::string_view list, char delimiter)
   return true;
 }
 
-inline bool initialize(View &view, bool fixture) {
+inline bool initialize(View &view, bool fixture, CompactEventCache::Bank **warm = nullptr) {
   auto *display = lv_disp_get_default();
   if (active() || !display || !view.font) return false;
   view.overlay = lv_obj_create(lv_layer_top());
@@ -1228,8 +1261,17 @@ inline bool initialize(View &view, bool fixture) {
   if (view.automatic_view && view.wide_week) view.mode = CalendarView::WEEK;
   if (view.mode == CalendarView::SCHEDULE) center_schedule(view);
   if (view.source_count) {
-    view.cache = allocate<CompactEventCache>();
-    if (!view.cache) return false;
+    const bool reuse = warm && *warm;
+    auto *published = reuse ? *warm : allocate<CompactEventCache::Bank>();
+    auto *spare = published ? allocate<CompactEventCache::Bank>() : nullptr;
+    auto *incoming = spare ? allocate<CompactEventCache::Incoming>() : nullptr;
+    if (!incoming) {
+      release(spare);
+      if (!reuse) release(published);
+      return false;
+    }
+    view.cache.emplace(*published, *spare, *incoming);
+    if (reuse) *warm = nullptr;
   } else if (fixture) {
     view.fixture = allocate<CompactSnapshot>();
     if (!view.fixture) return false;
@@ -1257,7 +1299,10 @@ inline void open(Date today, const lv_font_t *font, bool use_12h, const char *so
   view.font = font;
   view.use_12h = use_12h;
   view.diagnostics = true;
-  if (!initialize(view, true)) return destroy(storage);
+  if (!initialize(view, true)) {
+    destroy(storage);
+    return;
+  }
   control_modal_set_active(ControlModalKind::FAMILY_CALENDAR, view.overlay, close,
                            ControlModalDismissPolicy::DISMISS);
   log_memory("open");

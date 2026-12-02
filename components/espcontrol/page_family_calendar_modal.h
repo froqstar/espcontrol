@@ -14,7 +14,28 @@ class PageFamilyCalendarModal final : public PageModalPort {
   using OriginValid = bool (*)(void *, PageBindingToken);
   PageFamilyCalendarModal(PageFamilyCalendarStyle style, void *owner, OriginValid valid)
       : style_(style), owner_(owner), valid_(valid) {}
+  ~PageFamilyCalendarModal() override { clear_cache(); }
   void install(PageModalRuntime &runtime) { runtime_ = &runtime; }
+
+  void clear_cache() {
+    family_calendar::ui::release(warm_);
+    warm_ = nullptr;
+    cached_card_ = {};
+    retain_cache_ = false;
+  }
+
+  void configuration_changed(uint32_t generation) {
+    if ((warm_ && cached_card_.generation != generation) ||
+        (view_ && token_.configuration != generation)) clear_cache();
+  }
+
+  void maintain_cache() {
+    if (!warm_) return;
+    const uint32_t now = lv_tick_get();
+    if (now - cache_checked_at_ < 1000) return;
+    cache_checked_at_ = now;
+    if (cache_under_pressure()) clear_cache();
+  }
 
   bool valid_origin(PageBindingToken token) const override {
     return valid_ && valid_(owner_, token);
@@ -34,6 +55,8 @@ class PageFamilyCalendarModal final : public PageModalPort {
   void *create(const PageStore &store, ConfigurationHandle card, PageModalToken token) override {
     if (view_ || family_calendar::ui::active() || kind(store, card) != token.kind || !style_.font ||
         !ha_internal_heap_available("family calendar")) return nullptr;
+    if (warm_ && (cached_card_.generation != card.generation || cached_card_.index != card.index || cache_under_pressure()))
+      clear_cache();
     const auto *font = style_.font(style_.owner, token);
     if (!font) return nullptr;
     const auto *row = store.card(card);
@@ -72,6 +95,7 @@ class PageFamilyCalendarModal final : public PageModalPort {
     view->date = view->today;
     view_ = view;
     token_ = token;
+    retain_cache_ = false;
     return view;
   }
 
@@ -79,7 +103,7 @@ class PageFamilyCalendarModal final : public PageModalPort {
     if (context != view_ || token.opening != token_.opening) return false;
     last_check_ = lv_tick_get();
     connection_ = ha_read_coordinator().connection_generation();
-    return family_calendar::ui::initialize(*view_, false);
+    return family_calendar::ui::initialize(*view_, false, &warm_);
   }
   bool visible(void *context) const override {
     return context == view_ && view_ && view_->overlay &&
@@ -113,14 +137,31 @@ class PageFamilyCalendarModal final : public PageModalPort {
       family_calendar::ui::update_schedule_clock(*view_, family_calendar::local_minute(std::time(nullptr)));
   }
   ControlModalDismissPolicy dismiss_policy(void *) const override { return ControlModalDismissPolicy::DISMISS; }
-  void retire(void *, PageModalClose) override { family_calendar::ui::retire(*view_); }
+  void retire(void *, PageModalClose reason) override {
+    retain_cache_ = reason == PageModalClose::USER || reason == PageModalClose::SWITCH;
+    family_calendar::ui::retire(*view_);
+  }
   void destroy(void *) override {
-    family_calendar::ui::destroy(view_);
+    if (auto *saved = family_calendar::ui::destroy(view_, retain_cache_)) {
+      clear_cache();
+      warm_ = saved;
+      cached_card_ = {token_.configuration, token_.card};
+      cache_checked_at_ = lv_tick_get();
+      if (cache_under_pressure()) clear_cache();
+    }
     view_ = nullptr;
     token_ = {};
   }
 
  private:
+  using CacheBank = family_calendar::CompactEventCache::Bank;
+
+  static bool cache_under_pressure() {
+    constexpr auto memory = MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT;
+    return heap_caps_get_free_size(memory) < IMAGE_CARD_MEMORY_HEADROOM_BYTES + sizeof(CacheBank) ||
+        heap_caps_get_largest_free_block(memory) < sizeof(CacheBank);
+  }
+
   static bool local_today(family_calendar::Date &result) {
     const time_t now = std::time(nullptr);
     std::tm local{};
@@ -134,8 +175,11 @@ class PageFamilyCalendarModal final : public PageModalPort {
   OriginValid valid_;
   PageModalRuntime *runtime_{nullptr};
   family_calendar::ui::View *view_{nullptr};
+  CacheBank *warm_{nullptr};
+  ConfigurationHandle cached_card_{};
   PageModalToken token_{};
-  uint32_t last_check_{0}, connection_{0};
+  uint32_t last_check_{0}, connection_{0}, cache_checked_at_{0};
+  bool retain_cache_{false};
 };
 
 }  // namespace espcontrol::pages

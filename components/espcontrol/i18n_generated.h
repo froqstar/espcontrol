@@ -325,6 +325,8 @@ inline const char *espcontrol_i18n_cs(const char *text) {
   if (std::strcmp(text, "Unassigned") == 0) return "Nepřiřazeno";
   if (std::strcmp(text, "No matching events") == 0) return "Žádné odpovídající události";
   if (std::strcmp(text, "Read-only") == 0) return "Jen pro čtení";
+  if (std::strcmp(text, "Last refresh") == 0) return "Poslední obnovení";
+  if (std::strcmp(text, "Offline · date not loaded") == 0) return "Offline · datum nenačteno";
   if (std::strcmp(text, "All day") == 0) return "Celý den";
   if (std::strcmp(text, "No events") == 0) return "Žádné události";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Neúplná data kalendáře";
@@ -638,6 +640,8 @@ inline const char *espcontrol_i18n_da(const char *text) {
   if (std::strcmp(text, "Unassigned") == 0) return "Ikke tildelt";
   if (std::strcmp(text, "No matching events") == 0) return "Ingen matchende begivenheder";
   if (std::strcmp(text, "Read-only") == 0) return "Skrivebeskyttet";
+  if (std::strcmp(text, "Last refresh") == 0) return "Senest opdateret";
+  if (std::strcmp(text, "Offline · date not loaded") == 0) return "Offline · dato ikke indlæst";
   if (std::strcmp(text, "All day") == 0) return "Hele dagen";
   if (std::strcmp(text, "No events") == 0) return "Ingen begivenheder";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Ufuldstændige kalenderdata";
@@ -947,6 +951,8 @@ inline const char *espcontrol_i18n_de(const char *text) {
   if (std::strcmp(text, "Unassigned") == 0) return "Nicht zugeordnet";
   if (std::strcmp(text, "No matching events") == 0) return "Keine passenden Termine";
   if (std::strcmp(text, "Read-only") == 0) return "Schreibgeschützt";
+  if (std::strcmp(text, "Last refresh") == 0) return "Zuletzt aktualisiert";
+  if (std::strcmp(text, "Offline · date not loaded") == 0) return "Offline · Datum nicht geladen";
   if (std::strcmp(text, "All day") == 0) return "Ganztägig";
   if (std::strcmp(text, "No events") == 0) return "Keine Termine";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Unvollständige Kalenderdaten";
@@ -1266,6 +1272,9 @@ inline const char *espcontrol_i18n_es(const char *text) {
   if (std::strcmp(text, "Unassigned") == 0) return "Sin asignar";
   if (std::strcmp(text, "No matching events") == 0) return "No hay eventos coincidentes";
   if (std::strcmp(text, "Read-only") == 0) return "Solo lectura";
+  if (std::strcmp(text, "Offline") == 0) return "Sin conexión";
+  if (std::strcmp(text, "Last refresh") == 0) return "Última actualización";
+  if (std::strcmp(text, "Offline · date not loaded") == 0) return "Sin conexión · fecha no cargada";
   if (std::strcmp(text, "All day") == 0) return "Todo el día";
   if (std::strcmp(text, "No events") == 0) return "Sin eventos";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Datos de calendario incompletos";
@@ -1588,6 +1597,9 @@ inline const char *espcontrol_i18n_fi(const char *text) {
   if (std::strcmp(text, "Unassigned") == 0) return "Määrittämätön";
   if (std::strcmp(text, "No matching events") == 0) return "Ei vastaavia tapahtumia";
   if (std::strcmp(text, "Read-only") == 0) return "Vain luku";
+  if (std::strcmp(text, "Offline") == 0) return "Ei yhteyttä";
+  if (std::strcmp(text, "Last refresh") == 0) return "Päivitetty viimeksi";
+  if (std::strcmp(text, "Offline · date not loaded") == 0) return "Ei yhteyttä · päivää ei ladattu";
   if (std::strcmp(text, "All day") == 0) return "Koko päivä";
   if (std::strcmp(text, "No events") == 0) return "Ei tapahtumia";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Kalenteritiedot puutteelliset";
@@ -1900,6 +1912,9 @@ inline const char *espcontrol_i18n_fr(const char *text) {
   if (std::strcmp(text, "Unassigned") == 0) return "Non attribué";
   if (std::strcmp(text, "No matching events") == 0) return "Aucun événement correspondant";
   if (std::strcmp(text, "Read-only") == 0) return "Lecture seule";
+  if (std::strcmp(text, "Offline") == 0) return "Hors ligne";
+  if (std::strcmp(text, "Last refresh") == 0) return "Dernière actualisation";
+  if (std::strcmp(text, "Offline · date not loaded") == 0) return "Hors ligne · date non chargée";
   if (std::strcmp(text, "All day") == 0) return "Toute la journée";
   if (std::strcmp(text, "No events") == 0) return "Aucun événement";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Données du calendrier incomplètes";
@@ -2225,6 +2240,9 @@ inline const char *espcontrol_i18n_he(const char *text) {
   if (std::strcmp(text, "Unassigned") == 0) return "ללא שיוך";
   if (std::strcmp(text, "No matching events") == 0) return "אין אירועים תואמים";
   if (std::strcmp(text, "Read-only") == 0) return "קריאה בלבד";
+  if (std::strcmp(text, "Offline") == 0) return "לא מקוון";
+  if (std::strcmp(text, "Last refresh") == 0) return "רענון אחרון";
+  if (std::strcmp(text, "Offline · date not loaded") == 0) return "לא מקוון · התאריך לא נטען";
   if (std::strcmp(text, "All day") == 0) return "כל היום";
   if (std::strcmp(text, "No events") == 0) return "אין אירועים";
   if (std::strcmp(text, "Partial calendar data") == 0) return "נתוני לוח שנה חלקיים";
@@ -2548,6 +2566,8 @@ inline const char *espcontrol_i18n_hu(const char *text) {
   if (std::strcmp(text, "Unassigned") == 0) return "Nincs hozzárendelve";
   if (std::strcmp(text, "No matching events") == 0) return "Nincs találat";
   if (std::strcmp(text, "Read-only") == 0) return "Csak olvasható";
+  if (std::strcmp(text, "Last refresh") == 0) return "Utolsó frissítés";
+  if (std::strcmp(text, "Offline · date not loaded") == 0) return "Offline · a dátum nem töltődött be";
   if (std::strcmp(text, "All day") == 0) return "Egész nap";
   if (std::strcmp(text, "No events") == 0) return "Nincsenek események";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Hiányos naptáradatok";
@@ -2863,6 +2883,8 @@ inline const char *espcontrol_i18n_it(const char *text) {
   if (std::strcmp(text, "Unassigned") == 0) return "Non assegnato";
   if (std::strcmp(text, "No matching events") == 0) return "Nessun evento corrispondente";
   if (std::strcmp(text, "Read-only") == 0) return "Sola lettura";
+  if (std::strcmp(text, "Last refresh") == 0) return "Ultimo aggiornamento";
+  if (std::strcmp(text, "Offline · date not loaded") == 0) return "Offline · data non caricata";
   if (std::strcmp(text, "All day") == 0) return "Tutto il giorno";
   if (std::strcmp(text, "No events") == 0) return "Nessun evento";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Dati del calendario incompleti";
@@ -3179,6 +3201,9 @@ inline const char *espcontrol_i18n_nb(const char *text) {
   if (std::strcmp(text, "Unassigned") == 0) return "Ikke tildelt";
   if (std::strcmp(text, "No matching events") == 0) return "Ingen treff";
   if (std::strcmp(text, "Read-only") == 0) return "Skrivebeskyttet";
+  if (std::strcmp(text, "Offline") == 0) return "Frakoblet";
+  if (std::strcmp(text, "Last refresh") == 0) return "Sist oppdatert";
+  if (std::strcmp(text, "Offline · date not loaded") == 0) return "Frakoblet · dato ikke lastet";
   if (std::strcmp(text, "All day") == 0) return "Hele dagen";
   if (std::strcmp(text, "No events") == 0) return "Ingen hendelser";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Ufullstendige kalenderdata";
@@ -3492,6 +3517,8 @@ inline const char *espcontrol_i18n_nl(const char *text) {
   if (std::strcmp(text, "Unassigned") == 0) return "Niet toegewezen";
   if (std::strcmp(text, "No matching events") == 0) return "Geen passende afspraken";
   if (std::strcmp(text, "Read-only") == 0) return "Alleen-lezen";
+  if (std::strcmp(text, "Last refresh") == 0) return "Laatst vernieuwd";
+  if (std::strcmp(text, "Offline · date not loaded") == 0) return "Offline · datum niet geladen";
   if (std::strcmp(text, "All day") == 0) return "Hele dag";
   if (std::strcmp(text, "No events") == 0) return "Geen afspraken";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Onvolledige agendagegevens";
@@ -3810,6 +3837,8 @@ inline const char *espcontrol_i18n_pl(const char *text) {
   if (std::strcmp(text, "Unassigned") == 0) return "Nieprzypisane";
   if (std::strcmp(text, "No matching events") == 0) return "Brak pasujących wydarzeń";
   if (std::strcmp(text, "Read-only") == 0) return "Tylko do odczytu";
+  if (std::strcmp(text, "Last refresh") == 0) return "Ostatnie odświeżenie";
+  if (std::strcmp(text, "Offline · date not loaded") == 0) return "Offline · nie wczytano daty";
   if (std::strcmp(text, "All day") == 0) return "Cały dzień";
   if (std::strcmp(text, "No events") == 0) return "Brak wydarzeń";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Niepełne dane kalendarza";
@@ -4129,6 +4158,9 @@ inline const char *espcontrol_i18n_pt_br(const char *text) {
   if (std::strcmp(text, "Unassigned") == 0) return "Não atribuído";
   if (std::strcmp(text, "No matching events") == 0) return "Nenhum evento correspondente";
   if (std::strcmp(text, "Read-only") == 0) return "Somente leitura";
+  if (std::strcmp(text, "Offline") == 0) return "Off-line";
+  if (std::strcmp(text, "Last refresh") == 0) return "Última atualização";
+  if (std::strcmp(text, "Offline · date not loaded") == 0) return "Off-line · data não carregada";
   if (std::strcmp(text, "All day") == 0) return "Dia inteiro";
   if (std::strcmp(text, "No events") == 0) return "Sem eventos";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Dados do calendário incompletos";
@@ -4449,6 +4481,8 @@ inline const char *espcontrol_i18n_pt(const char *text) {
   if (std::strcmp(text, "Unassigned") == 0) return "Não atribuído";
   if (std::strcmp(text, "No matching events") == 0) return "Nenhum evento correspondente";
   if (std::strcmp(text, "Read-only") == 0) return "Só de leitura";
+  if (std::strcmp(text, "Last refresh") == 0) return "Última atualização";
+  if (std::strcmp(text, "Offline · date not loaded") == 0) return "Offline · data não carregada";
   if (std::strcmp(text, "All day") == 0) return "Dia inteiro";
   if (std::strcmp(text, "No events") == 0) return "Sem eventos";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Dados do calendário incompletos";
@@ -4771,6 +4805,8 @@ inline const char *espcontrol_i18n_ro(const char *text) {
   if (std::strcmp(text, "Unassigned") == 0) return "Neatribuit";
   if (std::strcmp(text, "No matching events") == 0) return "Niciun eveniment corespunzător";
   if (std::strcmp(text, "Read-only") == 0) return "Doar citire";
+  if (std::strcmp(text, "Last refresh") == 0) return "Ultima actualizare";
+  if (std::strcmp(text, "Offline · date not loaded") == 0) return "Offline · data nu a fost încărcată";
   if (std::strcmp(text, "All day") == 0) return "Toată ziua";
   if (std::strcmp(text, "No events") == 0) return "Niciun eveniment";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Date calendaristice incomplete";
@@ -5095,6 +5131,9 @@ inline const char *espcontrol_i18n_ru(const char *text) {
   if (std::strcmp(text, "Unassigned") == 0) return "Без профиля";
   if (std::strcmp(text, "No matching events") == 0) return "Нет подходящих событий";
   if (std::strcmp(text, "Read-only") == 0) return "Только чтение";
+  if (std::strcmp(text, "Offline") == 0) return "Нет связи";
+  if (std::strcmp(text, "Last refresh") == 0) return "Последнее обновление";
+  if (std::strcmp(text, "Offline · date not loaded") == 0) return "Нет связи · дата не загружена";
   if (std::strcmp(text, "All day") == 0) return "Весь день";
   if (std::strcmp(text, "No events") == 0) return "Нет событий";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Неполные данные календаря";
@@ -5415,6 +5454,8 @@ inline const char *espcontrol_i18n_sk(const char *text) {
   if (std::strcmp(text, "Unassigned") == 0) return "Nepriradené";
   if (std::strcmp(text, "No matching events") == 0) return "Žiadne zodpovedajúce udalosti";
   if (std::strcmp(text, "Read-only") == 0) return "Len na čítanie";
+  if (std::strcmp(text, "Last refresh") == 0) return "Posledné obnovenie";
+  if (std::strcmp(text, "Offline · date not loaded") == 0) return "Offline · dátum nie je načítaný";
   if (std::strcmp(text, "All day") == 0) return "Celý deň";
   if (std::strcmp(text, "No events") == 0) return "Žiadne udalosti";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Neúplné údaje kalendára";
@@ -5732,6 +5773,9 @@ inline const char *espcontrol_i18n_sl(const char *text) {
   if (std::strcmp(text, "Unassigned") == 0) return "Nedodeljeno";
   if (std::strcmp(text, "No matching events") == 0) return "Ni ustreznih dogodkov";
   if (std::strcmp(text, "Read-only") == 0) return "Samo za branje";
+  if (std::strcmp(text, "Offline") == 0) return "Brez povezave";
+  if (std::strcmp(text, "Last refresh") == 0) return "Zadnja osvežitev";
+  if (std::strcmp(text, "Offline · date not loaded") == 0) return "Brez povezave · datum ni naložen";
   if (std::strcmp(text, "All day") == 0) return "Ves dan";
   if (std::strcmp(text, "No events") == 0) return "Ni dogodkov";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Nepopolni podatki koledarja";
@@ -6048,6 +6092,8 @@ inline const char *espcontrol_i18n_sv(const char *text) {
   if (std::strcmp(text, "Unassigned") == 0) return "Ej tilldelad";
   if (std::strcmp(text, "No matching events") == 0) return "Inga matchande händelser";
   if (std::strcmp(text, "Read-only") == 0) return "Skrivskyddad";
+  if (std::strcmp(text, "Last refresh") == 0) return "Senaste uppdatering";
+  if (std::strcmp(text, "Offline · date not loaded") == 0) return "Offline · datum har inte lästs in";
   if (std::strcmp(text, "All day") == 0) return "Hela dagen";
   if (std::strcmp(text, "No events") == 0) return "Inga händelser";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Ofullständiga kalenderdata";
@@ -6371,6 +6417,9 @@ inline const char *espcontrol_i18n_tr(const char *text) {
   if (std::strcmp(text, "Unassigned") == 0) return "Atanmamış";
   if (std::strcmp(text, "No matching events") == 0) return "Eşleşen etkinlik yok";
   if (std::strcmp(text, "Read-only") == 0) return "Salt okunur";
+  if (std::strcmp(text, "Offline") == 0) return "Çevrimdışı";
+  if (std::strcmp(text, "Last refresh") == 0) return "Son yenileme";
+  if (std::strcmp(text, "Offline · date not loaded") == 0) return "Çevrimdışı · tarih yüklenmedi";
   if (std::strcmp(text, "All day") == 0) return "Tüm gün";
   if (std::strcmp(text, "No events") == 0) return "Etkinlik yok";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Takvim verileri eksik";
@@ -6696,6 +6745,9 @@ inline const char *espcontrol_i18n_uk(const char *text) {
   if (std::strcmp(text, "Unassigned") == 0) return "Без профілю";
   if (std::strcmp(text, "No matching events") == 0) return "Немає відповідних подій";
   if (std::strcmp(text, "Read-only") == 0) return "Лише читання";
+  if (std::strcmp(text, "Offline") == 0) return "Поза мережею";
+  if (std::strcmp(text, "Last refresh") == 0) return "Останнє оновлення";
+  if (std::strcmp(text, "Offline · date not loaded") == 0) return "Поза мережею · дату не завантажено";
   if (std::strcmp(text, "All day") == 0) return "Весь день";
   if (std::strcmp(text, "No events") == 0) return "Немає подій";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Неповні дані календаря";
@@ -7030,6 +7082,9 @@ inline const char *espcontrol_i18n_key_en(const char *key) {
   if (std::strcmp(key, "calendar_unassigned") == 0) return "Unassigned";
   if (std::strcmp(key, "calendar_filter_no_events") == 0) return "No matching events";
   if (std::strcmp(key, "calendar_read_only") == 0) return "Read-only";
+  if (std::strcmp(key, "calendar_offline") == 0) return "Offline";
+  if (std::strcmp(key, "calendar_last_refresh") == 0) return "Last refresh";
+  if (std::strcmp(key, "calendar_offline_date_unloaded") == 0) return "Offline · date not loaded";
   if (std::strcmp(key, "calendar_all_day") == 0) return "All day";
   if (std::strcmp(key, "calendar_no_events") == 0) return "No events";
   if (std::strcmp(key, "calendar_partial") == 0) return "Partial calendar data";
@@ -7358,6 +7413,8 @@ inline const char *espcontrol_i18n_key_cs(const char *key) {
   if (std::strcmp(key, "calendar_unassigned") == 0) return "Nepřiřazeno";
   if (std::strcmp(key, "calendar_filter_no_events") == 0) return "Žádné odpovídající události";
   if (std::strcmp(key, "calendar_read_only") == 0) return "Jen pro čtení";
+  if (std::strcmp(key, "calendar_last_refresh") == 0) return "Poslední obnovení";
+  if (std::strcmp(key, "calendar_offline_date_unloaded") == 0) return "Offline · datum nenačteno";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Celý den";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Žádné události";
   if (std::strcmp(key, "calendar_partial") == 0) return "Neúplná data kalendáře";
@@ -7677,6 +7734,8 @@ inline const char *espcontrol_i18n_key_da(const char *key) {
   if (std::strcmp(key, "calendar_unassigned") == 0) return "Ikke tildelt";
   if (std::strcmp(key, "calendar_filter_no_events") == 0) return "Ingen matchende begivenheder";
   if (std::strcmp(key, "calendar_read_only") == 0) return "Skrivebeskyttet";
+  if (std::strcmp(key, "calendar_last_refresh") == 0) return "Senest opdateret";
+  if (std::strcmp(key, "calendar_offline_date_unloaded") == 0) return "Offline · dato ikke indlæst";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Hele dagen";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Ingen begivenheder";
   if (std::strcmp(key, "calendar_partial") == 0) return "Ufuldstændige kalenderdata";
@@ -7992,6 +8051,8 @@ inline const char *espcontrol_i18n_key_de(const char *key) {
   if (std::strcmp(key, "calendar_unassigned") == 0) return "Nicht zugeordnet";
   if (std::strcmp(key, "calendar_filter_no_events") == 0) return "Keine passenden Termine";
   if (std::strcmp(key, "calendar_read_only") == 0) return "Schreibgeschützt";
+  if (std::strcmp(key, "calendar_last_refresh") == 0) return "Zuletzt aktualisiert";
+  if (std::strcmp(key, "calendar_offline_date_unloaded") == 0) return "Offline · Datum nicht geladen";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Ganztägig";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Keine Termine";
   if (std::strcmp(key, "calendar_partial") == 0) return "Unvollständige Kalenderdaten";
@@ -8318,6 +8379,9 @@ inline const char *espcontrol_i18n_key_es(const char *key) {
   if (std::strcmp(key, "calendar_unassigned") == 0) return "Sin asignar";
   if (std::strcmp(key, "calendar_filter_no_events") == 0) return "No hay eventos coincidentes";
   if (std::strcmp(key, "calendar_read_only") == 0) return "Solo lectura";
+  if (std::strcmp(key, "calendar_offline") == 0) return "Sin conexión";
+  if (std::strcmp(key, "calendar_last_refresh") == 0) return "Última actualización";
+  if (std::strcmp(key, "calendar_offline_date_unloaded") == 0) return "Sin conexión · fecha no cargada";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Todo el día";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Sin eventos";
   if (std::strcmp(key, "calendar_partial") == 0) return "Datos de calendario incompletos";
@@ -8648,6 +8712,9 @@ inline const char *espcontrol_i18n_key_fi(const char *key) {
   if (std::strcmp(key, "calendar_unassigned") == 0) return "Määrittämätön";
   if (std::strcmp(key, "calendar_filter_no_events") == 0) return "Ei vastaavia tapahtumia";
   if (std::strcmp(key, "calendar_read_only") == 0) return "Vain luku";
+  if (std::strcmp(key, "calendar_offline") == 0) return "Ei yhteyttä";
+  if (std::strcmp(key, "calendar_last_refresh") == 0) return "Päivitetty viimeksi";
+  if (std::strcmp(key, "calendar_offline_date_unloaded") == 0) return "Ei yhteyttä · päivää ei ladattu";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Koko päivä";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Ei tapahtumia";
   if (std::strcmp(key, "calendar_partial") == 0) return "Kalenteritiedot puutteelliset";
@@ -8967,6 +9034,9 @@ inline const char *espcontrol_i18n_key_fr(const char *key) {
   if (std::strcmp(key, "calendar_unassigned") == 0) return "Non attribué";
   if (std::strcmp(key, "calendar_filter_no_events") == 0) return "Aucun événement correspondant";
   if (std::strcmp(key, "calendar_read_only") == 0) return "Lecture seule";
+  if (std::strcmp(key, "calendar_offline") == 0) return "Hors ligne";
+  if (std::strcmp(key, "calendar_last_refresh") == 0) return "Dernière actualisation";
+  if (std::strcmp(key, "calendar_offline_date_unloaded") == 0) return "Hors ligne · date non chargée";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Toute la journée";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Aucun événement";
   if (std::strcmp(key, "calendar_partial") == 0) return "Données du calendrier incomplètes";
@@ -9300,6 +9370,9 @@ inline const char *espcontrol_i18n_key_he(const char *key) {
   if (std::strcmp(key, "calendar_unassigned") == 0) return "ללא שיוך";
   if (std::strcmp(key, "calendar_filter_no_events") == 0) return "אין אירועים תואמים";
   if (std::strcmp(key, "calendar_read_only") == 0) return "קריאה בלבד";
+  if (std::strcmp(key, "calendar_offline") == 0) return "לא מקוון";
+  if (std::strcmp(key, "calendar_last_refresh") == 0) return "רענון אחרון";
+  if (std::strcmp(key, "calendar_offline_date_unloaded") == 0) return "לא מקוון · התאריך לא נטען";
   if (std::strcmp(key, "calendar_all_day") == 0) return "כל היום";
   if (std::strcmp(key, "calendar_no_events") == 0) return "אין אירועים";
   if (std::strcmp(key, "calendar_partial") == 0) return "נתוני לוח שנה חלקיים";
@@ -9631,6 +9704,8 @@ inline const char *espcontrol_i18n_key_hu(const char *key) {
   if (std::strcmp(key, "calendar_unassigned") == 0) return "Nincs hozzárendelve";
   if (std::strcmp(key, "calendar_filter_no_events") == 0) return "Nincs találat";
   if (std::strcmp(key, "calendar_read_only") == 0) return "Csak olvasható";
+  if (std::strcmp(key, "calendar_last_refresh") == 0) return "Utolsó frissítés";
+  if (std::strcmp(key, "calendar_offline_date_unloaded") == 0) return "Offline · a dátum nem töltődött be";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Egész nap";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Nincsenek események";
   if (std::strcmp(key, "calendar_partial") == 0) return "Hiányos naptáradatok";
@@ -9953,6 +10028,8 @@ inline const char *espcontrol_i18n_key_it(const char *key) {
   if (std::strcmp(key, "calendar_unassigned") == 0) return "Non assegnato";
   if (std::strcmp(key, "calendar_filter_no_events") == 0) return "Nessun evento corrispondente";
   if (std::strcmp(key, "calendar_read_only") == 0) return "Sola lettura";
+  if (std::strcmp(key, "calendar_last_refresh") == 0) return "Ultimo aggiornamento";
+  if (std::strcmp(key, "calendar_offline_date_unloaded") == 0) return "Offline · data non caricata";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Tutto il giorno";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Nessun evento";
   if (std::strcmp(key, "calendar_partial") == 0) return "Dati del calendario incompleti";
@@ -10276,6 +10353,9 @@ inline const char *espcontrol_i18n_key_nb(const char *key) {
   if (std::strcmp(key, "calendar_unassigned") == 0) return "Ikke tildelt";
   if (std::strcmp(key, "calendar_filter_no_events") == 0) return "Ingen treff";
   if (std::strcmp(key, "calendar_read_only") == 0) return "Skrivebeskyttet";
+  if (std::strcmp(key, "calendar_offline") == 0) return "Frakoblet";
+  if (std::strcmp(key, "calendar_last_refresh") == 0) return "Sist oppdatert";
+  if (std::strcmp(key, "calendar_offline_date_unloaded") == 0) return "Frakoblet · dato ikke lastet";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Hele dagen";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Ingen hendelser";
   if (std::strcmp(key, "calendar_partial") == 0) return "Ufullstendige kalenderdata";
@@ -10593,6 +10673,8 @@ inline const char *espcontrol_i18n_key_nl(const char *key) {
   if (std::strcmp(key, "calendar_unassigned") == 0) return "Niet toegewezen";
   if (std::strcmp(key, "calendar_filter_no_events") == 0) return "Geen passende afspraken";
   if (std::strcmp(key, "calendar_read_only") == 0) return "Alleen-lezen";
+  if (std::strcmp(key, "calendar_last_refresh") == 0) return "Laatst vernieuwd";
+  if (std::strcmp(key, "calendar_offline_date_unloaded") == 0) return "Offline · datum niet geladen";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Hele dag";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Geen afspraken";
   if (std::strcmp(key, "calendar_partial") == 0) return "Onvolledige agendagegevens";
@@ -10919,6 +11001,8 @@ inline const char *espcontrol_i18n_key_pl(const char *key) {
   if (std::strcmp(key, "calendar_unassigned") == 0) return "Nieprzypisane";
   if (std::strcmp(key, "calendar_filter_no_events") == 0) return "Brak pasujących wydarzeń";
   if (std::strcmp(key, "calendar_read_only") == 0) return "Tylko do odczytu";
+  if (std::strcmp(key, "calendar_last_refresh") == 0) return "Ostatnie odświeżenie";
+  if (std::strcmp(key, "calendar_offline_date_unloaded") == 0) return "Offline · nie wczytano daty";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Cały dzień";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Brak wydarzeń";
   if (std::strcmp(key, "calendar_partial") == 0) return "Niepełne dane kalendarza";
@@ -11245,6 +11329,9 @@ inline const char *espcontrol_i18n_key_pt_br(const char *key) {
   if (std::strcmp(key, "calendar_unassigned") == 0) return "Não atribuído";
   if (std::strcmp(key, "calendar_filter_no_events") == 0) return "Nenhum evento correspondente";
   if (std::strcmp(key, "calendar_read_only") == 0) return "Somente leitura";
+  if (std::strcmp(key, "calendar_offline") == 0) return "Off-line";
+  if (std::strcmp(key, "calendar_last_refresh") == 0) return "Última atualização";
+  if (std::strcmp(key, "calendar_offline_date_unloaded") == 0) return "Off-line · data não carregada";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Dia inteiro";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Sem eventos";
   if (std::strcmp(key, "calendar_partial") == 0) return "Dados do calendário incompletos";
@@ -11572,6 +11659,8 @@ inline const char *espcontrol_i18n_key_pt(const char *key) {
   if (std::strcmp(key, "calendar_unassigned") == 0) return "Não atribuído";
   if (std::strcmp(key, "calendar_filter_no_events") == 0) return "Nenhum evento correspondente";
   if (std::strcmp(key, "calendar_read_only") == 0) return "Só de leitura";
+  if (std::strcmp(key, "calendar_last_refresh") == 0) return "Última atualização";
+  if (std::strcmp(key, "calendar_offline_date_unloaded") == 0) return "Offline · data não carregada";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Dia inteiro";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Sem eventos";
   if (std::strcmp(key, "calendar_partial") == 0) return "Dados do calendário incompletos";
@@ -11902,6 +11991,8 @@ inline const char *espcontrol_i18n_key_ro(const char *key) {
   if (std::strcmp(key, "calendar_unassigned") == 0) return "Neatribuit";
   if (std::strcmp(key, "calendar_filter_no_events") == 0) return "Niciun eveniment corespunzător";
   if (std::strcmp(key, "calendar_read_only") == 0) return "Doar citire";
+  if (std::strcmp(key, "calendar_last_refresh") == 0) return "Ultima actualizare";
+  if (std::strcmp(key, "calendar_offline_date_unloaded") == 0) return "Offline · data nu a fost încărcată";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Toată ziua";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Niciun eveniment";
   if (std::strcmp(key, "calendar_partial") == 0) return "Date calendaristice incomplete";
@@ -12234,6 +12325,9 @@ inline const char *espcontrol_i18n_key_ru(const char *key) {
   if (std::strcmp(key, "calendar_unassigned") == 0) return "Без профиля";
   if (std::strcmp(key, "calendar_filter_no_events") == 0) return "Нет подходящих событий";
   if (std::strcmp(key, "calendar_read_only") == 0) return "Только чтение";
+  if (std::strcmp(key, "calendar_offline") == 0) return "Нет связи";
+  if (std::strcmp(key, "calendar_last_refresh") == 0) return "Последнее обновление";
+  if (std::strcmp(key, "calendar_offline_date_unloaded") == 0) return "Нет связи · дата не загружена";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Весь день";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Нет событий";
   if (std::strcmp(key, "calendar_partial") == 0) return "Неполные данные календаря";
@@ -12562,6 +12656,8 @@ inline const char *espcontrol_i18n_key_sk(const char *key) {
   if (std::strcmp(key, "calendar_unassigned") == 0) return "Nepriradené";
   if (std::strcmp(key, "calendar_filter_no_events") == 0) return "Žiadne zodpovedajúce udalosti";
   if (std::strcmp(key, "calendar_read_only") == 0) return "Len na čítanie";
+  if (std::strcmp(key, "calendar_last_refresh") == 0) return "Posledné obnovenie";
+  if (std::strcmp(key, "calendar_offline_date_unloaded") == 0) return "Offline · dátum nie je načítaný";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Celý deň";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Žiadne udalosti";
   if (std::strcmp(key, "calendar_partial") == 0) return "Neúplné údaje kalendára";
@@ -12887,6 +12983,9 @@ inline const char *espcontrol_i18n_key_sl(const char *key) {
   if (std::strcmp(key, "calendar_unassigned") == 0) return "Nedodeljeno";
   if (std::strcmp(key, "calendar_filter_no_events") == 0) return "Ni ustreznih dogodkov";
   if (std::strcmp(key, "calendar_read_only") == 0) return "Samo za branje";
+  if (std::strcmp(key, "calendar_offline") == 0) return "Brez povezave";
+  if (std::strcmp(key, "calendar_last_refresh") == 0) return "Zadnja osvežitev";
+  if (std::strcmp(key, "calendar_offline_date_unloaded") == 0) return "Brez povezave · datum ni naložen";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Ves dan";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Ni dogodkov";
   if (std::strcmp(key, "calendar_partial") == 0) return "Nepopolni podatki koledarja";
@@ -13209,6 +13308,8 @@ inline const char *espcontrol_i18n_key_sv(const char *key) {
   if (std::strcmp(key, "calendar_unassigned") == 0) return "Ej tilldelad";
   if (std::strcmp(key, "calendar_filter_no_events") == 0) return "Inga matchande händelser";
   if (std::strcmp(key, "calendar_read_only") == 0) return "Skrivskyddad";
+  if (std::strcmp(key, "calendar_last_refresh") == 0) return "Senaste uppdatering";
+  if (std::strcmp(key, "calendar_offline_date_unloaded") == 0) return "Offline · datum har inte lästs in";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Hela dagen";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Inga händelser";
   if (std::strcmp(key, "calendar_partial") == 0) return "Ofullständiga kalenderdata";
@@ -13540,6 +13641,9 @@ inline const char *espcontrol_i18n_key_tr(const char *key) {
   if (std::strcmp(key, "calendar_unassigned") == 0) return "Atanmamış";
   if (std::strcmp(key, "calendar_filter_no_events") == 0) return "Eşleşen etkinlik yok";
   if (std::strcmp(key, "calendar_read_only") == 0) return "Salt okunur";
+  if (std::strcmp(key, "calendar_offline") == 0) return "Çevrimdışı";
+  if (std::strcmp(key, "calendar_last_refresh") == 0) return "Son yenileme";
+  if (std::strcmp(key, "calendar_offline_date_unloaded") == 0) return "Çevrimdışı · tarih yüklenmedi";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Tüm gün";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Etkinlik yok";
   if (std::strcmp(key, "calendar_partial") == 0) return "Takvim verileri eksik";
@@ -13873,6 +13977,9 @@ inline const char *espcontrol_i18n_key_uk(const char *key) {
   if (std::strcmp(key, "calendar_unassigned") == 0) return "Без профілю";
   if (std::strcmp(key, "calendar_filter_no_events") == 0) return "Немає відповідних подій";
   if (std::strcmp(key, "calendar_read_only") == 0) return "Лише читання";
+  if (std::strcmp(key, "calendar_offline") == 0) return "Поза мережею";
+  if (std::strcmp(key, "calendar_last_refresh") == 0) return "Останнє оновлення";
+  if (std::strcmp(key, "calendar_offline_date_unloaded") == 0) return "Поза мережею · дату не завантажено";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Весь день";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Немає подій";
   if (std::strcmp(key, "calendar_partial") == 0) return "Неповні дані календаря";

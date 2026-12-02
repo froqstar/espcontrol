@@ -156,6 +156,7 @@ class PageNativeModalBank final : public PageRuntimeResources {
   void activate_prepared(const PageStore& store) override {
     if (!prepared_ || stopped_) return;
     // Retire demanded contexts before their command or shared-state storage.
+    calendar_.configuration_changed(store.generation());
     runtime_.activate_prepared(store);
     confirmation_.activate_prepared(store);
     alarm_commands_.activate_prepared(store);
@@ -164,6 +165,7 @@ class PageNativeModalBank final : public PageRuntimeResources {
   }
   void retire_active() override {
     runtime_.retire_active();
+    calendar_.clear_cache();
     confirmation_.retire_active();
     alarm_commands_.retire_active();
     guest_.retire();
@@ -182,6 +184,8 @@ class PageNativeModalBank final : public PageRuntimeResources {
     if (!stopped_) alarm_commands_.loop();
     if (!stopped_) guest_.loop();
     runtime_.loop();
+    if (stopped_) calendar_.clear_cache();
+    else calendar_.maintain_cache();
     running_ = false;
   }
   void stop() {

@@ -173,9 +173,17 @@ static size_t visible(const Cache &cache, Date date, ProfileFilter filter = {}) 
   return cache.day_rows(local_day(date), filter, 0, 0, [](size_t, const Event &, const char *) {});
 }
 
+template<typename Snapshot>
+struct CacheTestStorage {
+  using Cache = EventRangeCache<Snapshot>;
+  typename Cache::Bank first, second;
+  typename Cache::Incoming scratch;
+  Cache cache{first, second, scratch};
+};
+
 static void range_cache_refresh() {
-  using Cache = EventRangeCache<EventSnapshot<6, 180>>;
-  Cache cache;
+  CacheTestStorage<EventSnapshot<6, 180>> storage;
+  auto &cache = storage.cache;
   const auto first_day = civil_date(2026, 11, 30);
   const Date second_day{first_day.day + 1};
   const auto window = view_window(first_day, CalendarView::DAY, true);
@@ -221,7 +229,8 @@ static void range_cache_refresh() {
 }
 
 static void capacity_reports_partial() {
-  EventRangeCache<EventSnapshot<2, 25>> cache;
+  CacheTestStorage<EventSnapshot<2, 25>> storage;
+  auto &cache = storage.cache;
   const Date date = civil_date(2026, 11, 30);
   const auto window = view_window(date, CalendarView::DAY, true);
   constexpr auto events = "FC1C\n2026-11-30|2026-12-01|-|Exercise\n"
@@ -233,7 +242,8 @@ static void capacity_reports_partial() {
 }
 
 static void month_range_cache() {
-  EventRangeCache<EventSnapshot<8, 250>> cache;
+  CacheTestStorage<EventSnapshot<8, 250>> storage;
+  auto &cache = storage.cache;
   const auto month = view_window(civil_date(2026, 12, 31), CalendarView::MONTH, true);
   const auto sunday = civil_date(2026, 12, 27);
   const auto monday = civil_date(2026, 12, 28);
@@ -291,7 +301,8 @@ static void profile_assignments() {
   assert(profiles.sources[0] == 1 && profiles.sources[1] == 3 && profiles.sources[2] == 0 && profiles.sources[3] == 3);
   assert(profiles.first(2) == &profiles.entries[1]);
 
-  EventRangeCache<EventSnapshot<8, 200>> cache;
+  CacheTestStorage<EventSnapshot<8, 200>> storage;
+  auto &cache = storage.cache;
   const auto date = civil_date(2026, 12, 2);
   const auto window = view_window(date, CalendarView::DAY, true);
   const auto slice = window.slice_for(date);
@@ -313,6 +324,32 @@ static void profile_assignments() {
   assert(profiles.sources[0] == 0);
 }
 
+static void retained_calendar_bank() {
+  using Cache = EventRangeCache<EventSnapshot<6, 180>>;
+  Cache::Bank cached;
+  const auto date = civil_date(2026, 12, 2);
+  const auto window = view_window(date, CalendarView::DAY, true);
+  const auto slice = window.slice_for(date);
+  {
+    Cache::Bank empty;
+    Cache::Incoming scratch;
+    Cache open(empty, cached, scratch);
+    assert(open.accept(window, slice, 0, 1, "FC1C\n2026-12-02|2026-12-03|-|Family event\n.", 42) == Coverage::COMPLETE);
+    assert(open.storage().published == &cached);
+  }
+  Cache::Bank spare;
+  Cache::Incoming scratch;
+  Cache reopened(cached, spare, scratch);
+  assert(visible(reopened, date, {1, false}) == 1);
+  const Date following{date.day + 1};
+  assert(reopened.last_update({date, 1}) == 42 && reopened.last_update({following, 1}) == 0);
+  assert(reopened.accept(window, slice, 0, 1, "FC1C\nmalformed\n.", 44) == Coverage::MALFORMED);
+  assert(reopened.storage().published == &cached && reopened.last_update({date, 1}) == 42);
+  assert(reopened.accept(window, slice, 0, 1, "FC1C\n.", 45) == Coverage::COMPLETE);
+  assert(reopened.storage().published == &spare && reopened.last_update({date, 1}) == 45);
+  assert(visible(reopened, date) == 0);
+}
+
 int main() {
   civil_dates_and_instants();
   local_days();
@@ -324,4 +361,5 @@ int main() {
   month_range_cache();
   schedule_timeline();
   profile_assignments();
+  retained_calendar_bank();
 }

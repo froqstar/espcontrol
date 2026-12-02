@@ -14,54 +14,82 @@ struct SliceStatus {
   bool seen{false}, partial{false}, failed{false};
 };
 
-// One selected window with two fixed snapshots in external memory. Rebuilds
-// only touch the spare bank. A malformed or interrupted result cannot replace
-// the published data.
+// The owner can retain the published bank and release the working buffers when
+// the calendar closes. An interrupted result cannot replace the published data.
 template<typename Snapshot>
 class EventRangeCache {
  public:
-  const Snapshot &snapshot() const { return banks_[active_]; }
-  Window window() const { return window_; }
+  struct Bank {
+    Snapshot events;
+    std::array<std::array<SliceStatus, MAX_SOURCES>, MAX_SLICES> coverage{};
+    Window window{};
+  };
+  using Incoming = EventSnapshot<MAX_RESPONSE_EVENTS, MAX_RESPONSE_BYTES>;
+  struct Storage {
+    Bank *published, *spare;
+    Incoming *incoming;
+  };
+
+  EventRangeCache(Bank &published, Bank &spare, Incoming &incoming) : storage_{&published, &spare, &incoming} {}
+  EventRangeCache(const EventRangeCache &) = delete;
+  EventRangeCache &operator=(const EventRangeCache &) = delete;
+
+  Storage storage() const { return storage_; }
+  const Snapshot &snapshot() const { return storage_.published->events; }
+  Window window() const { return storage_.published->window; }
 
   template<typename Visit>
   size_t day_rows(LocalDay day, ProfileFilter filter, size_t offset, size_t limit, Visit visit) const {
-    const auto slice = window_.slice_for(day.date);
+    const auto slice = window().slice_for(day.date);
     return slice == MAX_SLICES ? 0 : snapshot().day_rows(day, filter, offset, limit, visit, 1u << slice);
   }
 
   SliceStatus status(Date date, uint8_t source) const {
-    const auto slice = window_.slice_for(date);
-    return slice == MAX_SLICES || source >= MAX_SOURCES ? SliceStatus{} : coverage_[slice][source];
+    const auto slice = window().slice_for(date);
+    return slice == MAX_SLICES || source >= MAX_SOURCES ? SliceStatus{} : storage_.published->coverage[slice][source];
+  }
+
+  int64_t last_update(DateRange visible) const {
+    int64_t updated = 0;
+    for (uint8_t slice = 0; slice < window().slice_count(); ++slice) {
+      const auto range = window().slice(slice);
+      if (range.first.day >= visible.end().day || visible.first.day >= range.end().day) continue;
+      for (const auto &source : storage_.published->coverage[slice])
+        if (source.seen) updated = std::max(updated, source.updated);
+    }
+    return updated;
   }
 
   void mark_failure(Window window, uint8_t slice, uint8_t source) {
-    if (window == window_ && slice < window.slice_count() && source < MAX_SOURCES) {
-      coverage_[slice][source].failed = true;
+    if (window == this->window() && slice < window.slice_count() && source < MAX_SOURCES) {
+      storage_.published->coverage[slice][source].failed = true;
     }
   }
 
   Coverage accept(Window window, uint8_t slice, uint8_t source, uint8_t profiles,
                   std::string_view payload, int64_t updated) {
     if (!window.valid() || slice >= window.slice_count() || source >= MAX_SOURCES) return Coverage::MALFORMED;
-    incoming_.clear();
-    auto result = decode_response(payload, source, profiles, incoming_);
+    auto &incoming = *storage_.incoming;
+    incoming.clear();
+    auto result = decode_response(payload, source, profiles, incoming);
     if (result == Coverage::MALFORMED) {
       mark_failure(window, slice, source);
       return result;
     }
 
-    const bool same_window = window == window_;
+    const bool same_window = window == this->window();
     const auto membership = static_cast<uint8_t>(1u << slice);
-    auto &candidate = banks_[!active_];
-    candidate.clear();
-    if (same_window) copy_retained(candidate, source, membership, result == Coverage::COMPLETE);
-    if (!merge_incoming(candidate, membership)) result = Coverage::PARTIAL;
-    candidate.sort();
+    auto &candidate = *storage_.spare;
+    candidate.events.clear();
+    if (same_window) copy_retained(candidate.events, source, membership, result == Coverage::COMPLETE);
+    if (!merge_incoming(candidate.events, membership, incoming)) result = Coverage::PARTIAL;
+    candidate.events.sort();
 
-    if (!same_window) coverage_ = {};
-    coverage_[slice][source] = {updated, true, result == Coverage::PARTIAL, false};
-    window_ = window;
-    active_ = !active_;
+    if (same_window) candidate.coverage = storage_.published->coverage;
+    else candidate.coverage = {};
+    candidate.coverage[slice][source] = {updated, true, result == Coverage::PARTIAL, false};
+    candidate.window = window;
+    std::swap(storage_.published, storage_.spare);
     return result;
   }
 
@@ -75,15 +103,15 @@ class EventRangeCache {
     }
   }
 
-  bool merge_incoming(Snapshot &candidate, uint8_t membership) const {
+  static bool merge_incoming(Snapshot &candidate, uint8_t membership, const Incoming &incoming) {
     // Mark each matched row once per response. If two source events have the
     // same time and visible title they still occupy two rows. A multi-day row
     // returned by adjacent slices is shown once with multiple membership bits.
     std::bitset<Snapshot::CAPACITY> matched;
     bool complete = true;
-    for (size_t index = 0; index < incoming_.count(); ++index) {
-      auto event = incoming_.event(index);
-      const char *title = incoming_.title(event);
+    for (size_t index = 0; index < incoming.count(); ++index) {
+      auto event = incoming.event(index);
+      const char *title = incoming.title(event);
       size_t match = 0;
       for (; match < candidate.count(); ++match) {
         auto &cached = candidate.event(match);
@@ -106,16 +134,13 @@ class EventRangeCache {
     return complete;
   }
 
-  Snapshot banks_[2];
-  EventSnapshot<MAX_RESPONSE_EVENTS, MAX_RESPONSE_BYTES> incoming_;
-  std::array<std::array<SliceStatus, MAX_SOURCES>, MAX_SLICES> coverage_{};
-  Window window_{};
-  bool active_{false};
+  Storage storage_;
 };
 
 using CompactEventCache = EventRangeCache<CompactSnapshot>;
 using StandardEventCache = EventRangeCache<StandardSnapshot>;
-static_assert(sizeof(CompactEventCache) < 36 * 1024);
-static_assert(sizeof(StandardEventCache) < 48 * 1024);
+static_assert(sizeof(CompactEventCache::Bank) < 16 * 1024);
+static_assert(2 * sizeof(CompactEventCache::Bank) + sizeof(CompactEventCache::Incoming) < 37 * 1024);
+static_assert(2 * sizeof(StandardEventCache::Bank) + sizeof(StandardEventCache::Incoming) < 48 * 1024);
 
 }  // namespace espcontrol::family_calendar

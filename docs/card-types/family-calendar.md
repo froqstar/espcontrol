@@ -32,4 +32,4 @@ In Month view, tap any date to open its Day agenda, then use **Back** to return 
 
 In Schedule, swipe up or down the time grid to browse hours. Switch between one-hour and half-hour lines to change the scale. The arrows move by the number of days on screen, and **Today** brings the current time into view. Tap a day heading or a crowded column marker to see the Day agenda. Use **Maximum days in Schedule** to show fewer columns on wider screens. Compact screens show one day.
 
-If Home Assistant goes offline, the open calendar can still show events it has already loaded for the current range. The panel flags stale or partial data. Add or change events in Home Assistant or the calendar provider's app.
+If Home Assistant goes offline, the panel can show the last loaded range and its refresh time, including after you close and reopen the same card. A date outside that range shows that it hasn't loaded. The panel keeps one calendar range in memory and clears it when the dashboard configuration changes or the device needs the memory. Add or change events in Home Assistant or the calendar provider's app.
