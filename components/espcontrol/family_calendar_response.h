@@ -19,7 +19,11 @@ inline constexpr char RESPONSE_TEMPLATE[] = R"jinja(
 {%- if sources | count != 1 or sources[0].events is not defined -%}
 FC1E
 {%- else -%}
-{%- set events = sources[0].events -%}
+{%- set all_events = sources[0].events -%}
+{%- set events = all_events[offset:offset + 33] if offset is defined else all_events -%}
+{%- if offset is defined -%}
+  {{- 'FCP1 ' ~ ((all_events | to_json | sha256)[:16]) ~ '\n' -}}
+{%- endif -%}
 {%- set result = namespace(rows='', full=false) -%}
 {%- for event in events[:32] if not result.full -%}
   {%- set title = (event.summary | default('', true) | string)[:96]

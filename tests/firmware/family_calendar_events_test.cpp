@@ -7,6 +7,7 @@
 #include "family_calendar_agenda.h"
 #include "family_calendar_detail.h"
 #include "family_calendar_next.h"
+#include "family_calendar_pager.h"
 #include "family_calendar_profiles.h"
 #include "family_calendar_schedule.h"
 #include "family_calendar_write.h"
@@ -486,6 +487,35 @@ static void write_times() {
   assert(!draft_wire_range(draft, first, last));
 }
 
+static void dense_day_pages() {
+  AgendaPager pager;
+  CompactEventCache::Incoming scratch;
+  pager.source_mask = 4;
+  pager.restart(2);
+  constexpr auto first = "FCP1 1a2b3c4d5e6f7890\nFC1P\n2026-12-02|2026-12-03|-|First\n"
+      "2026-12-02T10:00:00Z|2026-12-02T11:00:00Z|T|Second\n.";
+  constexpr auto last = "FCP1 1a2b3c4d5e6f7890\nFC1C\n2026-12-02|2026-12-03|-|Last\n.";
+  constexpr auto changed = "FCP1 1a2b3c4d5e6f7891\nFC1C\n.";
+  assert(pager.active() && pager.offset() == 0 && !pager.can_advance());
+  pager.state = pager.accept(first, 1, scratch);
+  assert(pager.state == AgendaPageState::READY && pager.can_advance() && scratch.count() == 2);
+  assert(scratch.event(1).source == 2 && scratch.event(1).profiles == 1 && scratch.event(1).tentative);
+  ++pager.index;
+  assert(pager.offset() == 2);
+  assert(pager.accept(changed, 1, scratch) == AgendaPageState::CHANGED);
+  assert(pager.accept("FCP1 invalid\n.", 1, scratch) == AgendaPageState::UNAVAILABLE);
+  pager.state = pager.accept(last, 1, scratch);
+  assert(pager.state == AgendaPageState::READY && !pager.can_advance() && scratch.count() == 1);
+  assert(std::strcmp(scratch.title(scratch.event(0)), "Last") == 0);
+  --pager.index;
+  assert(pager.offset() == 0);
+  pager.index = MAX_DAY_PAGES - 1;
+  pager.state = pager.accept(first, 1, scratch);
+  assert(pager.at_limit());
+  pager.restart(4);
+  assert(pager.source == 4 && pager.offset() == 0 && pager.accept(changed, 1, scratch) == AgendaPageState::READY);
+}
+
 int main() {
   civil_dates_and_instants();
   local_days();
@@ -504,4 +534,5 @@ int main() {
   week_spanning_events();
   launcher_next_event();
   write_times();
+  dense_day_pages();
 }

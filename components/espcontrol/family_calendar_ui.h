@@ -7,6 +7,7 @@
 #include "family_calendar_agenda.h"
 #include "family_calendar_cache.h"
 #include "family_calendar_detail.h"
+#include "family_calendar_pager.h"
 #include "family_calendar_profiles.h"
 #include "family_calendar_schedule.h"
 
@@ -16,6 +17,7 @@ enum class Action : uint8_t { BACK, PREVIOUS, TODAY, NEXT, EARLIER, LATER, VIEWS
 enum class Sheet : uint8_t { NONE, FILTER, VIEWS };
 enum class ReadState { READY, LOADING, PARTIAL, STALE, UNAVAILABLE };
 enum class PreviewState : uint8_t { NONE, PENDING, IN_FLIGHT, READY, UNAVAILABLE };
+enum class ReadKind : uint8_t { RANGE, PREVIEW, PAGE };
 
 struct WeekDay {
   Date date;
@@ -60,6 +62,7 @@ struct View {
   void (*request_close)(void *){nullptr};
   lv_obj_t *overlay{nullptr}, *heading{nullptr}, *detail{nullptr};
   lv_obj_t *earlier{nullptr}, *later{nullptr}, *read_status{nullptr};
+  lv_obj_t *later_label{nullptr}, *today_label{nullptr};
   lv_obj_t *date_grid{nullptr}, *mode_label{nullptr};
   lv_obj_t *filter_button{nullptr}, *filter_label{nullptr};
   lv_obj_t *tomorrow_button{nullptr}, *detail_panel{nullptr}, *event_text{nullptr};
@@ -77,6 +80,7 @@ struct View {
   int64_t agenda_midnight{0};
   EventSelection selection;
   EventPreview preview;
+  AgendaPager pager;
   PreviewState preview_state{PreviewState::NONE};
   int pane_bottom{0}, row_height{0}, week_header{0};
   int heading_width{0}, heading_inset{0}, heading_shortcut{0};
@@ -277,8 +281,20 @@ inline ReadState coverage(const View &view) {
   return coverage(view, visible_range(view), step);
 }
 
+inline uint8_t incomplete_day_sources(const View &view) {
+  if (!view.cache || view.mode != CalendarView::DAY || view.slices_remaining) return 0;
+  uint8_t sources = 0;
+  for (uint8_t source = 0; source < view.source_count; ++source) {
+    const auto status = view.cache->status(view.date, source);
+    if (status.partial && !status.failed && view.filter.matches(view.profiles.sources[source])) sources |= 1u << source;
+  }
+  return sources;
+}
+
 template<typename Visit>
 size_t day_rows(const View &view, LocalDay day, size_t offset, size_t limit, Visit visit) {
+  if (view.pager.active()) return view.pager.state == AgendaPageState::READY ?
+      view.cache->storage().incoming->day_rows(day, view.filter, offset, limit, visit) : 0;
   return view.cache ? view.cache->day_rows(day, view.filter, offset, limit, visit) :
       view.fixture ? view.fixture->day_rows(day, view.filter, offset, limit, visit) : 0;
 }
@@ -456,22 +472,34 @@ inline void render(View &view) {
   } else format_event_date(view.heading_text, sizeof(view.heading_text), view.date);
   const bool detail_open = view.selection.open;
   const bool calendar_ready = view.time_valid && (view.cache || view.fixture);
-  const bool shortcut = calendar_ready && !detail_open && view.sheet == Sheet::NONE &&
+  const bool paging = view.pager.active();
+  const bool connected = ha_api_state_connected();
+  const bool shortcut = calendar_ready && !paging && !detail_open && view.sheet == Sheet::NONE &&
       view.mode == CalendarView::DAY && view.date.day == view.today.day;
   const bool add_event = paint_write_controls(view);
   if (shortcut) std::snprintf(view.heading_text, sizeof(view.heading_text), "%d %s", date.day, calendar_month_name(date.month));
   const char *heading = view.sheet == Sheet::FILTER ? espcontrol_i18n("Filter") :
       view.sheet == Sheet::VIEWS ? espcontrol_i18n("Calendar views") :
-      detail_open ? espcontrol_i18n("Event details") : view.time_valid ? view.heading_text : espcontrol_i18n("Family Calendar");
+      detail_open ? espcontrol_i18n("Event details") : paging ? view.source_names[view.pager.source] :
+      view.time_valid ? view.heading_text : espcontrol_i18n("Family Calendar");
   lv_obj_set_x(view.heading, view.heading_inset + (shortcut ? view.heading_shortcut : 0));
   lv_obj_set_width(view.heading, view.heading_width - (shortcut ? view.heading_shortcut : 0) -
       (add_event ? view.heading_shortcut : 0));
   lv_label_set_text_static(view.heading, heading);
   lv_label_set_text_static(view.mode_label, view.sheet == Sheet::VIEWS ? espcontrol_i18n("Done") : view_caption(view.mode));
+  lv_label_set_text_static(view.today_label, espcontrol_i18n(paging ? "Source" : "Today"));
   lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.detail_panel, !detail_open);
   for (auto *button : view.toolbar) lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(button, detail_open);
+  if (paging && !detail_open) {
+    lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.toolbar[0], !connected || view.pager.index == 0 ||
+        view.pager.state == AgendaPageState::LOADING);
+    lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.toolbar[1], !connected ||
+        (view.pager.source_mask & (view.pager.source_mask - 1)) == 0);
+    lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.toolbar[2], !connected || !view.pager.can_advance());
+    lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.toolbar[3], true);
+  }
   lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.tomorrow_button, !shortcut);
-  lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.filter_button, !calendar_ready || detail_open);
+  lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.filter_button, !calendar_ready || detail_open || paging);
   lv_label_set_text_static(view.filter_label, espcontrol_i18n(view.sheet == Sheet::FILTER ? "Done" : "Filter"));
   lv_obj_set_style_border_width(view.filter_button, filtering(view) ? 2 : 0, LV_PART_MAIN);
   if (view.sheet != Sheet::NONE) {
@@ -491,7 +519,8 @@ inline void render(View &view) {
                                                          "Waiting for time"));
     return;
   }
-  const auto state = view.slices_remaining ? ReadState::LOADING : coverage(view);
+  const auto state = paging ? (view.pager.state == AgendaPageState::READY ? ReadState::READY : ReadState::LOADING) :
+      view.slices_remaining ? ReadState::LOADING : coverage(view);
   const bool agenda = view.mode == CalendarView::DAY || (week && !view.wide_week);
   const bool hide_calendar = detail_open && !view.wide_detail;
   lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.date_grid, hide_calendar);
@@ -504,7 +533,11 @@ inline void render(View &view) {
     lv_obj_invalidate(view.date_grid);
   }
   lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.earlier, detail_open || !schedule || view.schedule_scale == 60);
-  lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.later, detail_open || !schedule || view.schedule_scale == 30);
+  const bool can_retry = paging && connected && (view.pager.state == AgendaPageState::UNAVAILABLE ||
+      view.pager.state == AgendaPageState::CHANGED);
+  const bool more = !paging && connected && incomplete_day_sources(view);
+  lv_label_set_text_static(view.later_label, espcontrol_i18n(more ? "More" : can_retry ? "Retry" : "30 min"));
+  lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.later, detail_open || (!more && !can_retry && (!schedule || view.schedule_scale == 30)));
   const char *status = "";
   switch (state) {
     case ReadState::READY: break;
@@ -540,6 +573,22 @@ inline void render(View &view) {
   if (view.read_timeouts && ha_api_state_connected() &&
       view.read_connection == ha_read_coordinator().connection_generation())
     status = espcontrol_i18n("Calendar timed out\nCheck action permissions");
+  if (paging) {
+    switch (view.pager.state) {
+      case AgendaPageState::LOADING: status = espcontrol_i18n("Loading"); break;
+      case AgendaPageState::UNAVAILABLE: status = espcontrol_i18n(ha_api_state_connected() ? "Calendar unavailable" : "Offline"); break;
+      case AgendaPageState::CHANGED: status = espcontrol_i18n("Calendar changed"); break;
+      case AgendaPageState::READY:
+        if (!connected) status = espcontrol_i18n("Offline");
+        else if (view.pager.at_limit()) status = espcontrol_i18n("Calendar limit reached");
+        else {
+          std::snprintf(view.read_status_text, sizeof(view.read_status_text), "%s %u", espcontrol_i18n("Page"),
+                        static_cast<unsigned>(view.pager.index + 1));
+          status = view.read_status_text;
+        }
+        break;
+    }
+  }
   lv_label_set_text_static(view.read_status, status);
   const bool empty = agenda ? !view.agenda.rows() : week && view.week_band.empty() &&
       std::none_of(std::begin(view.week), std::end(view.week), [](const WeekDay &day) { return day.total != 0; });
@@ -598,30 +647,39 @@ inline void finish_preview(View &view, bool succeeded) {
   queue_reads(view);
 }
 
-inline void accept(uint32_t call, uint32_t connection, bool preview, const esphome::api::ActionResponse &response) {
+inline void accept(uint32_t call, uint32_t connection, ReadKind kind, const esphome::api::ActionResponse &response) {
   auto *view = active();
   if (!view || view->request != call) return;
   clear_request(*view);
   bool succeeded = false;
+  auto page_state = AgendaPageState::UNAVAILABLE;
   if (response.is_success() && ha_api_state_connected() &&
       connection == ha_read_coordinator().connection_generation()) {
     const auto json = response.get_json();
     const auto *payload = json["response"].as<const char *>();
-    const auto limit = preview ? MAX_DETAIL_RESPONSE_BYTES : MAX_RESPONSE_BYTES;
+    const auto limit = kind == ReadKind::PREVIEW ? MAX_DETAIL_RESPONSE_BYTES :
+        kind == ReadKind::PAGE ? MAX_PAGE_RESPONSE_BYTES : MAX_RESPONSE_BYTES;
     const auto size = payload ? strnlen(payload, limit + 1) : 0;
     if (size && size <= limit) {
-      if (preview) succeeded = decode_event_preview({payload, size}, view->selection.title, view->preview);
+      if (kind == ReadKind::PAGE) {
+        if (view->pager.active())
+          page_state = view->pager.accept({payload, size}, view->profiles.sources[view->pager.source],
+                                         *view->cache->storage().incoming);
+      } else if (kind == ReadKind::PREVIEW) succeeded = decode_event_preview({payload, size}, view->selection.title, view->preview);
       else succeeded = view->cache->accept(view->window, view->slice, view->source_index,
                                          view->profiles.sources[view->source_index], {payload, size},
                                          std::time(nullptr)) != Coverage::MALFORMED;
     }
   }
-  if (preview) finish_preview(*view, succeeded);
+  if (kind == ReadKind::PAGE) {
+    view->pager.state = page_state;
+    render(*view);
+  } else if (kind == ReadKind::PREVIEW) finish_preview(*view, succeeded);
   else finish_read(*view, succeeded);
   if (view->diagnostics) log_memory("action settled");
 }
 
-inline bool send_calendar_read(View &view, std::string_view entity, Interval interval, const char *projection, bool preview) {
+inline bool send_calendar_read(View &view, std::string_view entity, Interval interval, const char *projection, ReadKind kind) {
   if (!ha_api_state_connected() || !ha_internal_heap_available("calendar read")) return false;
   char start[24], end[24];
   if (!interval.valid() || !format_utc(interval.start, start) || !format_utc(interval.end, end)) return false;
@@ -638,19 +696,24 @@ inline bool send_calendar_read(View &view, std::string_view entity, Interval int
   ha_action_add_data(request, "start_date_time", start);
   ha_action_add_data(request, "end_date_time", end);
   const auto connection = ha_read_coordinator().connection_generation();
-  view.timeout = lv_timer_create([](lv_timer_t *) {
+  view.timeout = lv_timer_create([](lv_timer_t *timer) {
     auto *current = active();
     if (!current) return;
+    const auto read_kind = static_cast<ReadKind>(reinterpret_cast<uintptr_t>(lv_timer_get_user_data(timer)));
     cancel_request(*current);
-    if (current->preview_state == PreviewState::IN_FLIGHT) return finish_preview(*current, false);
+    if (read_kind == ReadKind::PAGE) {
+      current->pager.state = AgendaPageState::UNAVAILABLE;
+      return render(*current);
+    }
+    if (read_kind == ReadKind::PREVIEW) return finish_preview(*current, false);
     if (ha_api_state_connected() && current->read_connection == ha_read_coordinator().connection_generation())
       current->read_timeouts |= 1u << current->source_index;
     finish_read(*current, false);
-  }, 12000, nullptr);
+  }, 12000, reinterpret_cast<void *>(static_cast<uintptr_t>(kind)));
   if (!view.timeout) return false;
   view.request = call;
-  if (!ha_register_action_response_callback(call, [call, connection, preview](const esphome::api::ActionResponse &response) {
-        accept(call, connection, preview, response);
+  if (!ha_register_action_response_callback(call, [call, connection, kind](const esphome::api::ActionResponse &response) {
+        accept(call, connection, kind, response);
       }) || !ha_action_send(request)) {
     cancel_request(view);
     return false;
@@ -661,7 +724,7 @@ inline bool send_calendar_read(View &view, std::string_view entity, Interval int
 inline bool send_read(View &view) {
   const auto range = view.window.slice(view.slice);
   return send_calendar_read(view, view.sources[view.source_index], {local_midnight(range.first), local_midnight(range.end())},
-                            RESPONSE_TEMPLATE, false);
+                            RESPONSE_TEMPLATE, ReadKind::RANGE);
 }
 
 inline bool send_preview(View &view) {
@@ -669,7 +732,17 @@ inline bool send_preview(View &view) {
   const auto &event = view.selection.event;
   const auto day = local_day(event_dates(event, view.date).first);
   const auto projection = event_preview_template(event);
-  return send_calendar_read(view, view.sources[event.source], day.instants, projection.c_str(), true);
+  return send_calendar_read(view, view.sources[event.source], day.instants, projection.c_str(), ReadKind::PREVIEW);
+}
+
+inline void show_agenda_page(View &view) {
+  cancel_request(view);
+  view.agenda_scroll = 0;
+  view.pager.state = AgendaPageState::LOADING;
+  const auto projection = agenda_page_template(view.pager.offset());
+  if (!send_calendar_read(view, view.sources[view.pager.source], local_day(view.date).instants,
+                          projection.c_str(), ReadKind::PAGE)) view.pager.state = AgendaPageState::UNAVAILABLE;
+  render(view);
 }
 
 inline void read_next(View &view, bool navigating) {
@@ -695,6 +768,10 @@ inline void read_next(View &view, bool navigating) {
 
 inline void show_range(View &view) {
   if (view.editor) return;
+  if (view.pager.active()) {
+    view.pager.restart(view.pager.source);
+    return show_agenda_page(view);
+  }
   view.window = selected_window(view);
   if (view.cache && view.time_valid) {
     if (view.preview_state == PreviewState::IN_FLIGHT) view.preview_state = PreviewState::PENDING;
@@ -708,6 +785,29 @@ inline void show_range(View &view) {
     return read_next(view, true);
   }
   render(view);
+}
+
+inline void pager_action(View &view, Action action) {
+  auto &pager = view.pager;
+  if (action == Action::BACK) {
+    cancel_request(view);
+    view.agenda_scroll = pager.previous_scroll;
+    pager = {};
+    return show_range(view);
+  }
+  if (!ha_api_state_connected()) return;
+  if (action == Action::TODAY) {
+    uint8_t source = pager.source;
+    do { source = (source + 1) % view.source_count; } while (!(pager.source_mask & (1u << source)));
+    pager.restart(source);
+  } else if (action == Action::LATER && pager.state != AgendaPageState::LOADING) {
+    if (pager.state == AgendaPageState::CHANGED) pager.restart(pager.source);
+  } else if (action == Action::NEXT && pager.can_advance()) {
+    ++pager.index;
+  } else if (action == Action::PREVIOUS && pager.index && pager.state != AgendaPageState::LOADING) {
+    --pager.index;
+  } else return;
+  show_agenda_page(view);
 }
 
 inline void on_action(lv_event_t *event) {
@@ -727,6 +827,18 @@ inline void on_action(lv_event_t *event) {
       return read_next(*view, true);
     }
     return render(*view);
+  }
+  if (view->pager.active()) return pager_action(*view, action);
+  if (action == Action::LATER && view->mode == CalendarView::DAY) {
+    if (!ha_api_state_connected()) return;
+    const auto sources = incomplete_day_sources(*view);
+    if (!sources) return;
+    view->pager.source_mask = sources;
+    view->pager.previous_scroll = view->agenda_scroll;
+    uint8_t source = 0;
+    while (!(sources & (1u << source))) ++source;
+    view->pager.restart(source);
+    return show_agenda_page(*view);
   }
   if (action == Action::FILTER || action == Action::VIEWS) {
     if (!view->cache && !view->fixture) return;
@@ -787,8 +899,9 @@ inline void on_action(lv_event_t *event) {
 }
 
 inline void open_event(View &view, size_t index) {
-  const auto &snapshot = view.cache ? view.cache->snapshot() : *view.fixture;
-  if (!view.selection.select(snapshot, index)) return;
+  const bool selected = view.pager.active() ? view.selection.select(*view.cache->storage().incoming, index) :
+      view.selection.select(view.cache ? view.cache->snapshot() : *view.fixture, index);
+  if (!selected) return;
   view.preview = {};
   view.preview_state = view.cache && view.selection.event.source < view.source_count ? PreviewState::PENDING : PreviewState::NONE;
   render_event_text(view);
@@ -829,12 +942,12 @@ inline void draw_event_title(const View &view, lv_layer_t *layer, const Event &e
   draw_text(layer, view.font, profile_caption(view, event, title, caption), area, colour, LV_TEXT_ALIGN_LEFT);
 }
 
-inline void draw_agenda(const View &view, lv_layer_t *layer, const lv_area_t &area) {
+template<typename Snapshot>
+void draw_agenda_rows(const View &view, lv_layer_t *layer, const lv_area_t &area, const Snapshot &events) {
   const auto &theme = current_theme();
   const auto foreground = lv_color_hex(theme.text_primary);
   const auto secondary = lv_color_hex(theme.text_muted);
   const auto background = lv_color_hex(theme.surface_primary);
-  const auto &events = view.cache ? view.cache->snapshot() : *view.fixture;
   const int top = area.y1 + agenda_header(view);
   const int step = view.row_height + ROW_GAP;
   const int line = lv_font_get_line_height(view.font);
@@ -873,6 +986,15 @@ inline void draw_agenda(const View &view, lv_layer_t *layer, const lv_area_t &ar
 }
 
 inline int month_header(const View &view) { return lv_font_get_line_height(view.font) + 4; }
+
+inline void draw_agenda(const View &view, lv_layer_t *layer, const lv_area_t &area) {
+  if (view.pager.active()) {
+    if (view.pager.state == AgendaPageState::READY)
+      draw_agenda_rows(view, layer, area, *view.cache->storage().incoming);
+    return;
+  }
+  draw_agenda_rows(view, layer, area, view.cache ? view.cache->snapshot() : *view.fixture);
+}
 
 inline const char *weekday_caption(Date date) {
   constexpr const char *days[] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
@@ -1385,6 +1507,8 @@ inline lv_obj_t *action_button(View &view, Action action, const char *caption, i
   lv_obj_center(text);
   if (action == Action::VIEWS) view.mode_label = text;
   if (action == Action::FILTER) view.filter_label = text;
+  if (action == Action::TODAY) view.today_label = text;
+  if (action == Action::LATER) view.later_label = text;
   bind_navigation_button_action(obj, on_action, reinterpret_cast<void *>(static_cast<uintptr_t>(action)));
   return obj;
 }

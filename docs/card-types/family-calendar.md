@@ -30,6 +30,8 @@ Tap the name of the current view to pick **Day**, **Week**, **Month**, or **Sche
 
 Swipe up or down in the Day agenda to browse events. All-day events appear above timed events. An arrow before a time means the event started on an earlier date.
 
+If a busy day shows **More**, tap it to browse the calendar in pages. Use the arrows to move between pages and **Source** to switch between calendars with additional events. If events change while you are paging, use **Retry** to start with the updated list.
+
 Weeks start on Monday by default. Under **Card Settings**, choose Sunday to make it the first column in Week and Month.
 
 On a wide display, the Week grid uses a shared row for multi-day all-day events. Tap a span or an event for details, or tap a day heading or overflow count to open that day's full agenda. On a compact display, tap a date in the seven-day selector to switch agendas. Tap **Back** to leave event details or return to the dashboard.
