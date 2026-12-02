@@ -22,6 +22,7 @@ enum class ReadState { READY, LOADING, PARTIAL, STALE, UNAVAILABLE };
 enum class PreviewState : uint8_t { NONE, PENDING, IN_FLIGHT, READY, UNAVAILABLE };
 enum class ReadKind : uint8_t { RANGE, PREVIEW, PAGE };
 constexpr int DEFAULT_PANE_TOP = 100, ROW_GAP = 6;
+constexpr int MINUTES_PER_HOUR = 60;
 
 struct VerticalDrag {
   int last_y{0};
@@ -1281,6 +1282,10 @@ inline void draw_month(const View &view, lv_layer_t *layer, const lv_area_t &are
 
 inline int schedule_gutter(const View &view) { return view.use_12h ? 104 : 74; }
 
+inline int hour_at_or_after(int minute) {
+  return (minute + MINUTES_PER_HOUR - 1) / MINUTES_PER_HOUR * MINUTES_PER_HOUR;
+}
+
 inline int minute_y_at(const View &view, int minute, const lv_area_t &area, int first_minute) {
   return area.y1 + schedule_header(view) + (minute - first_minute) * view.row_height / view.schedule_scale;
 }
@@ -1320,7 +1325,6 @@ inline void invalidate_schedule_scroll(const View &view, int previous) {
   const int first_y = area.y1 + schedule_header(view);
   const lv_area_t body{area.x1, first_y, area.x2, area.y2};
   if (first_y > area.y2) return;
-  const int scale = view.schedule_scale;
   const int low = std::min(previous, view.schedule_top), high = std::max(previous, view.schedule_top);
   if (lv_area_get_height(&body) / view.row_height > 16) {
     lv_obj_invalidate_area(view.date_grid, &body);
@@ -1352,12 +1356,12 @@ inline void invalidate_schedule_scroll(const View &view, int previous) {
     dirty(damage.x1, damage.y1, damage.x2, damage.y2);
   }
 
-  // Horizontal rules repeat every row. Pair each old rule with its nearest new
-  // neighbour even for a fast flick. An exact row shift leaves the rules intact.
-  const int shift = (high - low + scale / 2) / scale * scale;
-  const int first_old = (low + scale - 1) / scale * scale;
-  const int first_new = (high + scale - 1) / scale * scale;
-  for (int minute = std::min(first_old, first_new - shift); minute < MINUTES_PER_DAY; minute += scale) {
+  // Pair each hourly rule with its nearest neighbour after the scroll.
+  // An exact hour shift leaves the rules intact.
+  const int shift = (high - low + MINUTES_PER_HOUR / 2) / MINUTES_PER_HOUR * MINUTES_PER_HOUR;
+  const int first_old = hour_at_or_after(low);
+  const int first_new = hour_at_or_after(high);
+  for (int minute = std::min(first_old, first_new - shift); minute < MINUTES_PER_DAY; minute += MINUTES_PER_HOUR) {
     const int old_y = minute_y_at(view, minute, area, low);
     const int new_y = minute_y_at(view, minute + shift, area, high);
     if (std::min(old_y, new_y) > area.y2) break;
@@ -1465,24 +1469,24 @@ inline void draw_schedule(const View &view, lv_layer_t *layer, const lv_area_t &
   const auto text = lv_color_hex(theme.text_primary);
   const auto muted = lv_color_hex(theme.text_muted);
   const auto divider = calendar_grid_line(theme.surface_secondary);
+  const auto hour_line = lv_color_darken(divider, LV_OPA_20);
   const auto block_bg = lv_color_hex(theme.surface_secondary);
   const auto &events = view.cache ? view.cache->snapshot() : *view.fixture;
   const int first_y = area.y1 + schedule_header(view);
   const int line = lv_font_get_line_height(view.font);
-  const int scale = view.schedule_scale;
-  const int first_line = (view.schedule_top + scale - 1) / scale * scale;
+  const int first_line = hour_at_or_after(view.schedule_top);
   char caption[64];
   draw_fill(layer, {area.x1, first_y - 1, area.x2, first_y - 1}, divider);
   draw_text(layer, view.secondary_font, espcontrol_i18n("All day"),
             {area.x1, area.y1 + view.row_height + 3, area.x1 + schedule_gutter(view) - 2, first_y - 2},
             muted, LV_TEXT_ALIGN_LEFT);
-  for (int minute = first_line; minute < MINUTES_PER_DAY; minute += scale) {
+  for (int minute = first_line; minute < MINUTES_PER_DAY; minute += MINUTES_PER_HOUR) {
     const int y = minute_y(view, minute, area);
     if (y > area.y2) break;
-    draw_fill(layer, {area.x1 + schedule_gutter(view), y, area.x2, y}, divider);
-    if (minute % 60 != 0 || layer->_clip_area.x1 >= area.x1 + schedule_gutter(view) ||
+    draw_fill(layer, {area.x1 + schedule_gutter(view), y, area.x2, y}, hour_line);
+    if (layer->_clip_area.x1 >= area.x1 + schedule_gutter(view) ||
         y > layer->_clip_area.y2 || y + line <= layer->_clip_area.y1) continue;
-    format_clock_time_without_suffix(caption, sizeof(caption), minute / 60, minute % 60, view.use_12h);
+    format_clock_time_without_suffix(caption, sizeof(caption), minute / MINUTES_PER_HOUR, 0, view.use_12h);
     if (view.use_12h) {
       const auto used = std::strlen(caption);
       std::snprintf(caption + used, sizeof(caption) - used, " %s", minute < 720 ? "AM" : "PM");

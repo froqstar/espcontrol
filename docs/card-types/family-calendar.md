@@ -28,7 +28,7 @@ Tap the layout icon to cycle through **Day → Multi Day → Month → Day**. Th
 
 Day shows one date on a timeline. Multi Day uses the same timeline with five columns by default on the 10-inch landscape panel. Set **Maximum days in Multi Day** in Card Settings to change how many dates fit. The arrows move by the number of dates shown. Tap the calendar icon between the arrows to put today first and recentre the timeline. From Day, the right arrow opens the next date.
 
-Swipe up or down to browse the hours. The time labels mark whole hours, and each timed event sits at its actual start and end. The day headings and all-day band stay pinned. All-day cards grow to fit wrapped titles. If the all-day band fills the available space, swipe inside it to read the remaining lines. Multi-day all-day events span the dates they cover. Up to three overlapping timed events appear side by side.
+Swipe up or down to browse the hours. The grid lines and time labels mark whole hours, and each timed event sits at its actual start and end. The day headings and all-day band stay pinned. All-day cards grow to fit wrapped titles. If the all-day band fills the available space, swipe inside it to read the remaining lines. Multi-day all-day events span the dates they cover. Up to three overlapping timed events appear side by side.
 
 If you set a custom card background, past and upcoming events use that colour. Events happening now use the card’s **Active state colour**. Overlapping events each light up, and all-day events stay lit through their last day. Select **Global** to use the system on colour or **Custom** to pick a colour for this calendar.
 
