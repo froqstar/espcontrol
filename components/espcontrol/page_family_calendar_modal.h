@@ -63,6 +63,9 @@ class PageFamilyCalendarModal final : public PageModalPort {
       clear_cache();
     const auto *font = style_.font(style_.owner, token);
     if (!font) return nullptr;
+#ifdef ESPCONTROL_FAMILY_CALENDAR_BENCH
+    family_calendar::ui::log_memory("before open");
+#endif
     const auto *row = store.card(card);
     const std::string options(store.field(*row, CardField::OPTIONS));
     auto *view = family_calendar::ui::allocate<family_calendar::ui::View>();

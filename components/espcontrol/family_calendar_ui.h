@@ -5,6 +5,7 @@
 #include <optional>
 
 #include "family_calendar_agenda.h"
+#include "family_calendar_bench.h"
 #include "family_calendar_cache.h"
 #include "family_calendar_detail.h"
 #include "family_calendar_pager.h"
@@ -90,6 +91,11 @@ struct View {
   uint8_t schedule_days{1}, schedule_limit{MAX_SLICE_DAYS};
   VerticalDrag drag;
   bool use_12h{false}, wide_week{false}, automatic_view{false}, diagnostics{false};
+#ifdef ESPCONTROL_FAMILY_CALENDAR_BENCH
+  lv_display_t *bench_display{nullptr};
+  uint32_t bench_started{0};
+  bool bench_loaded{false}, bench_drawn{false}, bench_reported{false};
+#endif
   bool time_valid{true}, monday{true}, wide_detail{false};
   Sheet sheet{Sheet::NONE};
   char heading_text[96]{}, read_status_text[192]{};
@@ -187,6 +193,21 @@ inline void log_memory(const char *stage) {
            static_cast<unsigned>(heap_caps_get_largest_free_block(external)));
 }
 
+#ifdef ESPCONTROL_FAMILY_CALENDAR_BENCH
+inline void bench_refresh_complete(lv_event_t *event) {
+  auto *view = static_cast<View *>(lv_event_get_user_data(event));
+  if (view != active() || !view->bench_drawn) return;
+  view->bench_drawn = false;
+  bench::record(bench::Drawing::REFRESH_COMPLETE);
+  if (!view->bench_loaded || view->bench_reported) return;
+  view->bench_reported = true;
+  ESP_LOGI("family_calendar", "Data refresh completed after %u ms, rows=%u",
+           static_cast<unsigned>(lv_tick_elaps(view->bench_started)),
+           static_cast<unsigned>(view->cache->snapshot().count()));
+  log_memory("first data refresh");
+}
+#endif
+
 inline void retire(View &view) {
   if (active() == &view) active() = nullptr;
   cancel_request(view);
@@ -195,6 +216,11 @@ inline void retire(View &view) {
 
 inline CompactEventCache::Bank *destroy(View *view, bool retain_cache = false) {
   CompactEventCache::Bank *saved = nullptr;
+#ifdef ESPCONTROL_FAMILY_CALENDAR_BENCH
+  if (view->bench_display)
+    lv_display_remove_event_cb_with_user_data(view->bench_display, bench_refresh_complete, view);
+  bench::record(bench::Calendar::CLOSED);
+#endif
   destroy_editor(*view);
   if (view->overlay) lv_obj_del(view->overlay);
   if (view->cache) {
@@ -653,6 +679,9 @@ inline void accept(uint32_t call, uint32_t connection, ReadKind kind, bool profi
                    const esphome::api::ActionResponse &response) {
   auto *view = active();
   if (!view || view->request != call) return;
+#ifdef ESPCONTROL_FAMILY_CALENDAR_BENCH
+  bench::record(bench::Calendar::REPLY);
+#endif
   clear_request(*view);
   bool succeeded = false;
   auto page_state = AgendaPageState::UNAVAILABLE;
@@ -674,11 +703,20 @@ inline void accept(uint32_t call, uint32_t connection, ReadKind kind, bool profi
                                          std::time(nullptr)) != Coverage::MALFORMED;
     }
   }
+#ifdef ESPCONTROL_FAMILY_CALENDAR_BENCH
+  if (kind == ReadKind::RANGE && succeeded) {
+    view->bench_loaded = true;
+    bench::record(bench::Calendar::DECODED);
+  }
+#endif
   if (kind == ReadKind::PAGE) {
     view->pager.state = page_state;
     render(*view);
   } else if (kind == ReadKind::PREVIEW) finish_preview(*view, succeeded);
   else finish_read(*view, succeeded);
+#ifdef ESPCONTROL_FAMILY_CALENDAR_BENCH
+  if (kind == ReadKind::RANGE && succeeded) bench::record(bench::Calendar::UPDATED);
+#endif
   if (view->diagnostics) log_memory("action settled");
 }
 
@@ -746,6 +784,9 @@ inline bool send_calendar_read(View &view, std::string_view entity, Interval int
     cancel_request(view);
     return false;
   }
+#ifdef ESPCONTROL_FAMILY_CALENDAR_BENCH
+  bench::record(bench::Calendar::REQUEST);
+#endif
   return true;
 }
 
@@ -1278,7 +1319,17 @@ inline void draw_sheet(const View &view, lv_layer_t *layer, const lv_area_t &are
 }
 
 inline void draw_grid(lv_event_t *event) {
-  const auto &view = *static_cast<View *>(lv_event_get_user_data(event));
+  auto &view = *static_cast<View *>(lv_event_get_user_data(event));
+#ifdef ESPCONTROL_FAMILY_CALENDAR_BENCH
+  struct DrawTrace {
+    View &view;
+    ~DrawTrace() {
+      view.bench_drawn = true;
+      bench::record(bench::Drawing::QUEUED);
+    }
+  } trace{view};
+  bench::record(bench::Drawing::DRAWING);
+#endif
   auto *layer = lv_event_get_layer(event);
   lv_area_t area;
   lv_obj_get_coords(view.date_grid, &area);
@@ -1643,6 +1694,12 @@ inline bool configure_sources(View &view, std::string_view list, char delimiter)
 inline bool initialize(View &view, bool fixture, CompactEventCache::Bank **warm = nullptr) {
   auto *display = lv_disp_get_default();
   if (active() || !display || !view.font) return false;
+#ifdef ESPCONTROL_FAMILY_CALENDAR_BENCH
+  bench::record(bench::Calendar::OPENING);
+  bench::record(bench::Drawing::IDLE);
+  view.bench_started = lv_tick_get();
+  view.diagnostics = true;
+#endif
   view.overlay = lv_obj_create(lv_layer_top());
   if (!view.overlay) return false;
   control_modal_style_overlay(view.overlay);
@@ -1670,6 +1727,12 @@ inline bool initialize(View &view, bool fixture, CompactEventCache::Bank **warm 
     populate_fixture(view);
   }
   active() = &view;
+#ifdef ESPCONTROL_FAMILY_CALENDAR_BENCH
+  view.bench_display = display;
+  lv_display_add_event_cb(display, bench_refresh_complete, LV_EVENT_REFR_READY, &view);
+  bench::record(bench::Calendar::OPEN);
+  log_memory("open");
+#endif
   show_range(view);
   return true;
 }
