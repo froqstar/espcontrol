@@ -1074,7 +1074,7 @@ inline void draw_event_title(const View &view, lv_layer_t *layer, const Event &e
     area.x1 += 5;
   }
   char caption[MAX_TITLE_BYTES + 33];
-  draw_text(layer, view.font, profile_caption(view, event, title, caption), area, colour, LV_TEXT_ALIGN_LEFT);
+  draw_text(layer, view.secondary_font, profile_caption(view, event, title, caption), area, colour, LV_TEXT_ALIGN_LEFT);
 }
 
 template<typename Snapshot>
@@ -1085,7 +1085,7 @@ void draw_agenda_rows(const View &view, lv_layer_t *layer, const lv_area_t &area
   const auto background = lv_color_hex(theme.surface_primary);
   const int top = area.y1;
   const int step = view.row_height + ROW_GAP;
-  const int line = lv_font_get_line_height(view.font);
+  const int line = lv_font_get_line_height(view.secondary_font);
   for (int index = view.agenda_scroll / step; index < view.agenda.rows(); ++index) {
     const int y = top + index * step - view.agenda_scroll;
     if (y > area.y2) break;
@@ -1116,7 +1116,7 @@ void draw_agenda_rows(const View &view, lv_layer_t *layer, const lv_area_t &area
       title_area.x1 += gutter;
     }
     char caption[MAX_TITLE_BYTES + 33];
-    draw_text(layer, view.font, profile_caption(view, event, events.title(event), caption), title_area, foreground, LV_TEXT_ALIGN_LEFT);
+    draw_text(layer, view.secondary_font, profile_caption(view, event, events.title(event), caption), title_area, foreground, LV_TEXT_ALIGN_LEFT);
   }
 }
 
@@ -1140,6 +1140,7 @@ inline void draw_month(const View &view, lv_layer_t *layer, const lv_area_t &are
   const int weeks = view.window.range.days / 7;
   const int width = lv_area_get_width(&area);
   const int line = lv_font_get_line_height(view.font);
+  const int event_line = lv_font_get_line_height(view.secondary_font);
   const int first_y = area.y1 + month_header(view);
   const int height = area.y2 + 1 - first_y;
   const auto &theme = current_theme();
@@ -1178,7 +1179,7 @@ inline void draw_month(const View &view, lv_layer_t *layer, const lv_area_t &are
       draw_text(layer, view.font, text, {left + 4, y, right - 4, y + line - 1}, color,
                 view.roomy_grid ? LV_TEXT_ALIGN_LEFT : LV_TEXT_ALIGN_CENTER);
       if (!cell.total) continue;
-      const int lines = (bottom - y + 1) / line - 1;
+      const int lines = (bottom - y + 1 - line) / event_line;
       if (!view.roomy_grid || lines < 1) {
         if (lines >= 1 && cell.complete) {
           std::snprintf(text, sizeof(text), "%u", static_cast<unsigned>(cell.total));
@@ -1197,10 +1198,10 @@ inline void draw_month(const View &view, lv_layer_t *layer, const lv_area_t &are
       }
       const int titles = std::min<int>(cell.total, std::min<int>(std::size(cell.events), lines));
       for (int row = 0; row < titles; ++row) {
-        const int row_y = y + (row + 1) * line;
+        const int row_y = y + line + row * event_line;
         const auto &event = events.event(cell.events[row]);
         draw_event_title(view, layer, event, events.title(event),
-                         {left + 4, row_y, right - 4, row_y + line - 1}, color);
+                         {left + 4, row_y, right - 4, row_y + event_line - 1}, color);
       }
       if (cell.total > titles || !cell.complete) {
         if (cell.complete) std::snprintf(text, sizeof(text), "+%d", cell.total - titles);
@@ -1355,7 +1356,7 @@ inline void measure_schedule_band(View &view) {
     const int text_width = right - (box.x1 + 7) + 1;
     lv_point_t size;
     char caption[MAX_TITLE_BYTES + 8];
-    lv_text_get_size(&size, schedule_title(event, events.title(event), caption), view.font, 0, 0,
+    lv_text_get_size(&size, schedule_title(event, events.title(event), caption), view.secondary_font, 0, 0,
                      std::max(1, text_width), LV_TEXT_FLAG_NONE);
     // Four pixels between cards, plus the title insets and continuation marks.
     view.band_heights[span.lane] = std::max({view.band_heights[span.lane], view.row_height, int(size.y) + 13});
@@ -1382,7 +1383,7 @@ inline void draw_schedule_card(const View &view, lv_layer_t *layer, const lv_are
     if (before) draw_fill(layer, {box.x1 + 5, box.y1 + 2, box.x2 - 5, box.y1 + 3}, marker, 1);
     if (after) draw_fill(layer, {box.x1 + 5, box.y2 - 3, box.x2 - 5, box.y2 - 2}, marker, 1);
   }
-  const int line = lv_font_get_line_height(view.font);
+  const int line = lv_font_get_line_height(view.secondary_font);
   if (lv_area_get_height(&box) < line + 4 || lv_area_get_width(&box) < 24) return;
   const int top = box.y1 + (before ? 5 : 3);
   const int left = box.x1 + 7;
@@ -1395,7 +1396,7 @@ inline void draw_schedule_card(const View &view, lv_layer_t *layer, const lv_are
   const lv_area_t title_area{left, top, right, top + lines * line - 1};
   if (!intersects_clip(layer, title_area)) return;
   char caption[MAX_TITLE_BYTES + 8];
-  draw_text(layer, view.font, schedule_title(event, title, caption), title_area, text, LV_TEXT_ALIGN_LEFT);
+  draw_text(layer, view.secondary_font, schedule_title(event, title, caption), title_area, text, LV_TEXT_ALIGN_LEFT);
 }
 
 inline void draw_schedule(const View &view, lv_layer_t *layer, const lv_area_t &area) {
@@ -1915,7 +1916,6 @@ inline bool build_widgets(View &view, int width, int height, int nav_height) {
   view.event_date = label(view, view.detail_panel, detail_width - 2 * pad);
   if (!view.event_title || !view.event_date) return false;
   lv_obj_set_style_text_font(view.event_date, view.font, LV_PART_MAIN);
-  lv_obj_set_style_text_font(view.event_title, view.font, LV_PART_MAIN);
   view.event_text = label(view, view.detail_panel, detail_width - 2 * pad);
   if (!view.event_text) return false;
   return true;

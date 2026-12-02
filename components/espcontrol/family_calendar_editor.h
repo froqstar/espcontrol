@@ -144,12 +144,12 @@ inline bool editor_field(View &view, EditField field, const char *caption, const
   if (!input) return false;
   const bool notes = field == EditField::NOTES;
   lv_obj_set_width(input, lv_pct(100));
-  const bool large_text = field == EditField::TITLE || field == EditField::FIRST_DATE || field == EditField::LAST_DATE;
-  lv_obj_set_style_text_font(input, large_text ? view.font : view.secondary_font, LV_PART_MAIN);
+  const bool date_field = field == EditField::FIRST_DATE || field == EditField::LAST_DATE;
+  lv_obj_set_style_text_font(input, date_field ? view.font : view.secondary_font, LV_PART_MAIN);
   lv_textarea_set_one_line(input, !notes);
   lv_obj_set_height(input, notes ? 106 : 45);
   lv_textarea_set_max_length(input, limit);
-  if (field == EditField::FIRST_DATE || field == EditField::LAST_DATE) lv_textarea_set_accepted_chars(input, "0123456789-");
+  if (date_field) lv_textarea_set_accepted_chars(input, "0123456789-");
   if (field == EditField::FIRST_TIME || field == EditField::LAST_TIME) lv_textarea_set_accepted_chars(input, "0123456789:");
   if (hint) lv_textarea_set_placeholder_text(input, hint);
   lv_obj_add_event_cb(input, editor_keyboard, LV_EVENT_CLICKED, nullptr);
