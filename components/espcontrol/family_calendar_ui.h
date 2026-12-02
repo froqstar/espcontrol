@@ -1201,7 +1201,7 @@ inline uint32_t calendar_tint(uint32_t background, uint32_t colour, unsigned wei
 }
 
 inline lv_color_t calendar_grid_line(uint32_t surface) {
-  return lv_color_hex(calendar_tint(surface, current_theme().text_muted, 55));
+  return lv_color_hex(calendar_tint(surface, current_theme().text_muted, 28));
 }
 
 inline void draw_month(const View &view, lv_layer_t *layer, const lv_area_t &area) {
