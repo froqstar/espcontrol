@@ -26,7 +26,7 @@ Profile colours help identify events. An event assigned to several profiles appe
 
 Tap the layout icon to cycle through **Day → Multi Day → Month → Day**. The selected date stays the same. Press and hold the icon to refresh the current view. Automatic opens Multi Day on roomy landscape displays and Day on compact panels. Cards previously set to Week open Multi Day.
 
-Day shows one date on a timeline. Multi Day uses the same timeline with five columns by default on the 10-inch landscape panel. Set **Maximum days in Multi Day** in Card Settings to change how many dates fit. The arrows move by the number of dates shown. Tap the calendar icon between the arrows to put today first and recentre the timeline. From Day, the right arrow opens the next date.
+Day shows one date on a timeline. Multi Day uses the same timeline with five columns by default on the 10-inch landscape panel. Set **Maximum days in Multi Day** in Card Settings to change how many dates fit. The arrows move by the number of dates shown. Swipe left across the calendar to move forward, or right to move back, just like the arrows. Tap the calendar icon between the arrows to put today first and recentre the timeline. From Day, the right arrow opens the next date.
 
 Swipe up or down to browse the hours. The grid lines and time labels mark whole hours, and each timed event sits at its actual start and end. The day headings and all-day band stay pinned. All-day cards grow to fit wrapped titles. If the all-day band fills the available space, swipe inside it to read the remaining lines. Multi-day all-day events span the dates they cover. Up to three overlapping timed events appear side by side.
 

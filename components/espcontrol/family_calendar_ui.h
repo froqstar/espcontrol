@@ -26,13 +26,16 @@ constexpr int MINUTES_PER_HOUR = 60;
 constexpr int EVENT_PAD_X = 12, EVENT_PAD_Y = 8, TIMED_INSET = 4;
 constexpr int BAND_EDGE = 8, BAND_ROW_GAP = 6;
 
+enum class GridGesture : uint8_t { IDLE, TAP, HORIZONTAL, VERTICAL };
+constexpr int GRID_DRAG_SLOP = 7, GRID_SWIPE_DISTANCE = 40;
+
 struct VerticalDrag {
   int last_y{0};
   bool tracking{false}, moved{false};
 
   int distance(int y) {
     const int delta = last_y - y;
-    if (!tracking || (!moved && delta > -7 && delta < 7)) return 0;
+    if (!tracking || (!moved && std::abs(delta) < GRID_DRAG_SLOP)) return 0;
     moved = true;
     return delta;
   }
@@ -101,7 +104,8 @@ struct View {
   int scroll_from{-1};
   int drag_origin_y{0}, drag_origin_minute{0}, drag_velocity{0};
   uint32_t drag_sample_at{0};
-  bool timeline_pressed{false};
+  lv_point_t grid_press{};
+  GridGesture grid_gesture{GridGesture::IDLE};
   bool use_12h{false}, roomy_grid{false}, wide_toolbar{false}, automatic_view{false}, diagnostics{false};
 #ifdef ESPCONTROL_FAMILY_CALENDAR_BENCH
   lv_display_t *bench_display{nullptr};
@@ -993,11 +997,10 @@ inline void pager_action(View &view, Action action) {
   show_agenda_page(view);
 }
 
-inline void on_action(lv_event_t *event) {
+inline void perform_action(Action action) {
   auto *view = active();
   if (!accepts_input(view) || view->editor) return;
   lv_anim_delete(view, animate_scroll);
-  const auto action = static_cast<Action>(reinterpret_cast<uintptr_t>(lv_event_get_user_data(event)));
   if (!view->time_valid && action != Action::BACK) return;
   if (action == Action::ADD || action == Action::EDIT || action == Action::DELETE)
     return open_editor(*view, action);
@@ -1072,6 +1075,10 @@ inline void on_action(lv_event_t *event) {
     case Action::LATER: return;
   }
   show_range(*view);
+}
+
+inline void on_action(lv_event_t *event) {
+  perform_action(static_cast<Action>(reinterpret_cast<uintptr_t>(lv_event_get_user_data(event))));
 }
 
 inline void open_event(View &view, size_t index) {
@@ -1634,7 +1641,6 @@ inline void drill_to_day(View &view, Date date, bool cached, bool agenda = false
 
 inline void on_schedule_touch(View &view, lv_event_code_t code, lv_point_t touch, const lv_area_t &area) {
   if (code == LV_EVENT_PRESSED) {
-    view.timeline_pressed = true;
     const bool stopped = lv_anim_delete(&view, animate_scroll);
     const int body_top = area.y1 + schedule_header(view);
     view.dragging_band = view.band_scroll_max && touch.y >= area.y1 + view.row_height && touch.y < body_top;
@@ -1645,7 +1651,6 @@ inline void on_schedule_touch(View &view, lv_event_code_t code, lv_point_t touch
     view.drag_velocity = 0;
     return;
   }
-  if (!view.timeline_pressed || (code != LV_EVENT_PRESSING && code != LV_EVENT_RELEASED)) return;
   const int delta = view.drag.distance(touch.y);
   if (delta && view.dragging_band) {
     view.drag.last_y = touch.y;
@@ -1669,7 +1674,6 @@ inline void on_schedule_touch(View &view, lv_event_code_t code, lv_point_t touch
     }
   }
   if (code == LV_EVENT_PRESSING) return;
-  view.timeline_pressed = false;
   if (view.drag.moved) {
     if (!view.dragging_band && view.drag.tracking && lv_tick_elaps(view.drag_sample_at) < 100 && std::abs(view.drag_velocity) >= 250) {
       const int travel = view.drag_velocity * view.schedule_scale / (7 * view.row_height);
@@ -1746,9 +1750,31 @@ inline void on_grid(lv_event_t *event) {
   lv_area_t area;
   lv_obj_get_coords(view.date_grid, &area);
   const auto code = lv_event_get_code(event);
+  if (code == LV_EVENT_PRESSED) {
+    view.grid_press = touch;
+    view.grid_gesture = GridGesture::TAP;
+  } else {
+    if (view.grid_gesture == GridGesture::IDLE) return;
+    const int dx = touch.x - view.grid_press.x;
+    const int dy = touch.y - view.grid_press.y;
+    const bool sideways = std::abs(dx) > std::abs(dy) * 3 / 2;
+    if (view.grid_gesture == GridGesture::TAP && std::max(std::abs(dx), std::abs(dy)) >= GRID_DRAG_SLOP)
+      view.grid_gesture = sideways ? GridGesture::HORIZONTAL : GridGesture::VERTICAL;
+    const auto gesture = view.grid_gesture;
+    if (code == LV_EVENT_RELEASED) view.grid_gesture = GridGesture::IDLE;
+    if (gesture == GridGesture::HORIZONTAL) {
+      if (code == LV_EVENT_RELEASED && sideways && std::abs(dx) >= GRID_SWIPE_DISTANCE)
+        perform_action(dx < 0 ? Action::NEXT : Action::PREVIOUS);
+      return;
+    }
+    if (gesture == GridGesture::VERTICAL) {
+      view.drag.moved = true;
+      if (view.mode == CalendarView::MONTH) return;
+    }
+  }
   if (shows_timeline(view)) return on_schedule_touch(view, code, touch, area);
   if (view.mode == CalendarView::DAY) return on_agenda_touch(view, code, touch, area);
-  if (code != LV_EVENT_PRESSED) return;
+  if (code != LV_EVENT_RELEASED) return;
   if (touch.x < area.x1 || touch.x > area.x2 || touch.y < area.y1 || touch.y > area.y2) return;
   const int column = week_column_at(touch.x - area.x1, lv_area_get_width(&area));
   if (column < 0) return;
@@ -1756,7 +1782,6 @@ inline void on_grid(lv_event_t *event) {
   const int week = grid_index_at(touch.y - area.y1 - header, lv_area_get_height(&area) - header,
                                  view.window.range.days / 7);
   if (week < 0) return;
-  consume_navigation_touch(view.date_grid);
   const int index = week * 7 + column;
   drill_to_day(view, {view.window.range.first.day + index}, view.month[index].complete);
 }
