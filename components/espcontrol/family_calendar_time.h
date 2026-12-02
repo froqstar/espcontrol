@@ -139,4 +139,12 @@ inline LocalDay local_day(Date date) {
   return {date, {local_midnight(date), local_midnight({date.day + 1})}};
 }
 
+inline bool local_date(int64_t seconds, Date &out) {
+  const auto timestamp = static_cast<time_t>(seconds);
+  std::tm local{};
+  if (timestamp != seconds || !localtime_r(&timestamp, &local)) return false;
+  out = civil_date(local.tm_year + 1900, local.tm_mon + 1, local.tm_mday);
+  return true;
+}
+
 }  // namespace espcontrol::family_calendar

@@ -24,6 +24,8 @@ On the panel, tap **Filter**, choose whose events to show, then tap **Done**. Sh
 
 Use **Today** to return to the current date. The arrows move by one day, week, or month, depending on the view. Automatic opens Day on compact panels and Week on wider panels.
 
+Tap the name of the current view to pick **Day**, **Week**, **Month**, or **Schedule**. Switching views keeps the selected date. In today's Day view, tap **Tomorrow** to go straight to the next day's agenda.
+
 Weeks start on Monday by default. Under **Card Settings**, choose Sunday to make it the first column in Week and Month.
 
 On a wide display, tap an event in the Week grid for details. Tap a day heading or its overflow count for the day's full agenda. On a compact display, tap a date in the seven-day selector to switch agendas. Tap **Back** to leave event details or return to the dashboard.
@@ -31,5 +33,9 @@ On a wide display, tap an event in the Week grid for details. Tap a day heading 
 In Month view, tap any date to open its Day agenda, then use **Back** to return to the grid. Compact displays show an event count or dot. Wider displays can show event titles and an overflow count when there is room and all data for that date has loaded.
 
 In Schedule, swipe up or down the time grid to browse hours. Switch between one-hour and half-hour lines to change the scale. The arrows move by the number of days on screen, and **Today** brings the current time into view. Tap a day heading or a crowded column marker to see the Day agenda. Use **Maximum days in Schedule** to show fewer columns on wider screens. Compact screens show one day.
+
+## Check event details
+
+Tap an event to see its local dates and times, assigned profiles, and source calendar. A question mark marks an event that the source reports as tentative. The panel can load a short location and notes preview when it finds a unique match in Home Assistant. The details stay open during a calendar refresh. Tap **Back** to return to the same spot in the calendar.
 
 If Home Assistant goes offline, the panel can show the last loaded range and its refresh time, including after you close and reopen the same card. A date outside that range shows that it hasn't loaded. The panel keeps one calendar range in memory and clears it when the dashboard configuration changes or the device needs the memory. Add or change events in Home Assistant or the calendar provider's app.

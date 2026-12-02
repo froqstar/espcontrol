@@ -4,6 +4,7 @@
 #include <ctime>
 
 #include "family_calendar_cache.h"
+#include "family_calendar_detail.h"
 #include "family_calendar_profiles.h"
 #include "family_calendar_schedule.h"
 
@@ -350,6 +351,39 @@ static void retained_calendar_bank() {
   assert(visible(reopened, date) == 0);
 }
 
+static void event_details_after_refresh() {
+  CacheTestStorage<EventSnapshot<4, 200>> storage;
+  auto &cache = storage.cache;
+  const auto date = civil_date(2026, 12, 2);
+  const auto window = view_window(date, CalendarView::DAY, true);
+  const auto slice = window.slice_for(date);
+  assert(cache.accept(window, slice, 0, 3, "FC1C\n2026-12-02|2026-12-05|T|Family visit\n.", 1) == Coverage::COMPLETE);
+  EventSelection selected;
+  assert(selected.select(cache.snapshot(), 0));
+  assert(cache.accept(window, slice, 0, 3, "FC1C\ntruncated", 2) == Coverage::MALFORMED);
+  assert(cache.accept(window, slice, 0, 3, "FC1C\n.", 3) == Coverage::COMPLETE);
+  assert(cache.accept(window, slice, 0, 3, "FC1C\n2026-12-02|2026-12-03|-|School play\n.", 4) == Coverage::COMPLETE);
+  assert(std::strcmp(selected.title, "Family visit") == 0 && selected.event.tentative && selected.event.profiles == 3);
+  const auto all_day = event_dates(selected.event, date);
+  assert(all_day.first.day == date.day && all_day.last.day == civil_date(2026, 12, 4).day);
+  const auto timed_event = parse("2026-06-04T22:45:00Z", "2026-06-04T23:15:00Z");
+  const auto timed = event_dates(timed_event, date);
+  assert(timed.first.day == civil_date(2026, 6, 4).day && timed.last.day == civil_date(2026, 6, 5).day);
+  assert(event_preview_template(selected.event).rfind("{% set all_day=true %}{% set first='2026-12-02' %}{% set last='2026-12-05' %}", 0) == 0);
+  assert(event_preview_template(timed_event).rfind("{% set all_day=false %}{% set first=", 0) == 0);
+}
+
+static void bounded_event_preview() {
+  EventPreview preview;
+  assert(decode_event_preview("FCD1\nOther event\nElsewhere\nNote\nFamily visit\nCafé\nBring cake 🍰\n.", "Family visit", preview));
+  assert(std::strcmp(preview.location, "Café") == 0 && std::strcmp(preview.notes, "Bring cake 🍰") == 0);
+  assert(!decode_event_preview("FCD1\nFamily visit\nCafé\nOne\nFamily visit\nHall\nTwo\n.", "Family visit", preview));
+  assert(preview.location[0] == '\0' && preview.notes[0] == '\0');
+  assert(decode_event_preview("FCD1\nFamily visit\n\n\n.", "Family visit", preview));
+  assert(!decode_event_preview("FCD0", "Family visit", preview));
+  assert(!decode_event_preview("FCD1\nFamily visit\nCafé\nMissing a separator.", "Family visit", preview));
+}
+
 int main() {
   civil_dates_and_instants();
   local_days();
@@ -362,4 +396,6 @@ int main() {
   schedule_timeline();
   profile_assignments();
   retained_calendar_bank();
+  event_details_after_refresh();
+  bounded_event_preview();
 }

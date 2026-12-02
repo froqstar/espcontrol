@@ -120,14 +120,15 @@ class PageFamilyCalendarModal final : public PageModalPort {
     const bool day_changed = today.day != view_->today.day;
     const bool refresh_due = view_->cache && !view_->slices_remaining && tick - view_->last_read >= 120000;
     if (!view_->time_valid || day_changed || connection != connection_ || refresh_due) {
-      const bool move_to_today = !view_->time_valid || (day_changed && view_->date.day == view_->today.day);
+      const bool move_to_today = !view_->time_valid || (day_changed && !view_->selection.open && view_->date.day == view_->today.day);
       if (move_to_today) {
         view_->date = today;
-        view_->selected = family_calendar::ui::NO_EVENT;
         view_->offset = 0;
       }
       view_->time_valid = true;
       view_->today = today;
+      if (connection != connection_ && view_->selection.open && view_->preview_state == family_calendar::ui::PreviewState::UNAVAILABLE)
+        view_->preview_state = family_calendar::ui::PreviewState::PENDING;
       connection_ = connection;
       if (move_to_today && view_->mode == family_calendar::CalendarView::SCHEDULE)
         family_calendar::ui::center_schedule(*view_);

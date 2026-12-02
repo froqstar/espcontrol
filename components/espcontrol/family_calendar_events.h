@@ -28,6 +28,31 @@ struct Event {
 };
 static_assert(sizeof(Event) <= 24, "Family Calendar summary record exceeds its memory budget");
 
+struct EventDates { Date first, last; };
+
+inline EventDates event_dates(const Event &event, Date fallback) {
+  if (event.all_day) return {{static_cast<int32_t>(event.interval.start)}, {static_cast<int32_t>(event.interval.end - 1)}};
+  EventDates result{fallback, fallback};
+  local_date(event.interval.start, result.first);
+  local_date(event.interval.end, result.last);
+  return result;
+}
+
+struct EventSelection {
+  Event event;
+  char title[MAX_TITLE_BYTES + 1]{};
+  bool open{false};
+
+  template<typename Snapshot>
+  bool select(const Snapshot &snapshot, size_t index) {
+    if (index >= snapshot.count()) return false;
+    event = snapshot.event(index);
+    pages::copy_display_text(title, sizeof(title), snapshot.title(event));
+    open = true;
+    return true;
+  }
+};
+
 inline bool parse_event_interval(std::string_view start, std::string_view end, Event &event) {
   const bool all_day = start.size() == 10;
   if (all_day != (end.size() == 10)) return false;
