@@ -73,9 +73,11 @@ class EventRangeCache {
   }
 
   Coverage accept(Window window, uint8_t slice, uint8_t source, uint8_t profiles,
-                  std::string_view payload, int64_t updated) {
+                  std::string_view payload, int64_t updated, uint8_t *changed_slices = nullptr,
+                  Bank *(*allocate_spare)() = nullptr) {
+    if (changed_slices) *changed_slices = UINT8_MAX;
     if (!window.valid() || slice >= window.slice_count() || source >= MAX_SOURCES) return Coverage::MALFORMED;
-    if (!storage_.spare || !storage_.incoming) {
+    if (!storage_.incoming) {
       mark_failure(window, slice, source);
       return Coverage::MALFORMED;
     }
@@ -89,10 +91,23 @@ class EventRangeCache {
 
     const bool same_window = window == this->window();
     const auto membership = static_cast<uint8_t>(1u << slice);
+    auto &status = storage_.published->coverage[slice][source];
+    if (same_window && result == Coverage::COMPLETE && status.seen && !status.partial && !status.failed &&
+        matches_published(source, membership, incoming)) {
+      status.updated = updated;
+      if (changed_slices) *changed_slices = 0;
+      return result;
+    }
+    if (!storage_.spare && allocate_spare) storage_.spare = allocate_spare();
+    if (!storage_.spare) {
+      mark_failure(window, slice, source);
+      return Coverage::MALFORMED;
+    }
+    uint8_t changed = same_window ? membership : UINT8_MAX;
     auto &candidate = *storage_.spare;
     candidate.events.clear();
     if (same_window) copy_retained(candidate.events, source, membership, result == Coverage::COMPLETE);
-    if (!merge_incoming(candidate.events, membership, incoming)) result = Coverage::PARTIAL;
+    if (!merge_incoming(candidate.events, membership, incoming, changed)) result = Coverage::PARTIAL;
     candidate.events.sort();
 
     if (same_window) candidate.coverage = storage_.published->coverage;
@@ -100,10 +115,28 @@ class EventRangeCache {
     candidate.coverage[slice][source] = {updated, true, result == Coverage::PARTIAL, false};
     candidate.window = window;
     std::swap(storage_.published, storage_.spare);
+    if (changed_slices) *changed_slices = changed;
     return result;
   }
 
  private:
+  // A complete repeat in published order needs only a new freshness timestamp.
+  // Compare occurrences individually so identical titles retain their multiplicity.
+  bool matches_published(uint8_t source, uint8_t membership, const Incoming &incoming) const {
+    const auto &published = snapshot();
+    size_t next = 0;
+    for (size_t i = 0; i < published.count(); ++i) {
+      const auto &old = published.event(i);
+      if (old.source != source || !(old.slices & membership)) continue;
+      if (next == incoming.count()) return false;
+      const auto &event = incoming.event(next++);
+      if (old.interval.start != event.interval.start || old.interval.end != event.interval.end ||
+          old.all_day != event.all_day || old.tentative != event.tentative || old.profiles != event.profiles ||
+          std::strcmp(published.title(old), incoming.title(event)) != 0) return false;
+    }
+    return next == incoming.count();
+  }
+
   void copy_retained(Snapshot &candidate, uint8_t source, uint8_t membership, bool complete) const {
     const auto &previous = snapshot();
     for (size_t index = 0; index < previous.count(); ++index) {
@@ -113,7 +146,7 @@ class EventRangeCache {
     }
   }
 
-  static bool merge_incoming(Snapshot &candidate, uint8_t membership, const Incoming &incoming) {
+  static bool merge_incoming(Snapshot &candidate, uint8_t membership, const Incoming &incoming, uint8_t &changed) {
     // Mark each matched row once per response. If two source events have the
     // same time and visible title they still occupy two rows. A multi-day row
     // returned by adjacent slices is shown once with multiple membership bits.
@@ -128,6 +161,7 @@ class EventRangeCache {
         if (matched[match] || cached.source != event.source || cached.all_day != event.all_day ||
             cached.interval.start != event.interval.start || cached.interval.end != event.interval.end ||
             std::strcmp(candidate.title(cached), title) != 0) continue;
+        if (cached.tentative != event.tentative || cached.profiles != event.profiles) changed |= cached.slices;
         cached.slices |= membership;
         cached.tentative = event.tentative;
         cached.profiles = event.profiles;

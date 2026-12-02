@@ -156,6 +156,7 @@ class PageFamilyCalendarModal final : public PageModalPort {
     const bool refresh_due = view_->cache && !view_->pager.active() && !view_->slices_remaining &&
         tick - view_->last_read >= 120000;
     if (!view_->time_valid || day_changed || connection != connection_ || refresh_due) {
+      const bool background = refresh_due && view_->time_valid && !day_changed && connection == connection_ && ha_api_state_connected();
       const bool move_to_today = !view_->time_valid || (day_changed && !view_->selection.open &&
           !view_->pager.active() && view_->date.day == view_->today.day);
       if (move_to_today) {
@@ -170,7 +171,7 @@ class PageFamilyCalendarModal final : public PageModalPort {
       if (move_to_today && family_calendar::ui::shows_timeline(*view_))
         family_calendar::ui::center_schedule(*view_);
       if (view_->pager.active()) family_calendar::ui::render(*view_);
-      else family_calendar::ui::show_range(*view_);
+      else family_calendar::ui::show_range(*view_, background);
     }
     if (family_calendar::ui::shows_timeline(*view_))
       family_calendar::ui::update_schedule_clock(*view_, family_calendar::local_minute(now));

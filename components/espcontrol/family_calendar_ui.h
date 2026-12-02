@@ -90,6 +90,7 @@ struct View {
   uint32_t request{0}, last_read{0}, read_connection{0};
   uint8_t source_count{0}, source_index{0}, slice{0}, slices_remaining{0};
   uint8_t read_timeouts{0};
+  bool background_refresh{false};
   int agenda_scroll{0};
   int64_t agenda_midnight{0};
   EventSelection selection;
@@ -194,14 +195,11 @@ inline void release_working_buffers(CompactEventCache &cache) {
   release(buffers.spare);
 }
 
-inline bool allocate_working_buffers(CompactEventCache &cache, bool need_spare) {
-  auto buffers = cache.storage();
-  if (!buffers.incoming) buffers.incoming = allocate<CompactEventCache::Incoming>();
-  if (need_spare && buffers.incoming && !buffers.spare) buffers.spare = allocate<CompactEventCache::Bank>();
-  cache.set_working_buffers(buffers.spare, buffers.incoming);
-  if (buffers.incoming && (!need_spare || buffers.spare)) return true;
-  release_working_buffers(cache);
-  return false;
+inline bool allocate_incoming(CompactEventCache &cache) {
+  const auto buffers = cache.storage();
+  if (!buffers.incoming)
+    cache.set_working_buffers(buffers.spare, allocate<CompactEventCache::Incoming>());
+  return cache.storage().incoming != nullptr;
 }
 
 inline uint32_t clear_request(View &view) {
@@ -417,17 +415,36 @@ inline void prepare_agenda(View &view) {
            [&](size_t index, const Event &event, const char *) { view.agenda.append(index, event.all_day); });
 }
 
-inline void prepare_month(View &view) {
+inline int month_header(const View &view);
+
+inline void prepare_month(View &view, uint8_t changed_slices) {
   const bool whole_weeks = !view.cache || view.cache->window() == view.window;
   bool complete = false;
+  int64_t midnight = local_midnight(view.window.range.first);
   for (int index = 0; index < view.window.range.days; ++index) {
     const Date date{view.window.range.first.day + index};
     auto &cell = view.month[index];
     if (!whole_weeks || index % 7 == 0) complete = coverage(view, {date, 1}, 1) == ReadState::READY;
+    const int64_t next = local_midnight({date.day + 1});
     size_t shown = 0;
-    cell.total = day_rows(view, date, 0, std::size(cell.events),
+    cell.total = day_rows(view, LocalDay{date, {midnight, next}}, 0, std::size(cell.events),
                          [&](size_t event, const Event &, const char *) { cell.events[shown++] = event; });
     cell.complete = complete;
+    midnight = next;
+  }
+  if (changed_slices == UINT8_MAX) {
+    lv_obj_invalidate(view.date_grid);
+    return;
+  }
+  lv_area_t area;
+  lv_obj_get_coords(view.date_grid, &area);
+  const int first = area.y1 + month_header(view);
+  const int height = area.y2 + 1 - first;
+  const int weeks = view.window.slice_count();
+  for (int week = 0; week < weeks; ++week) {
+    if (!(changed_slices & (1u << week))) continue;
+    const lv_area_t row{area.x1, first + week * height / weeks, area.x2, first + (week + 1) * height / weeks - 1};
+    lv_obj_invalidate_area(view.date_grid, &row);
   }
 }
 
@@ -609,7 +626,8 @@ inline void update_event_clock(View &view, int64_t now) {
   }
 }
 
-inline void render(View &view) {
+inline void render(View &view, uint8_t changed_slices = UINT8_MAX) {
+  view.background_refresh = false;
   schedule_event_change(view);
   const auto date = civil_fields(view.date);
   const bool month = view.mode == CalendarView::MONTH;
@@ -654,11 +672,11 @@ inline void render(View &view) {
   const bool agenda = view.agenda_open || paging;
   const bool hide_calendar = detail_open && !view.wide_detail;
   lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.date_grid, hide_calendar);
-  if (!hide_calendar) {
+  if (!hide_calendar && changed_slices) {
     if (schedule) prepare_schedule(view);
-    else if (month) prepare_month(view);
+    else if (month) prepare_month(view, changed_slices);
     if (agenda) prepare_agenda(view);
-    lv_obj_invalidate(view.date_grid);
+    if (!month) lv_obj_invalidate(view.date_grid);
   }
   const bool can_retry = paging && connected && (view.pager.state == AgendaPageState::UNAVAILABLE ||
       view.pager.state == AgendaPageState::CHANGED);
@@ -718,8 +736,9 @@ inline void render(View &view) {
     }
   }
   const bool loading = paging ? view.pager.state == AgendaPageState::LOADING : state == ReadState::LOADING;
+  const int previous_bottom = view.pane_bottom;
   layout_footer(view, status, !detail_open && (more || can_retry), loading);
-  if (!hide_calendar && schedule) {
+  if (!hide_calendar && schedule && (changed_slices || view.pane_bottom != previous_bottom)) {
     measure_schedule_cards(view);
     scroll_schedule(view, view.schedule_top);
   }
@@ -775,12 +794,19 @@ inline void queue_reads(View &view) {
   }
 }
 
-inline void finish_read(View &view, bool succeeded) {
+inline void finish_read(View &view, bool succeeded, uint8_t changed_slices = UINT8_MAX) {
   if (!succeeded) view.cache->mark_failure(view.window, view.slice, view.source_index);
   advance_read(view);
   settle_range(view);
+  const bool pending_slices = view.slices_remaining != 0;
   queue_reads(view);
-  render(view);
+  // A failed timer can change coverage for every remaining week.
+  if (pending_slices && !view.slices_remaining) changed_slices = UINT8_MAX;
+  if (view.background_refresh && !changed_slices) {
+    view.background_refresh = view.slices_remaining != 0;
+    return;
+  }
+  render(view, changed_slices);
 }
 
 inline void finish_preview(View &view, bool succeeded) {
@@ -799,6 +825,7 @@ inline void accept(uint32_t call, uint32_t connection, ReadKind kind, bool profi
   clear_request(*view);
   bool succeeded = false;
   auto page_state = AgendaPageState::UNAVAILABLE;
+  uint8_t changed_slices = UINT8_MAX;
   if (response.is_success() && ha_api_state_connected() &&
       connection == ha_read_coordinator().connection_generation()) {
     const auto json = response.get_json();
@@ -808,14 +835,15 @@ inline void accept(uint32_t call, uint32_t connection, ReadKind kind, bool profi
     const auto size = payload ? strnlen(payload, limit + 1) : 0;
     if (size && size <= limit) {
       if (kind == ReadKind::PAGE) {
-        if (view->pager.active() && allocate_working_buffers(*view->cache, false))
+        if (view->pager.active() && allocate_incoming(*view->cache))
           page_state = view->pager.accept({payload, size}, view->profiles.sources[view->pager.source],
                                          *view->cache->storage().incoming);
       } else if (kind == ReadKind::PREVIEW) succeeded = decode_event_preview({payload, size}, view->selection.title, view->preview);
-      else if (allocate_working_buffers(*view->cache, true))
+      else if (allocate_incoming(*view->cache)) {
         succeeded = view->cache->accept(view->window, view->slice, view->source_index,
                                        view->profiles.sources[view->source_index], {payload, size},
-                                       std::time(nullptr)) != Coverage::MALFORMED;
+                                       std::time(nullptr), &changed_slices, allocate<CompactEventCache::Bank>) != Coverage::MALFORMED;
+      }
     }
   }
 #ifdef ESPCONTROL_FAMILY_CALENDAR_BENCH
@@ -828,7 +856,7 @@ inline void accept(uint32_t call, uint32_t connection, ReadKind kind, bool profi
     view->pager.state = page_state;
     render(*view);
   } else if (kind == ReadKind::PREVIEW) finish_preview(*view, succeeded);
-  else finish_read(*view, succeeded);
+  else finish_read(*view, succeeded, changed_slices);
 #ifdef ESPCONTROL_FAMILY_CALENDAR_BENCH
   if (kind == ReadKind::RANGE && succeeded) bench::record(bench::Calendar::UPDATED);
 #endif
@@ -951,13 +979,15 @@ inline void read_next(View &view, bool navigating) {
   if (navigating || failed) render(view);
 }
 
-inline void show_range(View &view) {
+inline void show_range(View &view, bool background = false) {
   if (view.editor) return;
   if (view.pager.active()) {
     view.pager.restart(view.pager.source);
     return show_agenda_page(view);
   }
   const auto window = selected_window(view);
+  view.background_refresh = background && view.window == window && !view.selection.open &&
+      !view.read_timeouts && coverage(view) == ReadState::READY;
   if (!(view.window == window)) view.band_scroll = 0;
   view.window = window;
   if (view.cache && view.time_valid) {
@@ -969,7 +999,7 @@ inline void show_range(View &view) {
     view.slice = view.window.slice_for(view.date);
     view.source_index = 0;
     view.slices_remaining = view.mode == CalendarView::MONTH ? view.window.slice_count() : 1;
-    return read_next(view, true);
+    return read_next(view, !view.background_refresh);
   }
   render(view);
 }
@@ -1330,11 +1360,11 @@ inline lv_area_t schedule_lane_box(lv_area_t column, const ScheduleBlock &block)
           column.x1 + (block.lane + 1) * width / block.lanes - 1 - TIMED_INSET, column.y2};
 }
 
-inline bool schedule_box(const View &view, const lv_area_t &column, const ScheduleBlock &block,
-                         lv_area_t &box) {
+inline bool schedule_box_at(const View &view, const lv_area_t &column, const ScheduleBlock &block,
+                            int offset, lv_area_t &box) {
   const int top = column.y1 + schedule_header(view);
-  const int start = minute_y(view, block.start, column);
-  const int end = std::max(start, minute_y(view, block.end, column) - 1);
+  const int start = minute_y_at(view, block.start, column, offset);
+  const int end = std::max(start, minute_y_at(view, block.end, column, offset) - 1);
   const int visible_start = std::max(start, top);
   if (end < visible_start || visible_start > column.y2) return false;
   // Leave room around the hour rules while preserving very short events.
@@ -1344,6 +1374,10 @@ inline bool schedule_box(const View &view, const lv_area_t &column, const Schedu
   box.y1 = visible_start + inset;
   box.y2 = std::min<int32_t>(end - inset, column.y2);
   return true;
+}
+
+inline bool schedule_box(const View &view, const lv_area_t &column, const ScheduleBlock &block, lv_area_t &box) {
+  return schedule_box_at(view, column, block, view.schedule_top, box);
 }
 
 // The timetable is opaque. Between two offsets, only the ruler, horizontal lines,
@@ -1368,20 +1402,32 @@ inline void invalidate_schedule_scroll(const View &view, int previous) {
   std::array<lv_area_t, MAX_SLICE_DAYS> cards{};
   dirty(area.x1, first_y, gutter_end - 1, area.y2);
   for (int i = 0; i < days; ++i) {
+    const auto column = schedule_column(view, area, i);
     auto &damage = cards[i];
-    damage = schedule_column(view, area, i);
-    damage.y1 = area.y2 + 1;
-    damage.y2 = first_y - 1;
-    const auto include = [&](int start, int end) {
-      const int y1 = minute_y_at(view, start, area, high);
-      const int y2 = minute_y_at(view, end, area, low) + 1;
-      if (y2 < first_y || y1 > area.y2) return;
-      damage.y1 = std::min<int>(damage.y1, y1);
-      damage.y2 = std::max<int>(damage.y2, y2);
+    damage = {column.x1, area.y2 + 1, column.x2, first_y - 1};
+    const auto include = [&](int top, int bottom) {
+      damage.y1 = std::min<int>(damage.y1, top);
+      damage.y2 = std::max<int>(damage.y2, bottom);
     };
     const auto &day = view.schedule[i];
-    for (unsigned n = 0; n < day.count; ++n) include(day.blocks[n].start, day.blocks[n].end);
-    if (view.date.day + i == view.today.day && view.schedule_now >= 0) include(view.schedule_now, view.schedule_now);
+    for (unsigned n = 0; n < day.count; ++n) {
+      const auto &block = day.blocks[n];
+      lv_area_t before, after;
+      const bool was_visible = schedule_box_at(view, column, block, previous, before);
+      const bool visible = schedule_box(view, column, block, after);
+      // Long events can fill the viewport at both offsets, with identical rounded
+      // edges, centred title and markers. Intermediate positions never reach the glass.
+      if (was_visible && visible && before.y1 == after.y1 && before.y2 == after.y2) continue;
+      if (was_visible) include(before.y1, before.y2);
+      if (visible) include(after.y1, after.y2);
+    }
+    if (view.date.day + i == view.today.day && view.schedule_now >= 0) {
+      for (const auto offset : {previous, view.schedule_top}) {
+        if (view.schedule_now < offset) continue;
+        const int y = minute_y_at(view, view.schedule_now, area, offset);
+        if (y <= area.y2) include(y, std::min<int>(area.y2, y + 1));
+      }
+    }
     dirty(damage.x1, damage.y1, damage.x2, damage.y2);
   }
 
@@ -1396,10 +1442,11 @@ inline void invalidate_schedule_scroll(const View &view, int previous) {
     if (std::min(old_y, new_y) > area.y2) break;
     const bool old_visible = minute >= first_old && old_y <= area.y2;
     const bool new_visible = minute + shift >= first_new && minute + shift < MINUTES_PER_DAY && new_y <= area.y2;
-    if ((!old_visible && !new_visible) || (old_visible && new_visible && old_y == new_y)) continue;
+    if (!old_visible && !new_visible) continue;
     const int from = old_visible ? old_y : new_y;
     const int to = new_visible ? new_y : old_y;
     const int y1 = std::min(from, to), y2 = std::max(from, to);
+    if (old_visible && new_visible && old_y == new_y) continue;
     int left = 0, right = days - 1;
     while (left <= right && cards[left].y1 <= y1 && cards[left].y2 >= y2) ++left;
     while (right >= left && cards[right].y1 <= y1 && cards[right].y2 >= y2) --right;
