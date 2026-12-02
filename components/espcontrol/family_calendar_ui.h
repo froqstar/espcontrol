@@ -1843,8 +1843,10 @@ inline bool build_widgets(View &view, int width, int height, int nav_height) {
   view.wide_detail = content_width >= 840;
   view.wide_toolbar = width >= 1100;
   const int nav_width = view.wide_toolbar ? 112 : (content_width - gap * 4) / 5;
-  const int nav_y = view.wide_toolbar ? 0 : 44;
-  view.pane_top = nav_y + nav_height + gap;
+  const int title_row_height = view.wide_toolbar ? 0 : 44;
+  const int header_y = -std::min(6, view.panel_padding);
+  const int nav_y = header_y + title_row_height;
+  view.pane_top = title_row_height + nav_height + gap;
   view.roomy_grid = view.wide_detail && view.pane_bottom - view.pane_top >= row_height * 6;
   view.schedule_band_rows = view.roomy_grid ? SCHEDULE_ALL_DAY_ROWS : 1;
   if (view.wide_toolbar) view.schedule_scale = 30;
@@ -1863,13 +1865,14 @@ inline bool build_widgets(View &view, int width, int height, int nav_height) {
   view.heading = label(view, view.panel, view.heading_width);
   view.detail = label(view, view.panel, content_width);
   if (!view.heading || !view.detail) return false;
-  lv_obj_set_pos(view.heading, heading_x, view.wide_toolbar ? (nav_height - lv_font_get_line_height(view.font)) / 2 : 6);
+  const int heading_y = view.wide_toolbar ? (nav_height - lv_font_get_line_height(view.font)) / 2 : 6;
+  lv_obj_set_pos(view.heading, heading_x, header_y + heading_y);
   lv_label_set_long_mode(view.heading, LV_LABEL_LONG_CLIP);
   lv_obj_set_pos(view.detail, 0, view.pane_top);
   lv_obj_set_style_text_align(view.heading, view.wide_toolbar ? LV_TEXT_ALIGN_LEFT : LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
   if (view.write_sources) {
     const int add_y = view.wide_toolbar ? (nav_height - 44) / 2 : 0;
-    view.write_actions[0] = action_button(view, Action::ADD, "+ Event", width - action_width, add_y, action_width, 44);
+    view.write_actions[0] = action_button(view, Action::ADD, "+ Event", width - action_width, header_y + add_y, action_width, 44);
     view.write_actions[1] = action_button(view, Action::EDIT, "Edit", width - 2 * action_width - gap, 44, action_width, 46);
     view.write_actions[2] = action_button(view, Action::DELETE, "Delete", width - action_width, 44, action_width, 46);
     if (std::any_of(view.write_actions.begin(), view.write_actions.end(), [](const auto *button) { return !button; }))
