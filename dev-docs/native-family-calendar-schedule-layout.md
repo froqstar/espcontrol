@@ -28,7 +28,7 @@ The toolbar sits above the day headings. Each column carries its date. Controls 
 
 ## All-day band
 
-- Pin the date headings and all-day band while the hours scroll. Give wide screens room for two rows of all-day events and compact screens one row. Keep each multi-day event in a consistent row across the visible dates and show its title once.
+- Pin the date headings and all-day band while the hours scroll. Give wide screens room for two rows of all-day events and compact screens one row. Keep each multi-day event in a consistent row across the visible dates and show its title once. Size each occupied row for its tallest wrapped title at the actual span width. When the band would leave less than one timed row visible, it scrolls independently.
 - Use local calendar dates with an exclusive end date. An all-day event from Monday through Wednesday ends at Thursday’s boundary. When a span extends outside the visible range, use a continuation marker at the corresponding edge.
 - Route crowded dates to Day through the all-day band or day heading. The Day agenda puts all-day events above timed events. A hidden event is still reachable from the agenda, including when a band row is used by a multi-day span.
 - Give each visible span a single hit target across its drawn width. An empty part of the band can still open that date’s agenda.
