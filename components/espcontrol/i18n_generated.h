@@ -333,6 +333,7 @@ inline const char *espcontrol_i18n_cs(const char *text) {
   if (std::strcmp(text, "Location") == 0) return "Místo";
   if (std::strcmp(text, "Notes") == 0) return "Poznámky";
   if (std::strcmp(text, "Location and notes unavailable") == 0) return "Místo a poznámky nejsou k dispozici";
+  if (std::strcmp(text, "Timed events") == 0) return "Události s časem";
   if (std::strcmp(text, "All day") == 0) return "Celý den";
   if (std::strcmp(text, "No events") == 0) return "Žádné události";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Neúplná data kalendáře";
@@ -654,6 +655,7 @@ inline const char *espcontrol_i18n_da(const char *text) {
   if (std::strcmp(text, "Location") == 0) return "Sted";
   if (std::strcmp(text, "Notes") == 0) return "Noter";
   if (std::strcmp(text, "Location and notes unavailable") == 0) return "Sted og noter er ikke tilgængelige";
+  if (std::strcmp(text, "Timed events") == 0) return "Begivenheder med tidspunkt";
   if (std::strcmp(text, "All day") == 0) return "Hele dagen";
   if (std::strcmp(text, "No events") == 0) return "Ingen begivenheder";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Ufuldstændige kalenderdata";
@@ -971,6 +973,7 @@ inline const char *espcontrol_i18n_de(const char *text) {
   if (std::strcmp(text, "Location") == 0) return "Ort";
   if (std::strcmp(text, "Notes") == 0) return "Notizen";
   if (std::strcmp(text, "Location and notes unavailable") == 0) return "Ort und Notizen nicht verfügbar";
+  if (std::strcmp(text, "Timed events") == 0) return "Termine mit Uhrzeit";
   if (std::strcmp(text, "All day") == 0) return "Ganztägig";
   if (std::strcmp(text, "No events") == 0) return "Keine Termine";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Unvollständige Kalenderdaten";
@@ -1299,6 +1302,7 @@ inline const char *espcontrol_i18n_es(const char *text) {
   if (std::strcmp(text, "Location") == 0) return "Ubicación";
   if (std::strcmp(text, "Notes") == 0) return "Notas";
   if (std::strcmp(text, "Location and notes unavailable") == 0) return "Ubicación y notas no disponibles";
+  if (std::strcmp(text, "Timed events") == 0) return "Eventos con horario";
   if (std::strcmp(text, "All day") == 0) return "Todo el día";
   if (std::strcmp(text, "No events") == 0) return "Sin eventos";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Datos de calendario incompletos";
@@ -1630,6 +1634,7 @@ inline const char *espcontrol_i18n_fi(const char *text) {
   if (std::strcmp(text, "Location") == 0) return "Sijainti";
   if (std::strcmp(text, "Notes") == 0) return "Muistiinpanot";
   if (std::strcmp(text, "Location and notes unavailable") == 0) return "Sijainti ja muistiinpanot eivät ole saatavilla";
+  if (std::strcmp(text, "Timed events") == 0) return "Kellonaikaan sidotut tapahtumat";
   if (std::strcmp(text, "All day") == 0) return "Koko päivä";
   if (std::strcmp(text, "No events") == 0) return "Ei tapahtumia";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Kalenteritiedot puutteelliset";
@@ -1950,6 +1955,7 @@ inline const char *espcontrol_i18n_fr(const char *text) {
   if (std::strcmp(text, "Tentative") == 0) return "Provisoire";
   if (std::strcmp(text, "Location") == 0) return "Lieu";
   if (std::strcmp(text, "Location and notes unavailable") == 0) return "Lieu et notes indisponibles";
+  if (std::strcmp(text, "Timed events") == 0) return "Événements avec horaire";
   if (std::strcmp(text, "All day") == 0) return "Toute la journée";
   if (std::strcmp(text, "No events") == 0) return "Aucun événement";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Données du calendrier incomplètes";
@@ -2284,6 +2290,7 @@ inline const char *espcontrol_i18n_he(const char *text) {
   if (std::strcmp(text, "Location") == 0) return "מיקום";
   if (std::strcmp(text, "Notes") == 0) return "הערות";
   if (std::strcmp(text, "Location and notes unavailable") == 0) return "המיקום וההערות אינם זמינים";
+  if (std::strcmp(text, "Timed events") == 0) return "אירועים עם שעה";
   if (std::strcmp(text, "All day") == 0) return "כל היום";
   if (std::strcmp(text, "No events") == 0) return "אין אירועים";
   if (std::strcmp(text, "Partial calendar data") == 0) return "נתוני לוח שנה חלקיים";
@@ -2615,6 +2622,7 @@ inline const char *espcontrol_i18n_hu(const char *text) {
   if (std::strcmp(text, "Location") == 0) return "Helyszín";
   if (std::strcmp(text, "Notes") == 0) return "Jegyzetek";
   if (std::strcmp(text, "Location and notes unavailable") == 0) return "A helyszín és a jegyzetek nem érhetők el";
+  if (std::strcmp(text, "Timed events") == 0) return "Időponthoz kötött események";
   if (std::strcmp(text, "All day") == 0) return "Egész nap";
   if (std::strcmp(text, "No events") == 0) return "Nincsenek események";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Hiányos naptáradatok";
@@ -2938,6 +2946,7 @@ inline const char *espcontrol_i18n_it(const char *text) {
   if (std::strcmp(text, "Location") == 0) return "Luogo";
   if (std::strcmp(text, "Notes") == 0) return "Note";
   if (std::strcmp(text, "Location and notes unavailable") == 0) return "Luogo e note non disponibili";
+  if (std::strcmp(text, "Timed events") == 0) return "Eventi con orario";
   if (std::strcmp(text, "All day") == 0) return "Tutto il giorno";
   if (std::strcmp(text, "No events") == 0) return "Nessun evento";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Dati del calendario incompleti";
@@ -3263,6 +3272,7 @@ inline const char *espcontrol_i18n_nb(const char *text) {
   if (std::strcmp(text, "Location") == 0) return "Sted";
   if (std::strcmp(text, "Notes") == 0) return "Notater";
   if (std::strcmp(text, "Location and notes unavailable") == 0) return "Sted og notater er ikke tilgjengelige";
+  if (std::strcmp(text, "Timed events") == 0) return "Hendelser med tidspunkt";
   if (std::strcmp(text, "All day") == 0) return "Hele dagen";
   if (std::strcmp(text, "No events") == 0) return "Ingen hendelser";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Ufullstendige kalenderdata";
@@ -3584,6 +3594,7 @@ inline const char *espcontrol_i18n_nl(const char *text) {
   if (std::strcmp(text, "Location") == 0) return "Locatie";
   if (std::strcmp(text, "Notes") == 0) return "Notities";
   if (std::strcmp(text, "Location and notes unavailable") == 0) return "Locatie en notities niet beschikbaar";
+  if (std::strcmp(text, "Timed events") == 0) return "Afspraken met een tijd";
   if (std::strcmp(text, "All day") == 0) return "Hele dag";
   if (std::strcmp(text, "No events") == 0) return "Geen afspraken";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Onvolledige agendagegevens";
@@ -3910,6 +3921,7 @@ inline const char *espcontrol_i18n_pl(const char *text) {
   if (std::strcmp(text, "Location") == 0) return "Miejsce";
   if (std::strcmp(text, "Notes") == 0) return "Notatki";
   if (std::strcmp(text, "Location and notes unavailable") == 0) return "Miejsce i notatki są niedostępne";
+  if (std::strcmp(text, "Timed events") == 0) return "Wydarzenia z godziną";
   if (std::strcmp(text, "All day") == 0) return "Cały dzień";
   if (std::strcmp(text, "No events") == 0) return "Brak wydarzeń";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Niepełne dane kalendarza";
@@ -4238,6 +4250,7 @@ inline const char *espcontrol_i18n_pt_br(const char *text) {
   if (std::strcmp(text, "Location") == 0) return "Local";
   if (std::strcmp(text, "Notes") == 0) return "Notas";
   if (std::strcmp(text, "Location and notes unavailable") == 0) return "Local e notas indisponíveis";
+  if (std::strcmp(text, "Timed events") == 0) return "Eventos com horário";
   if (std::strcmp(text, "All day") == 0) return "Dia inteiro";
   if (std::strcmp(text, "No events") == 0) return "Sem eventos";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Dados do calendário incompletos";
@@ -4566,6 +4579,7 @@ inline const char *espcontrol_i18n_pt(const char *text) {
   if (std::strcmp(text, "Location") == 0) return "Local";
   if (std::strcmp(text, "Notes") == 0) return "Notas";
   if (std::strcmp(text, "Location and notes unavailable") == 0) return "Local e notas indisponíveis";
+  if (std::strcmp(text, "Timed events") == 0) return "Eventos com horário";
   if (std::strcmp(text, "All day") == 0) return "Dia inteiro";
   if (std::strcmp(text, "No events") == 0) return "Sem eventos";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Dados do calendário incompletos";
@@ -4896,6 +4910,7 @@ inline const char *espcontrol_i18n_ro(const char *text) {
   if (std::strcmp(text, "Location") == 0) return "Locație";
   if (std::strcmp(text, "Notes") == 0) return "Note";
   if (std::strcmp(text, "Location and notes unavailable") == 0) return "Locația și notele sunt indisponibile";
+  if (std::strcmp(text, "Timed events") == 0) return "Evenimente cu oră";
   if (std::strcmp(text, "All day") == 0) return "Toată ziua";
   if (std::strcmp(text, "No events") == 0) return "Niciun eveniment";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Date calendaristice incomplete";
@@ -5229,6 +5244,7 @@ inline const char *espcontrol_i18n_ru(const char *text) {
   if (std::strcmp(text, "Location") == 0) return "Место";
   if (std::strcmp(text, "Notes") == 0) return "Заметки";
   if (std::strcmp(text, "Location and notes unavailable") == 0) return "Место и заметки недоступны";
+  if (std::strcmp(text, "Timed events") == 0) return "События с указанием времени";
   if (std::strcmp(text, "All day") == 0) return "Весь день";
   if (std::strcmp(text, "No events") == 0) return "Нет событий";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Неполные данные календаря";
@@ -5557,6 +5573,7 @@ inline const char *espcontrol_i18n_sk(const char *text) {
   if (std::strcmp(text, "Location") == 0) return "Miesto";
   if (std::strcmp(text, "Notes") == 0) return "Poznámky";
   if (std::strcmp(text, "Location and notes unavailable") == 0) return "Miesto a poznámky nie sú k dispozícii";
+  if (std::strcmp(text, "Timed events") == 0) return "Udalosti s časom";
   if (std::strcmp(text, "All day") == 0) return "Celý deň";
   if (std::strcmp(text, "No events") == 0) return "Žiadne udalosti";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Neúplné údaje kalendára";
@@ -5883,6 +5900,7 @@ inline const char *espcontrol_i18n_sl(const char *text) {
   if (std::strcmp(text, "Location") == 0) return "Lokacija";
   if (std::strcmp(text, "Notes") == 0) return "Opombe";
   if (std::strcmp(text, "Location and notes unavailable") == 0) return "Lokacija in opombe niso na voljo";
+  if (std::strcmp(text, "Timed events") == 0) return "Dogodki z uro";
   if (std::strcmp(text, "All day") == 0) return "Ves dan";
   if (std::strcmp(text, "No events") == 0) return "Ni dogodkov";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Nepopolni podatki koledarja";
@@ -6207,6 +6225,7 @@ inline const char *espcontrol_i18n_sv(const char *text) {
   if (std::strcmp(text, "Location") == 0) return "Plats";
   if (std::strcmp(text, "Notes") == 0) return "Anteckningar";
   if (std::strcmp(text, "Location and notes unavailable") == 0) return "Plats och anteckningar är inte tillgängliga";
+  if (std::strcmp(text, "Timed events") == 0) return "Händelser med klockslag";
   if (std::strcmp(text, "All day") == 0) return "Hela dagen";
   if (std::strcmp(text, "No events") == 0) return "Inga händelser";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Ofullständiga kalenderdata";
@@ -6539,6 +6558,7 @@ inline const char *espcontrol_i18n_tr(const char *text) {
   if (std::strcmp(text, "Location") == 0) return "Konum";
   if (std::strcmp(text, "Notes") == 0) return "Notlar";
   if (std::strcmp(text, "Location and notes unavailable") == 0) return "Konum ve notlar kullanılamıyor";
+  if (std::strcmp(text, "Timed events") == 0) return "Saatli etkinlikler";
   if (std::strcmp(text, "All day") == 0) return "Tüm gün";
   if (std::strcmp(text, "No events") == 0) return "Etkinlik yok";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Takvim verileri eksik";
@@ -6873,6 +6893,7 @@ inline const char *espcontrol_i18n_uk(const char *text) {
   if (std::strcmp(text, "Location") == 0) return "Місце";
   if (std::strcmp(text, "Notes") == 0) return "Нотатки";
   if (std::strcmp(text, "Location and notes unavailable") == 0) return "Місце й нотатки недоступні";
+  if (std::strcmp(text, "Timed events") == 0) return "Події із зазначеним часом";
   if (std::strcmp(text, "All day") == 0) return "Весь день";
   if (std::strcmp(text, "No events") == 0) return "Немає подій";
   if (std::strcmp(text, "Partial calendar data") == 0) return "Неповні дані календаря";
@@ -7216,6 +7237,7 @@ inline const char *espcontrol_i18n_key_en(const char *key) {
   if (std::strcmp(key, "calendar_event_location") == 0) return "Location";
   if (std::strcmp(key, "calendar_event_notes") == 0) return "Notes";
   if (std::strcmp(key, "calendar_event_preview_unavailable") == 0) return "Location and notes unavailable";
+  if (std::strcmp(key, "calendar_timed_events") == 0) return "Timed events";
   if (std::strcmp(key, "calendar_all_day") == 0) return "All day";
   if (std::strcmp(key, "calendar_no_events") == 0) return "No events";
   if (std::strcmp(key, "calendar_partial") == 0) return "Partial calendar data";
@@ -7552,6 +7574,7 @@ inline const char *espcontrol_i18n_key_cs(const char *key) {
   if (std::strcmp(key, "calendar_event_location") == 0) return "Místo";
   if (std::strcmp(key, "calendar_event_notes") == 0) return "Poznámky";
   if (std::strcmp(key, "calendar_event_preview_unavailable") == 0) return "Místo a poznámky nejsou k dispozici";
+  if (std::strcmp(key, "calendar_timed_events") == 0) return "Události s časem";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Celý den";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Žádné události";
   if (std::strcmp(key, "calendar_partial") == 0) return "Neúplná data kalendáře";
@@ -7879,6 +7902,7 @@ inline const char *espcontrol_i18n_key_da(const char *key) {
   if (std::strcmp(key, "calendar_event_location") == 0) return "Sted";
   if (std::strcmp(key, "calendar_event_notes") == 0) return "Noter";
   if (std::strcmp(key, "calendar_event_preview_unavailable") == 0) return "Sted og noter er ikke tilgængelige";
+  if (std::strcmp(key, "calendar_timed_events") == 0) return "Begivenheder med tidspunkt";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Hele dagen";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Ingen begivenheder";
   if (std::strcmp(key, "calendar_partial") == 0) return "Ufuldstændige kalenderdata";
@@ -8202,6 +8226,7 @@ inline const char *espcontrol_i18n_key_de(const char *key) {
   if (std::strcmp(key, "calendar_event_location") == 0) return "Ort";
   if (std::strcmp(key, "calendar_event_notes") == 0) return "Notizen";
   if (std::strcmp(key, "calendar_event_preview_unavailable") == 0) return "Ort und Notizen nicht verfügbar";
+  if (std::strcmp(key, "calendar_timed_events") == 0) return "Termine mit Uhrzeit";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Ganztägig";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Keine Termine";
   if (std::strcmp(key, "calendar_partial") == 0) return "Unvollständige Kalenderdaten";
@@ -8537,6 +8562,7 @@ inline const char *espcontrol_i18n_key_es(const char *key) {
   if (std::strcmp(key, "calendar_event_location") == 0) return "Ubicación";
   if (std::strcmp(key, "calendar_event_notes") == 0) return "Notas";
   if (std::strcmp(key, "calendar_event_preview_unavailable") == 0) return "Ubicación y notas no disponibles";
+  if (std::strcmp(key, "calendar_timed_events") == 0) return "Eventos con horario";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Todo el día";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Sin eventos";
   if (std::strcmp(key, "calendar_partial") == 0) return "Datos de calendario incompletos";
@@ -8876,6 +8902,7 @@ inline const char *espcontrol_i18n_key_fi(const char *key) {
   if (std::strcmp(key, "calendar_event_location") == 0) return "Sijainti";
   if (std::strcmp(key, "calendar_event_notes") == 0) return "Muistiinpanot";
   if (std::strcmp(key, "calendar_event_preview_unavailable") == 0) return "Sijainti ja muistiinpanot eivät ole saatavilla";
+  if (std::strcmp(key, "calendar_timed_events") == 0) return "Kellonaikaan sidotut tapahtumat";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Koko päivä";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Ei tapahtumia";
   if (std::strcmp(key, "calendar_partial") == 0) return "Kalenteritiedot puutteelliset";
@@ -9203,6 +9230,7 @@ inline const char *espcontrol_i18n_key_fr(const char *key) {
   if (std::strcmp(key, "calendar_tentative") == 0) return "Provisoire";
   if (std::strcmp(key, "calendar_event_location") == 0) return "Lieu";
   if (std::strcmp(key, "calendar_event_preview_unavailable") == 0) return "Lieu et notes indisponibles";
+  if (std::strcmp(key, "calendar_timed_events") == 0) return "Événements avec horaire";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Toute la journée";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Aucun événement";
   if (std::strcmp(key, "calendar_partial") == 0) return "Données du calendrier incomplètes";
@@ -9545,6 +9573,7 @@ inline const char *espcontrol_i18n_key_he(const char *key) {
   if (std::strcmp(key, "calendar_event_location") == 0) return "מיקום";
   if (std::strcmp(key, "calendar_event_notes") == 0) return "הערות";
   if (std::strcmp(key, "calendar_event_preview_unavailable") == 0) return "המיקום וההערות אינם זמינים";
+  if (std::strcmp(key, "calendar_timed_events") == 0) return "אירועים עם שעה";
   if (std::strcmp(key, "calendar_all_day") == 0) return "כל היום";
   if (std::strcmp(key, "calendar_no_events") == 0) return "אין אירועים";
   if (std::strcmp(key, "calendar_partial") == 0) return "נתוני לוח שנה חלקיים";
@@ -9884,6 +9913,7 @@ inline const char *espcontrol_i18n_key_hu(const char *key) {
   if (std::strcmp(key, "calendar_event_location") == 0) return "Helyszín";
   if (std::strcmp(key, "calendar_event_notes") == 0) return "Jegyzetek";
   if (std::strcmp(key, "calendar_event_preview_unavailable") == 0) return "A helyszín és a jegyzetek nem érhetők el";
+  if (std::strcmp(key, "calendar_timed_events") == 0) return "Időponthoz kötött események";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Egész nap";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Nincsenek események";
   if (std::strcmp(key, "calendar_partial") == 0) return "Hiányos naptáradatok";
@@ -10214,6 +10244,7 @@ inline const char *espcontrol_i18n_key_it(const char *key) {
   if (std::strcmp(key, "calendar_event_location") == 0) return "Luogo";
   if (std::strcmp(key, "calendar_event_notes") == 0) return "Note";
   if (std::strcmp(key, "calendar_event_preview_unavailable") == 0) return "Luogo e note non disponibili";
+  if (std::strcmp(key, "calendar_timed_events") == 0) return "Eventi con orario";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Tutto il giorno";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Nessun evento";
   if (std::strcmp(key, "calendar_partial") == 0) return "Dati del calendario incompleti";
@@ -10546,6 +10577,7 @@ inline const char *espcontrol_i18n_key_nb(const char *key) {
   if (std::strcmp(key, "calendar_event_location") == 0) return "Sted";
   if (std::strcmp(key, "calendar_event_notes") == 0) return "Notater";
   if (std::strcmp(key, "calendar_event_preview_unavailable") == 0) return "Sted og notater er ikke tilgjengelige";
+  if (std::strcmp(key, "calendar_timed_events") == 0) return "Hendelser med tidspunkt";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Hele dagen";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Ingen hendelser";
   if (std::strcmp(key, "calendar_partial") == 0) return "Ufullstendige kalenderdata";
@@ -10871,6 +10903,7 @@ inline const char *espcontrol_i18n_key_nl(const char *key) {
   if (std::strcmp(key, "calendar_event_location") == 0) return "Locatie";
   if (std::strcmp(key, "calendar_event_notes") == 0) return "Notities";
   if (std::strcmp(key, "calendar_event_preview_unavailable") == 0) return "Locatie en notities niet beschikbaar";
+  if (std::strcmp(key, "calendar_timed_events") == 0) return "Afspraken met een tijd";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Hele dag";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Geen afspraken";
   if (std::strcmp(key, "calendar_partial") == 0) return "Onvolledige agendagegevens";
@@ -11205,6 +11238,7 @@ inline const char *espcontrol_i18n_key_pl(const char *key) {
   if (std::strcmp(key, "calendar_event_location") == 0) return "Miejsce";
   if (std::strcmp(key, "calendar_event_notes") == 0) return "Notatki";
   if (std::strcmp(key, "calendar_event_preview_unavailable") == 0) return "Miejsce i notatki są niedostępne";
+  if (std::strcmp(key, "calendar_timed_events") == 0) return "Wydarzenia z godziną";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Cały dzień";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Brak wydarzeń";
   if (std::strcmp(key, "calendar_partial") == 0) return "Niepełne dane kalendarza";
@@ -11540,6 +11574,7 @@ inline const char *espcontrol_i18n_key_pt_br(const char *key) {
   if (std::strcmp(key, "calendar_event_location") == 0) return "Local";
   if (std::strcmp(key, "calendar_event_notes") == 0) return "Notas";
   if (std::strcmp(key, "calendar_event_preview_unavailable") == 0) return "Local e notas indisponíveis";
+  if (std::strcmp(key, "calendar_timed_events") == 0) return "Eventos com horário";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Dia inteiro";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Sem eventos";
   if (std::strcmp(key, "calendar_partial") == 0) return "Dados do calendário incompletos";
@@ -11875,6 +11910,7 @@ inline const char *espcontrol_i18n_key_pt(const char *key) {
   if (std::strcmp(key, "calendar_event_location") == 0) return "Local";
   if (std::strcmp(key, "calendar_event_notes") == 0) return "Notas";
   if (std::strcmp(key, "calendar_event_preview_unavailable") == 0) return "Local e notas indisponíveis";
+  if (std::strcmp(key, "calendar_timed_events") == 0) return "Eventos com horário";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Dia inteiro";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Sem eventos";
   if (std::strcmp(key, "calendar_partial") == 0) return "Dados do calendário incompletos";
@@ -12213,6 +12249,7 @@ inline const char *espcontrol_i18n_key_ro(const char *key) {
   if (std::strcmp(key, "calendar_event_location") == 0) return "Locație";
   if (std::strcmp(key, "calendar_event_notes") == 0) return "Note";
   if (std::strcmp(key, "calendar_event_preview_unavailable") == 0) return "Locația și notele sunt indisponibile";
+  if (std::strcmp(key, "calendar_timed_events") == 0) return "Evenimente cu oră";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Toată ziua";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Niciun eveniment";
   if (std::strcmp(key, "calendar_partial") == 0) return "Date calendaristice incomplete";
@@ -12554,6 +12591,7 @@ inline const char *espcontrol_i18n_key_ru(const char *key) {
   if (std::strcmp(key, "calendar_event_location") == 0) return "Место";
   if (std::strcmp(key, "calendar_event_notes") == 0) return "Заметки";
   if (std::strcmp(key, "calendar_event_preview_unavailable") == 0) return "Место и заметки недоступны";
+  if (std::strcmp(key, "calendar_timed_events") == 0) return "События с указанием времени";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Весь день";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Нет событий";
   if (std::strcmp(key, "calendar_partial") == 0) return "Неполные данные календаря";
@@ -12890,6 +12928,7 @@ inline const char *espcontrol_i18n_key_sk(const char *key) {
   if (std::strcmp(key, "calendar_event_location") == 0) return "Miesto";
   if (std::strcmp(key, "calendar_event_notes") == 0) return "Poznámky";
   if (std::strcmp(key, "calendar_event_preview_unavailable") == 0) return "Miesto a poznámky nie sú k dispozícii";
+  if (std::strcmp(key, "calendar_timed_events") == 0) return "Udalosti s časom";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Celý deň";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Žiadne udalosti";
   if (std::strcmp(key, "calendar_partial") == 0) return "Neúplné údaje kalendára";
@@ -13224,6 +13263,7 @@ inline const char *espcontrol_i18n_key_sl(const char *key) {
   if (std::strcmp(key, "calendar_event_location") == 0) return "Lokacija";
   if (std::strcmp(key, "calendar_event_notes") == 0) return "Opombe";
   if (std::strcmp(key, "calendar_event_preview_unavailable") == 0) return "Lokacija in opombe niso na voljo";
+  if (std::strcmp(key, "calendar_timed_events") == 0) return "Dogodki z uro";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Ves dan";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Ni dogodkov";
   if (std::strcmp(key, "calendar_partial") == 0) return "Nepopolni podatki koledarja";
@@ -13554,6 +13594,7 @@ inline const char *espcontrol_i18n_key_sv(const char *key) {
   if (std::strcmp(key, "calendar_event_location") == 0) return "Plats";
   if (std::strcmp(key, "calendar_event_notes") == 0) return "Anteckningar";
   if (std::strcmp(key, "calendar_event_preview_unavailable") == 0) return "Plats och anteckningar är inte tillgängliga";
+  if (std::strcmp(key, "calendar_timed_events") == 0) return "Händelser med klockslag";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Hela dagen";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Inga händelser";
   if (std::strcmp(key, "calendar_partial") == 0) return "Ofullständiga kalenderdata";
@@ -13894,6 +13935,7 @@ inline const char *espcontrol_i18n_key_tr(const char *key) {
   if (std::strcmp(key, "calendar_event_location") == 0) return "Konum";
   if (std::strcmp(key, "calendar_event_notes") == 0) return "Notlar";
   if (std::strcmp(key, "calendar_event_preview_unavailable") == 0) return "Konum ve notlar kullanılamıyor";
+  if (std::strcmp(key, "calendar_timed_events") == 0) return "Saatli etkinlikler";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Tüm gün";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Etkinlik yok";
   if (std::strcmp(key, "calendar_partial") == 0) return "Takvim verileri eksik";
@@ -14236,6 +14278,7 @@ inline const char *espcontrol_i18n_key_uk(const char *key) {
   if (std::strcmp(key, "calendar_event_location") == 0) return "Місце";
   if (std::strcmp(key, "calendar_event_notes") == 0) return "Нотатки";
   if (std::strcmp(key, "calendar_event_preview_unavailable") == 0) return "Місце й нотатки недоступні";
+  if (std::strcmp(key, "calendar_timed_events") == 0) return "Події із зазначеним часом";
   if (std::strcmp(key, "calendar_all_day") == 0) return "Весь день";
   if (std::strcmp(key, "calendar_no_events") == 0) return "Немає подій";
   if (std::strcmp(key, "calendar_partial") == 0) return "Неповні дані календаря";

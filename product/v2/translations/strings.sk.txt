@@ -341,6 +341,7 @@ calendar_tentative=Predbežné
 calendar_event_location=Miesto
 calendar_event_notes=Poznámky
 calendar_event_preview_unavailable=Miesto a poznámky nie sú k dispozícii
+calendar_timed_events=Udalosti s časom
 calendar_all_day=Celý deň
 calendar_no_events=Žiadne udalosti
 calendar_partial=Neúplné údaje kalendára

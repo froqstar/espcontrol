@@ -341,6 +341,7 @@ calendar_tentative=Предварительно
 calendar_event_location=Место
 calendar_event_notes=Заметки
 calendar_event_preview_unavailable=Место и заметки недоступны
+calendar_timed_events=События с указанием времени
 calendar_all_day=Весь день
 calendar_no_events=Нет событий
 calendar_partial=Неполные данные календаря

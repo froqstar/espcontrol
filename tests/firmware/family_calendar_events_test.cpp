@@ -4,6 +4,7 @@
 #include <ctime>
 
 #include "family_calendar_cache.h"
+#include "family_calendar_agenda.h"
 #include "family_calendar_detail.h"
 #include "family_calendar_profiles.h"
 #include "family_calendar_schedule.h"
@@ -384,6 +385,41 @@ static void bounded_event_preview() {
   assert(!decode_event_preview("FCD1\nFamily visit\nCafé\nMissing a separator.", "Family visit", preview));
 }
 
+static void agenda_layout() {
+  DayAgenda agenda;
+  assert(agenda.rows() == 0 && agenda.clamp_scroll(73, 120, 46, 6) == 0);
+  agenda.append(6, true);
+  agenda.append(7, true);
+  agenda.append(8, false);
+  assert(agenda.rows() == 5);
+  assert(agenda.row(0).kind == AgendaRowKind::ALL_DAY);
+  assert(agenda.row(1).kind == AgendaRowKind::EVENT && agenda.row(1).event == 6);
+  assert(agenda.row(2).kind == AgendaRowKind::EVENT && agenda.row(2).event == 7);
+  assert(agenda.row(3).kind == AgendaRowKind::TIMED);
+  assert(agenda.row(4).kind == AgendaRowKind::EVENT && agenda.row(4).event == 8);
+  assert(agenda.hit(49, 46, 6).kind == AgendaRowKind::EMPTY);
+  assert(agenda.hit(61, 46, 6).event == 6);
+  assert(agenda.clamp_scroll(999, 120, 46, 6) == 134);
+  agenda.clear();
+  agenda.append(1, false);
+  assert(agenda.rows() == 1 && agenda.row(0).event == 1);
+}
+
+static void week_spanning_events() {
+  WeekBand band;
+  band.place(0, 0b0001110);
+  band.place(1, 0b0011000);  // This overlaps the first span.
+  band.place(2, 0b1100000);
+  band.place(3, 0b0010001);  // Isolated dates remain in their own cells.
+  assert(band.end() - band.begin() == 2);
+  assert(!band.at(0) && !band.at(4));
+  assert(band.at(1) && band.at(1)->event == 0 && band.at(1)->first == 1 && band.at(1)->end == 4);
+  assert(band.at(3) == band.at(1));
+  assert(band.at(6) && band.at(6)->event == 2);
+  band.clear();
+  assert(band.empty() && !band.at(1));
+}
+
 int main() {
   civil_dates_and_instants();
   local_days();
@@ -398,4 +434,6 @@ int main() {
   retained_calendar_bank();
   event_details_after_refresh();
   bounded_event_preview();
+  agenda_layout();
+  week_spanning_events();
 }

@@ -341,6 +341,7 @@ calendar_tentative=Geçici
 calendar_event_location=Konum
 calendar_event_notes=Notlar
 calendar_event_preview_unavailable=Konum ve notlar kullanılamıyor
+calendar_timed_events=Saatli etkinlikler
 calendar_all_day=Tüm gün
 calendar_no_events=Etkinlik yok
 calendar_partial=Takvim verileri eksik

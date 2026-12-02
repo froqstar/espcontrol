@@ -343,6 +343,7 @@ calendar_tentative=Tentative
 calendar_event_location=Location
 calendar_event_notes=Notes
 calendar_event_preview_unavailable=Location and notes unavailable
+calendar_timed_events=Timed events
 calendar_all_day=All day
 calendar_no_events=No events
 calendar_partial=Partial calendar data

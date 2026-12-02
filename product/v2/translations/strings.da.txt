@@ -341,6 +341,7 @@ calendar_tentative=Foreløbig
 calendar_event_location=Sted
 calendar_event_notes=Noter
 calendar_event_preview_unavailable=Sted og noter er ikke tilgængelige
+calendar_timed_events=Begivenheder med tidspunkt
 calendar_all_day=Hele dagen
 calendar_no_events=Ingen begivenheder
 calendar_partial=Ufuldstændige kalenderdata

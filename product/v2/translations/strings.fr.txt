@@ -341,6 +341,7 @@ calendar_tentative=Provisoire
 calendar_event_location=Lieu
 calendar_event_notes=Notes
 calendar_event_preview_unavailable=Lieu et notes indisponibles
+calendar_timed_events=Événements avec horaire
 calendar_all_day=Toute la journée
 calendar_no_events=Aucun événement
 calendar_partial=Données du calendrier incomplètes

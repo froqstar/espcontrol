@@ -341,6 +341,7 @@ calendar_tentative=Попередньо
 calendar_event_location=Місце
 calendar_event_notes=Нотатки
 calendar_event_preview_unavailable=Місце й нотатки недоступні
+calendar_timed_events=Події із зазначеним часом
 calendar_all_day=Весь день
 calendar_no_events=Немає подій
 calendar_partial=Неповні дані календаря

@@ -341,6 +341,7 @@ calendar_tentative=Provizoriu
 calendar_event_location=Locație
 calendar_event_notes=Note
 calendar_event_preview_unavailable=Locația și notele sunt indisponibile
+calendar_timed_events=Evenimente cu oră
 calendar_all_day=Toată ziua
 calendar_no_events=Niciun eveniment
 calendar_partial=Date calendaristice incomplete

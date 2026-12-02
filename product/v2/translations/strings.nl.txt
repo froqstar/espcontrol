@@ -341,6 +341,7 @@ calendar_tentative=Voorlopig
 calendar_event_location=Locatie
 calendar_event_notes=Notities
 calendar_event_preview_unavailable=Locatie en notities niet beschikbaar
+calendar_timed_events=Afspraken met een tijd
 calendar_all_day=Hele dag
 calendar_no_events=Geen afspraken
 calendar_partial=Onvolledige agendagegevens

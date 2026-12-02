@@ -341,6 +341,7 @@ calendar_tentative=Začasno
 calendar_event_location=Lokacija
 calendar_event_notes=Opombe
 calendar_event_preview_unavailable=Lokacija in opombe niso na voljo
+calendar_timed_events=Dogodki z uro
 calendar_all_day=Ves dan
 calendar_no_events=Ni dogodkov
 calendar_partial=Nepopolni podatki koledarja

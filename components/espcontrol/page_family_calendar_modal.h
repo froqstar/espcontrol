@@ -123,7 +123,7 @@ class PageFamilyCalendarModal final : public PageModalPort {
       const bool move_to_today = !view_->time_valid || (day_changed && !view_->selection.open && view_->date.day == view_->today.day);
       if (move_to_today) {
         view_->date = today;
-        view_->offset = 0;
+        view_->agenda_scroll = 0;
       }
       view_->time_valid = true;
       view_->today = today;

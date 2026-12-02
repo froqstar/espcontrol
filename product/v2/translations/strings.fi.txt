@@ -341,6 +341,7 @@ calendar_tentative=Alustava
 calendar_event_location=Sijainti
 calendar_event_notes=Muistiinpanot
 calendar_event_preview_unavailable=Sijainti ja muistiinpanot eivät ole saatavilla
+calendar_timed_events=Kellonaikaan sidotut tapahtumat
 calendar_all_day=Koko päivä
 calendar_no_events=Ei tapahtumia
 calendar_partial=Kalenteritiedot puutteelliset

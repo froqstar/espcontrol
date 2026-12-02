@@ -341,6 +341,7 @@ calendar_tentative=Preliminär
 calendar_event_location=Plats
 calendar_event_notes=Anteckningar
 calendar_event_preview_unavailable=Plats och anteckningar är inte tillgängliga
+calendar_timed_events=Händelser med klockslag
 calendar_all_day=Hela dagen
 calendar_no_events=Inga händelser
 calendar_partial=Ofullständiga kalenderdata

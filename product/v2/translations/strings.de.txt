@@ -341,6 +341,7 @@ calendar_tentative=Vorläufig
 calendar_event_location=Ort
 calendar_event_notes=Notizen
 calendar_event_preview_unavailable=Ort und Notizen nicht verfügbar
+calendar_timed_events=Termine mit Uhrzeit
 calendar_all_day=Ganztägig
 calendar_no_events=Keine Termine
 calendar_partial=Unvollständige Kalenderdaten

@@ -26,9 +26,11 @@ Use **Today** to return to the current date. The arrows move by one day, week, o
 
 Tap the name of the current view to pick **Day**, **Week**, **Month**, or **Schedule**. Switching views keeps the selected date. In today's Day view, tap **Tomorrow** to go straight to the next day's agenda.
 
+Swipe up or down in the Day agenda to browse events. All-day events appear above timed events. An arrow before a time means the event started on an earlier date.
+
 Weeks start on Monday by default. Under **Card Settings**, choose Sunday to make it the first column in Week and Month.
 
-On a wide display, tap an event in the Week grid for details. Tap a day heading or its overflow count for the day's full agenda. On a compact display, tap a date in the seven-day selector to switch agendas. Tap **Back** to leave event details or return to the dashboard.
+On a wide display, the Week grid uses a shared row for multi-day all-day events. Tap a span or an event for details, or tap a day heading or overflow count to open that day's full agenda. On a compact display, tap a date in the seven-day selector to switch agendas. Tap **Back** to leave event details or return to the dashboard.
 
 In Month view, tap any date to open its Day agenda, then use **Back** to return to the grid. Compact displays show an event count or dot. Wider displays can show event titles and an overflow count when there is room and all data for that date has loaded.
 

@@ -342,6 +342,7 @@ calendar_tentative=זמני
 calendar_event_location=מיקום
 calendar_event_notes=הערות
 calendar_event_preview_unavailable=המיקום וההערות אינם זמינים
+calendar_timed_events=אירועים עם שעה
 calendar_all_day=כל היום
 calendar_no_events=אין אירועים
 calendar_partial=נתוני לוח שנה חלקיים

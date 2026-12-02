@@ -341,6 +341,7 @@ calendar_tentative=Ideiglenes
 calendar_event_location=Helyszín
 calendar_event_notes=Jegyzetek
 calendar_event_preview_unavailable=A helyszín és a jegyzetek nem érhetők el
+calendar_timed_events=Időponthoz kötött események
 calendar_all_day=Egész nap
 calendar_no_events=Nincsenek események
 calendar_partial=Hiányos naptáradatok
