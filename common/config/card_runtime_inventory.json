@@ -3,9 +3,33 @@
   "lifecycleVocabulary": {
     "subscriptions": ["none", "state", "attributes", "local", "time", "action_response", "http"],
     "actions": ["none", "home_assistant_service", "local", "http", "navigation", "modal"],
-    "modalOwners": ["none", "alarm", "climate", "cover", "image", "media", "wifi_qr", "weather"]
+    "modalOwners": ["none", "alarm", "climate", "cover", "image", "media", "wifi_qr", "weather", "family_calendar"]
   },
   "types": {
+    "family_calendar": {
+      "classification": "canonical",
+      "canonicalType": "family_calendar",
+      "webRegistration": "family_calendar",
+      "firmwareFamily": "FAMILY_CALENDAR",
+      "lifecycle": {
+        "subscriptions": [
+          "action_response"
+        ],
+        "actions": [
+          "modal"
+        ],
+        "modalOwner": "family_calendar"
+      },
+      "modes": [
+        {
+          "name": "weekday launcher",
+          "config": {
+            "entity": "calendar.family",
+            "options": "calendar_sources=calendar.school,calendar_view=week"
+          }
+        }
+      ]
+    },
     "flights": {
       "classification": "canonical",
       "canonicalType": "flights",

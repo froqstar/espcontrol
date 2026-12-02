@@ -318,3 +318,15 @@ ha_disconnected_title=החיבור ל-Home Assistant נותק
 ha_disconnected_instructions=בדקו את המכשיר ב-Home Assistant\nלאיתור מפתח הצפנה או התראת חיבור
 ha_disconnected_path=הגדרות > מכשירים ושירותים\n> ESPHome
 temperature=כעת
+
+# Family calendar
+family_calendar=לוח שנה משפחתי
+calendar_view_day=יום
+calendar_view_week=שבוע
+calendar_all_day=כל היום
+calendar_no_events=אין אירועים
+calendar_partial=נתוני לוח שנה חלקיים
+calendar_stale=ייתכן שלוח השנה אינו מעודכן
+calendar_unavailable=לוח השנה אינו זמין
+calendar_choose_source=בחרו לוח שנה של Home Assistant
+calendar_waiting_time=ממתין לעדכון השעה

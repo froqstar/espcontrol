@@ -68,6 +68,29 @@ void display_text() {
   assert(copy_display_text(nullptr,0,"a").truncated);assert(!copy_display_text(nullptr,0,{}).truncated);
   assert(allocations==before);
 }
+
+void family_calendar_launcher(const DeviceUiLimits &limits) {
+  constexpr auto options = "calendar_sources=calendar.school%7Ccalendar.work,calendar_view=week";
+  const std::string value = std::string("calendar.family;;;;;;family_calendar;;") + options;
+  const auto parsed = parse_cfg(value);
+  assert(parsed.type == "family_calendar" && parsed.entity == "calendar.family");
+  assert(cfg_option_value(parsed.options, "calendar_sources") == "calendar.school|calendar.work");
+  assert(cfg_option_value(parsed.options, "calendar_view") == "week");
+
+  Fixture config(limits, value);
+  BasicCardDefinition card;
+  assert(prepare_basic_card(config.store, 0, card));
+  assert(card.kind == BasicCardKind::FAMILY_CALENDAR && card.push_feedback && !card.ha_input);
+  Arena arena;
+  Subscriptions subscriptions;
+  PageCardDependencies dependencies;
+  PageEntityStateRuntime state(dependencies, arena, subscriptions, {16, 16, 2048});
+  assert(state.prepare(config.store));
+  state.activate_prepared(config.store);
+  assert(subscriptions.bindings.empty());
+  assert(read_basic_card(card, {17, 0}, state).label == "Family Calendar");
+}
+
 void profile(const DeviceUiLimits &limits) {
   static_assert(sizeof(BasicCardDefinition) <= 280);
   for (const auto& spec : std::array<std::pair<const char*, bool>, 17>{
@@ -2014,6 +2037,7 @@ int main() {
   bounded_html_metadata();
   for (const auto& limits : DEVICE_UI_PROFILES) {
     profile(limits);
+    family_calendar_launcher(limits);
     climate_profile(limits);
     status_actions_profile(limits);
     control_profile(limits);

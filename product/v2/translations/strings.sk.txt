@@ -317,3 +317,15 @@ ha_disconnected_title=Home Assistant odpojený
 ha_disconnected_instructions=Skontrolujte toto zariadenie v Home Assistant\npre šifrovací kľúč alebo upozornenie na pripojenie
 ha_disconnected_path=Nastavenia > Zariadenia a služby\n> ESPHome
 temperature=Aktuálne
+
+# Family calendar
+family_calendar=Rodinný kalendár
+calendar_view_day=Deň
+calendar_view_week=Týždeň
+calendar_all_day=Celý deň
+calendar_no_events=Žiadne udalosti
+calendar_partial=Neúplné údaje kalendára
+calendar_stale=Kalendár nemusí byť aktuálny
+calendar_unavailable=Kalendár nie je dostupný
+calendar_choose_source=Vyberte kalendár Home Assistant
+calendar_waiting_time=Čaká sa na čas

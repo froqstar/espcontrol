@@ -317,3 +317,15 @@ ha_disconnected_title=Home Assistant ni povezan
 ha_disconnected_instructions=Preverite to napravo v Home Assistant\nza šifrirni ključ ali opozorilo o povezavi
 ha_disconnected_path=Nastavitve > Naprave in storitve\n> ESPHome
 temperature=Trenutno
+
+# Family calendar
+family_calendar=Družinski koledar
+calendar_view_day=Dan
+calendar_view_week=Teden
+calendar_all_day=Ves dan
+calendar_no_events=Ni dogodkov
+calendar_partial=Nepopolni podatki koledarja
+calendar_stale=Koledar morda ni posodobljen
+calendar_unavailable=Koledar ni na voljo
+calendar_choose_source=Izberite koledar Home Assistant
+calendar_waiting_time=Čakanje na čas

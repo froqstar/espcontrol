@@ -2,6 +2,37 @@
   "baselineVersion": 1,
   "cases": [
     {
+      "name": "family_calendar: weekday launcher",
+      "sourceKind": "contract",
+      "sourceType": "family_calendar",
+      "mode": "weekday launcher",
+      "canonicalType": "family_calendar",
+      "web": {
+        "registration": "family_calendar",
+        "picker": {
+          "main": false,
+          "subpage": false,
+          "infoOnly": false
+        },
+        "preview": {
+          "available": true,
+          "fingerprint": "6c7f9e00eb87ab6c"
+        }
+      },
+      "firmware": {
+        "family": "FAMILY_CALENDAR"
+      },
+      "lifecycle": {
+        "subscriptions": [
+          "action_response"
+        ],
+        "actions": [
+          "modal"
+        ],
+        "modalOwner": "family_calendar"
+      }
+    },
+    {
       "name": "flights: current in area",
       "sourceKind": "contract",
       "sourceType": "flights",

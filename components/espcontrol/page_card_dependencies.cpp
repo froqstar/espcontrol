@@ -203,6 +203,8 @@ class CardEmitter {
       case Driver::TIMER:
         return !starts(config.entity,"timer.") || (pair(config.entity) &&
             attributes(config.entity,{"duration","remaining","finishes_at"}) && friendly(config,config.entity));
+      case Driver::FAMILY_CALENDAR:
+        return true;
       case Driver::SUBPAGE:
         if (!config.sensor.empty() && config.sensor != "indicator")
           return pair(config.sensor) && (config.precision == "text" || friendly(config,config.sensor));

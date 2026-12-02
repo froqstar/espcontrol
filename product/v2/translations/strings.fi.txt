@@ -317,3 +317,15 @@ ha_disconnected_title=Home Assistantin yhteys katkennut
 ha_disconnected_instructions=Tarkista tämä laite Home Assistantissa\nsalausavaimen tai yhteysilmoituksen varalta
 ha_disconnected_path=Asetukset > Laitteet ja palvelut\n> ESPHome
 temperature=Nyt
+
+# Family calendar
+family_calendar=Perhekalenteri
+calendar_view_day=Päivä
+calendar_view_week=Viikko
+calendar_all_day=Koko päivä
+calendar_no_events=Ei tapahtumia
+calendar_partial=Kalenteritiedot puutteelliset
+calendar_stale=Kalenteri voi olla vanhentunut
+calendar_unavailable=Kalenteri ei ole saatavilla
+calendar_choose_source=Valitse Home Assistant -kalenteri
+calendar_waiting_time=Odotetaan kellonaikaa

@@ -1,0 +1,23 @@
+---
+title: Family Calendar
+description: Browse events from your Home Assistant calendars on an EspControl touchscreen.
+---
+
+# Family Calendar
+
+Add a **Family Calendar** card to open a full-screen calendar from your dashboard. You can combine up to eight Home Assistant calendars, check a day or week, and tap events for details.
+
+## Set up the card
+
+1. Set up a calendar in Home Assistant, such as a Local Calendar or a calendar connected through Google Calendar or CalDAV.
+2. In the ESPHome integration in Home Assistant, open the panel’s configuration and enable **Allow the device to perform Home Assistant actions**. The panel uses this permission to request events.
+3. In the EspControl configurator, add a **Family Calendar** card to Home or a subpage. Select your first calendar, then add any additional calendars. Set the starting view to Day, Week, or Automatic.
+4. Apply the dashboard changes and tap the card on your panel.
+
+## Browse events
+
+Use **Today** to return to the current date. The arrows move by one day or one week, depending on the view. Automatic opens Day on compact panels and Week on wider panels.
+
+On a wide display, tap an event in the Week grid for details. Tap a day heading or its overflow count for the day's full agenda. On a compact display, tap a date in the seven-day selector to switch agendas. Tap **Back** to leave event details or return to the dashboard.
+
+If Home Assistant goes offline, the open calendar can still show events it has already loaded for the current range. The panel flags stale or partial data. Add or change events in Home Assistant or the calendar provider's app.

@@ -108,6 +108,7 @@ import { registerAlarmCardTypes } from "./cards/alarm";
 import { registerTimerCardTypes } from "./cards/timer";
 import { registerFlightsCardTypes } from "./cards/flights";
 import { registerCalendarCardTypes } from "./cards/calendar";
+import { registerFamilyCalendarCard } from "./cards/family_calendar";
 import { registerClimateCardTypes } from "./cards/climate";
 import { registerClockCardTypes } from "./cards/clock";
 import { createCoverLikeCardRegistration } from "./cards/cover_like_card";
@@ -163,6 +164,7 @@ function registerCards(context: ApplicationContext) {
   registerTimerCardTypes(registry);
   registerFlightsCardTypes(registry, cardUi);
   registerCalendarCardTypes(registry, context.configuration.dateTimeOptions, fields);
+  registerFamilyCalendarCard(registry, () => context.configuration.native.supportsFamilyCalendar());
   registerClimateCardTypes(
     registry,
     context.configuration.modalTabs,

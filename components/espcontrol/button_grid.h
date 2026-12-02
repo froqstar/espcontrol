@@ -91,8 +91,6 @@
 #include "page_esphome_local_sensor_provider.h"
 #include "page_internal_relay_provider.h"
 
-#include "page_native_modal_bank.h"
+#include "family_calendar_ui.h"
 
-#ifdef ESPCONTROL_FAMILY_CALENDAR_PREVIEW
-#include "family_calendar_preview.h"
-#endif
+#include "page_native_modal_bank.h"

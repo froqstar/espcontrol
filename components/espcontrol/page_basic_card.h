@@ -68,7 +68,8 @@ enum class BasicCardKind : uint8_t {
   ALARM,
   IMAGE,
   WIFI_QR,
-  SCREEN_LOCK
+  SCREEN_LOCK,
+  FAMILY_CALENDAR
 };
 enum class BasicActionDisplay:uint8_t { NONE, ICON, TEXT, NUMBER };
 enum class BasicFolderMode : uint8_t { NONE, ENTITY, CLIMATE, MOWER, TIMER, CHILDREN, NUMBER, TEXT };

@@ -1627,7 +1627,19 @@ inline ParsedCfg normalize_parsed_cfg(ParsedCfg p) {
   const bool normalized_saved_occupancy = normalize_saved_config_occupancy(
       p, normalize_saved_config_occupancy_fields,
       normalize_saved_config_occupancy_options);
-  if (p.type == "flights") {
+  if (p.type == "family_calendar") {
+    const auto calendars = cfg_option_value(p.options, "calendar_sources");
+    const auto view = cfg_option_value(p.options, "calendar_view");
+    p.icon = p.icon_on = "Auto";
+    p.sensor.clear();
+    p.unit.clear();
+    p.precision.clear();
+    p.options = calendars.empty() ? "" : "calendar_sources=" + encode_compact_field(calendars);
+    if (view == "day" || view == "week") {
+      if (!p.options.empty()) p.options += ",";
+      p.options += "calendar_view=" + view;
+    }
+  } else if (p.type == "flights") {
     const auto area = cfg_option_value(p.options, "area");
     const bool sensor_title = cfg_option_value(p.options, "title_source") == "sensor";
     const bool custom_icon = cfg_option_value(p.options, "icon_source") == "custom";

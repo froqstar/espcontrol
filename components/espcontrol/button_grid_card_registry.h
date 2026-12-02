@@ -37,6 +37,7 @@ enum class Family : uint8_t {
   VACUUM,
   WEATHER,
   WEBHOOK,
+  FAMILY_CALENDAR,
   UNKNOWN,
 };
 

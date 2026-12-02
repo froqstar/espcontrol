@@ -317,3 +317,15 @@ ha_disconnected_title=Home Assistant niet verbonden
 ha_disconnected_instructions=Controleer dit apparaat in Home Assistant\nop een encryptiesleutel of verbindingsmelding
 ha_disconnected_path=Instellingen > Apparaten & diensten\n> ESPHome
 temperature=Momenteel
+
+# Family calendar
+family_calendar=Gezinsagenda
+calendar_view_day=Dag
+calendar_view_week=Week
+calendar_all_day=Hele dag
+calendar_no_events=Geen afspraken
+calendar_partial=Onvolledige agendagegevens
+calendar_stale=Agenda mogelijk verouderd
+calendar_unavailable=Agenda niet beschikbaar
+calendar_choose_source=Kies een Home Assistant-agenda
+calendar_waiting_time=Wachten op de tijd

@@ -313,6 +313,16 @@ inline const char *espcontrol_i18n_cs(const char *text) {
   if (std::strcmp(text, "Check this device in Home Assistant\nfor an encryption key or connection alert") == 0) return "Zkontrolujte toto zařízení v Home Assistant\nkvůli šifrovacímu klíči nebo upozornění na připojení";
   if (std::strcmp(text, "Settings > Devices & Services\n> ESPHome") == 0) return "Nastavení > Zařízení a služby\n> ESPHome";
   if (std::strcmp(text, "Currently") == 0) return "Aktuálně";
+  if (std::strcmp(text, "Family Calendar") == 0) return "Rodinný kalendář";
+  if (std::strcmp(text, "Day") == 0) return "Den";
+  if (std::strcmp(text, "Week") == 0) return "Týden";
+  if (std::strcmp(text, "All day") == 0) return "Celý den";
+  if (std::strcmp(text, "No events") == 0) return "Žádné události";
+  if (std::strcmp(text, "Partial calendar data") == 0) return "Neúplná data kalendáře";
+  if (std::strcmp(text, "Calendar may be out of date") == 0) return "Kalendář nemusí být aktuální";
+  if (std::strcmp(text, "Calendar unavailable") == 0) return "Kalendář není dostupný";
+  if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Vyberte kalendář Home Assistant";
+  if (std::strcmp(text, "Waiting for time") == 0) return "Čeká se na čas";
   return text;
 }
 
@@ -608,6 +618,16 @@ inline const char *espcontrol_i18n_da(const char *text) {
   if (std::strcmp(text, "Check this device in Home Assistant\nfor an encryption key or connection alert") == 0) return "Kontrollér denne enhed i Home Assistant\nfor en krypteringsnøgle eller forbindelsesadvarsel";
   if (std::strcmp(text, "Settings > Devices & Services\n> ESPHome") == 0) return "Indstillinger > Enheder og tjenester\n> ESPHome";
   if (std::strcmp(text, "Currently") == 0) return "Lige nu";
+  if (std::strcmp(text, "Family Calendar") == 0) return "Familiekalender";
+  if (std::strcmp(text, "Day") == 0) return "Dag";
+  if (std::strcmp(text, "Week") == 0) return "Uge";
+  if (std::strcmp(text, "All day") == 0) return "Hele dagen";
+  if (std::strcmp(text, "No events") == 0) return "Ingen begivenheder";
+  if (std::strcmp(text, "Partial calendar data") == 0) return "Ufuldstændige kalenderdata";
+  if (std::strcmp(text, "Calendar may be out of date") == 0) return "Kalenderen kan være forældet";
+  if (std::strcmp(text, "Calendar unavailable") == 0) return "Kalender utilgængelig";
+  if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Vælg en Home Assistant-kalender";
+  if (std::strcmp(text, "Waiting for time") == 0) return "Venter på klokkeslæt";
   return text;
 }
 
@@ -898,6 +918,16 @@ inline const char *espcontrol_i18n_de(const char *text) {
   if (std::strcmp(text, "Check this device in Home Assistant\nfor an encryption key or connection alert") == 0) return "Dieses Gerät in Home Assistant auf einen\nVerschlüsselungsschlüssel oder Verbindungshinweis prüfen";
   if (std::strcmp(text, "Settings > Devices & Services\n> ESPHome") == 0) return "Einstellungen > Geräte & Dienste\n> ESPHome";
   if (std::strcmp(text, "Currently") == 0) return "Aktuell";
+  if (std::strcmp(text, "Family Calendar") == 0) return "Familienkalender";
+  if (std::strcmp(text, "Day") == 0) return "Tag";
+  if (std::strcmp(text, "Week") == 0) return "Woche";
+  if (std::strcmp(text, "All day") == 0) return "Ganztägig";
+  if (std::strcmp(text, "No events") == 0) return "Keine Termine";
+  if (std::strcmp(text, "Partial calendar data") == 0) return "Unvollständige Kalenderdaten";
+  if (std::strcmp(text, "Calendar may be out of date") == 0) return "Kalender möglicherweise veraltet";
+  if (std::strcmp(text, "Calendar unavailable") == 0) return "Kalender nicht verfügbar";
+  if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Home-Assistant-Kalender auswählen";
+  if (std::strcmp(text, "Waiting for time") == 0) return "Warte auf Uhrzeit";
   return text;
 }
 
@@ -1198,6 +1228,16 @@ inline const char *espcontrol_i18n_es(const char *text) {
   if (std::strcmp(text, "Check this device in Home Assistant\nfor an encryption key or connection alert") == 0) return "Revisa este dispositivo en Home Assistant\npor una clave de cifrado o alerta de conexión";
   if (std::strcmp(text, "Settings > Devices & Services\n> ESPHome") == 0) return "Ajustes > Dispositivos y servicios\n> ESPHome";
   if (std::strcmp(text, "Currently") == 0) return "Ahora";
+  if (std::strcmp(text, "Family Calendar") == 0) return "Calendario familiar";
+  if (std::strcmp(text, "Day") == 0) return "Día";
+  if (std::strcmp(text, "Week") == 0) return "Semana";
+  if (std::strcmp(text, "All day") == 0) return "Todo el día";
+  if (std::strcmp(text, "No events") == 0) return "Sin eventos";
+  if (std::strcmp(text, "Partial calendar data") == 0) return "Datos de calendario incompletos";
+  if (std::strcmp(text, "Calendar may be out of date") == 0) return "El calendario puede estar desactualizado";
+  if (std::strcmp(text, "Calendar unavailable") == 0) return "Calendario no disponible";
+  if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Elige un calendario de Home Assistant";
+  if (std::strcmp(text, "Waiting for time") == 0) return "Esperando la hora";
   return text;
 }
 
@@ -1501,6 +1541,16 @@ inline const char *espcontrol_i18n_fi(const char *text) {
   if (std::strcmp(text, "Check this device in Home Assistant\nfor an encryption key or connection alert") == 0) return "Tarkista tämä laite Home Assistantissa\nsalausavaimen tai yhteysilmoituksen varalta";
   if (std::strcmp(text, "Settings > Devices & Services\n> ESPHome") == 0) return "Asetukset > Laitteet ja palvelut\n> ESPHome";
   if (std::strcmp(text, "Currently") == 0) return "Nyt";
+  if (std::strcmp(text, "Family Calendar") == 0) return "Perhekalenteri";
+  if (std::strcmp(text, "Day") == 0) return "Päivä";
+  if (std::strcmp(text, "Week") == 0) return "Viikko";
+  if (std::strcmp(text, "All day") == 0) return "Koko päivä";
+  if (std::strcmp(text, "No events") == 0) return "Ei tapahtumia";
+  if (std::strcmp(text, "Partial calendar data") == 0) return "Kalenteritiedot puutteelliset";
+  if (std::strcmp(text, "Calendar may be out of date") == 0) return "Kalenteri voi olla vanhentunut";
+  if (std::strcmp(text, "Calendar unavailable") == 0) return "Kalenteri ei ole saatavilla";
+  if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Valitse Home Assistant -kalenteri";
+  if (std::strcmp(text, "Waiting for time") == 0) return "Odotetaan kellonaikaa";
   return text;
 }
 
@@ -1794,6 +1844,16 @@ inline const char *espcontrol_i18n_fr(const char *text) {
   if (std::strcmp(text, "Check this device in Home Assistant\nfor an encryption key or connection alert") == 0) return "Vérifiez cet appareil dans Home Assistant\npour une clé de chiffrement ou une alerte de connexion";
   if (std::strcmp(text, "Settings > Devices & Services\n> ESPHome") == 0) return "Paramètres > Appareils et services\n> ESPHome";
   if (std::strcmp(text, "Currently") == 0) return "Actuellement";
+  if (std::strcmp(text, "Family Calendar") == 0) return "Calendrier familial";
+  if (std::strcmp(text, "Day") == 0) return "Jour";
+  if (std::strcmp(text, "Week") == 0) return "Semaine";
+  if (std::strcmp(text, "All day") == 0) return "Toute la journée";
+  if (std::strcmp(text, "No events") == 0) return "Aucun événement";
+  if (std::strcmp(text, "Partial calendar data") == 0) return "Données du calendrier incomplètes";
+  if (std::strcmp(text, "Calendar may be out of date") == 0) return "Le calendrier peut être obsolète";
+  if (std::strcmp(text, "Calendar unavailable") == 0) return "Calendrier indisponible";
+  if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Choisissez un calendrier Home Assistant";
+  if (std::strcmp(text, "Waiting for time") == 0) return "En attente de l’heure";
   return text;
 }
 
@@ -2099,6 +2159,16 @@ inline const char *espcontrol_i18n_he(const char *text) {
   if (std::strcmp(text, "Check this device in Home Assistant\nfor an encryption key or connection alert") == 0) return "בדקו את המכשיר ב-Home Assistant\nלאיתור מפתח הצפנה או התראת חיבור";
   if (std::strcmp(text, "Settings > Devices & Services\n> ESPHome") == 0) return "הגדרות > מכשירים ושירותים\n> ESPHome";
   if (std::strcmp(text, "Currently") == 0) return "כעת";
+  if (std::strcmp(text, "Family Calendar") == 0) return "לוח שנה משפחתי";
+  if (std::strcmp(text, "Day") == 0) return "יום";
+  if (std::strcmp(text, "Week") == 0) return "שבוע";
+  if (std::strcmp(text, "All day") == 0) return "כל היום";
+  if (std::strcmp(text, "No events") == 0) return "אין אירועים";
+  if (std::strcmp(text, "Partial calendar data") == 0) return "נתוני לוח שנה חלקיים";
+  if (std::strcmp(text, "Calendar may be out of date") == 0) return "ייתכן שלוח השנה אינו מעודכן";
+  if (std::strcmp(text, "Calendar unavailable") == 0) return "לוח השנה אינו זמין";
+  if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "בחרו לוח שנה של Home Assistant";
+  if (std::strcmp(text, "Waiting for time") == 0) return "ממתין לעדכון השעה";
   return text;
 }
 
@@ -2402,6 +2472,16 @@ inline const char *espcontrol_i18n_hu(const char *text) {
   if (std::strcmp(text, "Check this device in Home Assistant\nfor an encryption key or connection alert") == 0) return "Ellenőrizze ezt az eszközt a Home Assistantban:\ntitkosítási kulcs vagy kapcsolati figyelmeztetés";
   if (std::strcmp(text, "Settings > Devices & Services\n> ESPHome") == 0) return "Beállítások > Eszközök és szolgáltatások\n> ESPHome";
   if (std::strcmp(text, "Currently") == 0) return "Jelenleg";
+  if (std::strcmp(text, "Family Calendar") == 0) return "Családi naptár";
+  if (std::strcmp(text, "Day") == 0) return "Nap";
+  if (std::strcmp(text, "Week") == 0) return "Hét";
+  if (std::strcmp(text, "All day") == 0) return "Egész nap";
+  if (std::strcmp(text, "No events") == 0) return "Nincsenek események";
+  if (std::strcmp(text, "Partial calendar data") == 0) return "Hiányos naptáradatok";
+  if (std::strcmp(text, "Calendar may be out of date") == 0) return "A naptár elavult lehet";
+  if (std::strcmp(text, "Calendar unavailable") == 0) return "A naptár nem érhető el";
+  if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Válasszon Home Assistant-naptárt";
+  if (std::strcmp(text, "Waiting for time") == 0) return "Várakozás a pontos időre";
   return text;
 }
 
@@ -2698,6 +2778,16 @@ inline const char *espcontrol_i18n_it(const char *text) {
   if (std::strcmp(text, "Check this device in Home Assistant\nfor an encryption key or connection alert") == 0) return "Controlla questo dispositivo in Home Assistant\nper una chiave di crittografia o un avviso di connessione";
   if (std::strcmp(text, "Settings > Devices & Services\n> ESPHome") == 0) return "Impostazioni > Dispositivi e servizi\n> ESPHome";
   if (std::strcmp(text, "Currently") == 0) return "Attualmente";
+  if (std::strcmp(text, "Family Calendar") == 0) return "Calendario di famiglia";
+  if (std::strcmp(text, "Day") == 0) return "Giorno";
+  if (std::strcmp(text, "Week") == 0) return "Settimana";
+  if (std::strcmp(text, "All day") == 0) return "Tutto il giorno";
+  if (std::strcmp(text, "No events") == 0) return "Nessun evento";
+  if (std::strcmp(text, "Partial calendar data") == 0) return "Dati del calendario incompleti";
+  if (std::strcmp(text, "Calendar may be out of date") == 0) return "Il calendario potrebbe non essere aggiornato";
+  if (std::strcmp(text, "Calendar unavailable") == 0) return "Calendario non disponibile";
+  if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Scegli un calendario di Home Assistant";
+  if (std::strcmp(text, "Waiting for time") == 0) return "In attesa dell’ora";
   return text;
 }
 
@@ -2996,6 +3086,16 @@ inline const char *espcontrol_i18n_nb(const char *text) {
   if (std::strcmp(text, "Check this device in Home Assistant\nfor an encryption key or connection alert") == 0) return "Sjekk denne enheten i Home Assistant\nfor en krypteringsnøkkel eller et tilkoblingsvarsel";
   if (std::strcmp(text, "Settings > Devices & Services\n> ESPHome") == 0) return "Innstillinger > Enheter og tjenester\n> ESPHome";
   if (std::strcmp(text, "Currently") == 0) return "Nå";
+  if (std::strcmp(text, "Family Calendar") == 0) return "Familiekalender";
+  if (std::strcmp(text, "Day") == 0) return "Dag";
+  if (std::strcmp(text, "Week") == 0) return "Uke";
+  if (std::strcmp(text, "All day") == 0) return "Hele dagen";
+  if (std::strcmp(text, "No events") == 0) return "Ingen hendelser";
+  if (std::strcmp(text, "Partial calendar data") == 0) return "Ufullstendige kalenderdata";
+  if (std::strcmp(text, "Calendar may be out of date") == 0) return "Kalenderen kan være utdatert";
+  if (std::strcmp(text, "Calendar unavailable") == 0) return "Kalender utilgjengelig";
+  if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Velg en Home Assistant-kalender";
+  if (std::strcmp(text, "Waiting for time") == 0) return "Venter på klokkeslett";
   return text;
 }
 
@@ -3292,6 +3392,15 @@ inline const char *espcontrol_i18n_nl(const char *text) {
   if (std::strcmp(text, "Check this device in Home Assistant\nfor an encryption key or connection alert") == 0) return "Controleer dit apparaat in Home Assistant\nop een encryptiesleutel of verbindingsmelding";
   if (std::strcmp(text, "Settings > Devices & Services\n> ESPHome") == 0) return "Instellingen > Apparaten & diensten\n> ESPHome";
   if (std::strcmp(text, "Currently") == 0) return "Momenteel";
+  if (std::strcmp(text, "Family Calendar") == 0) return "Gezinsagenda";
+  if (std::strcmp(text, "Day") == 0) return "Dag";
+  if (std::strcmp(text, "All day") == 0) return "Hele dag";
+  if (std::strcmp(text, "No events") == 0) return "Geen afspraken";
+  if (std::strcmp(text, "Partial calendar data") == 0) return "Onvolledige agendagegevens";
+  if (std::strcmp(text, "Calendar may be out of date") == 0) return "Agenda mogelijk verouderd";
+  if (std::strcmp(text, "Calendar unavailable") == 0) return "Agenda niet beschikbaar";
+  if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Kies een Home Assistant-agenda";
+  if (std::strcmp(text, "Waiting for time") == 0) return "Wachten op de tijd";
   return text;
 }
 
@@ -3591,6 +3700,16 @@ inline const char *espcontrol_i18n_pl(const char *text) {
   if (std::strcmp(text, "Check this device in Home Assistant\nfor an encryption key or connection alert") == 0) return "Sprawdź to urządzenie w Home Assistant:\nklucz szyfrowania lub alert połączenia";
   if (std::strcmp(text, "Settings > Devices & Services\n> ESPHome") == 0) return "Ustawienia > Urządzenia i usługi\n> ESPHome";
   if (std::strcmp(text, "Currently") == 0) return "Obecnie";
+  if (std::strcmp(text, "Family Calendar") == 0) return "Kalendarz rodzinny";
+  if (std::strcmp(text, "Day") == 0) return "Dzień";
+  if (std::strcmp(text, "Week") == 0) return "Tydzień";
+  if (std::strcmp(text, "All day") == 0) return "Cały dzień";
+  if (std::strcmp(text, "No events") == 0) return "Brak wydarzeń";
+  if (std::strcmp(text, "Partial calendar data") == 0) return "Niepełne dane kalendarza";
+  if (std::strcmp(text, "Calendar may be out of date") == 0) return "Kalendarz może być nieaktualny";
+  if (std::strcmp(text, "Calendar unavailable") == 0) return "Kalendarz niedostępny";
+  if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Wybierz kalendarz Home Assistant";
+  if (std::strcmp(text, "Waiting for time") == 0) return "Oczekiwanie na aktualny czas";
   return text;
 }
 
@@ -3891,6 +4010,16 @@ inline const char *espcontrol_i18n_pt_br(const char *text) {
   if (std::strcmp(text, "Check this device in Home Assistant\nfor an encryption key or connection alert") == 0) return "Verifique este dispositivo no Home Assistant\nquanto a uma chave de criptografia ou alerta de conexão";
   if (std::strcmp(text, "Settings > Devices & Services\n> ESPHome") == 0) return "Configurações > Dispositivos e serviços\n> ESPHome";
   if (std::strcmp(text, "Currently") == 0) return "Agora";
+  if (std::strcmp(text, "Family Calendar") == 0) return "Calendário da família";
+  if (std::strcmp(text, "Day") == 0) return "Dia";
+  if (std::strcmp(text, "Week") == 0) return "Semana";
+  if (std::strcmp(text, "All day") == 0) return "Dia inteiro";
+  if (std::strcmp(text, "No events") == 0) return "Sem eventos";
+  if (std::strcmp(text, "Partial calendar data") == 0) return "Dados do calendário incompletos";
+  if (std::strcmp(text, "Calendar may be out of date") == 0) return "O calendário pode estar desatualizado";
+  if (std::strcmp(text, "Calendar unavailable") == 0) return "Calendário indisponível";
+  if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Escolha um calendário do Home Assistant";
+  if (std::strcmp(text, "Waiting for time") == 0) return "Aguardando a hora";
   return text;
 }
 
@@ -4192,6 +4321,16 @@ inline const char *espcontrol_i18n_pt(const char *text) {
   if (std::strcmp(text, "Check this device in Home Assistant\nfor an encryption key or connection alert") == 0) return "Verifique este dispositivo no Home Assistant\nquanto a uma chave de encriptação ou alerta de ligação";
   if (std::strcmp(text, "Settings > Devices & Services\n> ESPHome") == 0) return "Definições > Dispositivos e serviços\n> ESPHome";
   if (std::strcmp(text, "Currently") == 0) return "Atualmente";
+  if (std::strcmp(text, "Family Calendar") == 0) return "Calendário da família";
+  if (std::strcmp(text, "Day") == 0) return "Dia";
+  if (std::strcmp(text, "Week") == 0) return "Semana";
+  if (std::strcmp(text, "All day") == 0) return "Dia inteiro";
+  if (std::strcmp(text, "No events") == 0) return "Sem eventos";
+  if (std::strcmp(text, "Partial calendar data") == 0) return "Dados do calendário incompletos";
+  if (std::strcmp(text, "Calendar may be out of date") == 0) return "O calendário pode estar desatualizado";
+  if (std::strcmp(text, "Calendar unavailable") == 0) return "Calendário indisponível";
+  if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Escolha um calendário do Home Assistant";
+  if (std::strcmp(text, "Waiting for time") == 0) return "A aguardar pela hora";
   return text;
 }
 
@@ -4495,6 +4634,16 @@ inline const char *espcontrol_i18n_ro(const char *text) {
   if (std::strcmp(text, "Check this device in Home Assistant\nfor an encryption key or connection alert") == 0) return "Verificați acest dispozitiv în Home Assistant\npentru o cheie de criptare sau o alertă de conexiune";
   if (std::strcmp(text, "Settings > Devices & Services\n> ESPHome") == 0) return "Setări > Dispozitive și servicii\n> ESPHome";
   if (std::strcmp(text, "Currently") == 0) return "Acum";
+  if (std::strcmp(text, "Family Calendar") == 0) return "Calendarul familiei";
+  if (std::strcmp(text, "Day") == 0) return "Zi";
+  if (std::strcmp(text, "Week") == 0) return "Săptămână";
+  if (std::strcmp(text, "All day") == 0) return "Toată ziua";
+  if (std::strcmp(text, "No events") == 0) return "Niciun eveniment";
+  if (std::strcmp(text, "Partial calendar data") == 0) return "Date calendaristice incomplete";
+  if (std::strcmp(text, "Calendar may be out of date") == 0) return "Calendarul poate fi neactualizat";
+  if (std::strcmp(text, "Calendar unavailable") == 0) return "Calendar indisponibil";
+  if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Alegeți un calendar Home Assistant";
+  if (std::strcmp(text, "Waiting for time") == 0) return "Se așteaptă ora";
   return text;
 }
 
@@ -4799,6 +4948,16 @@ inline const char *espcontrol_i18n_ru(const char *text) {
   if (std::strcmp(text, "Check this device in Home Assistant\nfor an encryption key or connection alert") == 0) return "Проверьте это устройство в Home Assistant:\nключ шифрования или предупреждение о подключении";
   if (std::strcmp(text, "Settings > Devices & Services\n> ESPHome") == 0) return "Настройки > Устройства и службы\n> ESPHome";
   if (std::strcmp(text, "Currently") == 0) return "Сейчас";
+  if (std::strcmp(text, "Family Calendar") == 0) return "Семейный календарь";
+  if (std::strcmp(text, "Day") == 0) return "День";
+  if (std::strcmp(text, "Week") == 0) return "Неделя";
+  if (std::strcmp(text, "All day") == 0) return "Весь день";
+  if (std::strcmp(text, "No events") == 0) return "Нет событий";
+  if (std::strcmp(text, "Partial calendar data") == 0) return "Неполные данные календаря";
+  if (std::strcmp(text, "Calendar may be out of date") == 0) return "Календарь может быть неактуален";
+  if (std::strcmp(text, "Calendar unavailable") == 0) return "Календарь недоступен";
+  if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Выберите календарь Home Assistant";
+  if (std::strcmp(text, "Waiting for time") == 0) return "Ожидание времени";
   return text;
 }
 
@@ -5101,6 +5260,16 @@ inline const char *espcontrol_i18n_sk(const char *text) {
   if (std::strcmp(text, "Check this device in Home Assistant\nfor an encryption key or connection alert") == 0) return "Skontrolujte toto zariadenie v Home Assistant\npre šifrovací kľúč alebo upozornenie na pripojenie";
   if (std::strcmp(text, "Settings > Devices & Services\n> ESPHome") == 0) return "Nastavenia > Zariadenia a služby\n> ESPHome";
   if (std::strcmp(text, "Currently") == 0) return "Aktuálne";
+  if (std::strcmp(text, "Family Calendar") == 0) return "Rodinný kalendár";
+  if (std::strcmp(text, "Day") == 0) return "Deň";
+  if (std::strcmp(text, "Week") == 0) return "Týždeň";
+  if (std::strcmp(text, "All day") == 0) return "Celý deň";
+  if (std::strcmp(text, "No events") == 0) return "Žiadne udalosti";
+  if (std::strcmp(text, "Partial calendar data") == 0) return "Neúplné údaje kalendára";
+  if (std::strcmp(text, "Calendar may be out of date") == 0) return "Kalendár nemusí byť aktuálny";
+  if (std::strcmp(text, "Calendar unavailable") == 0) return "Kalendár nie je dostupný";
+  if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Vyberte kalendár Home Assistant";
+  if (std::strcmp(text, "Waiting for time") == 0) return "Čaká sa na čas";
   return text;
 }
 
@@ -5400,6 +5569,16 @@ inline const char *espcontrol_i18n_sl(const char *text) {
   if (std::strcmp(text, "Check this device in Home Assistant\nfor an encryption key or connection alert") == 0) return "Preverite to napravo v Home Assistant\nza šifrirni ključ ali opozorilo o povezavi";
   if (std::strcmp(text, "Settings > Devices & Services\n> ESPHome") == 0) return "Nastavitve > Naprave in storitve\n> ESPHome";
   if (std::strcmp(text, "Currently") == 0) return "Trenutno";
+  if (std::strcmp(text, "Family Calendar") == 0) return "Družinski koledar";
+  if (std::strcmp(text, "Day") == 0) return "Dan";
+  if (std::strcmp(text, "Week") == 0) return "Teden";
+  if (std::strcmp(text, "All day") == 0) return "Ves dan";
+  if (std::strcmp(text, "No events") == 0) return "Ni dogodkov";
+  if (std::strcmp(text, "Partial calendar data") == 0) return "Nepopolni podatki koledarja";
+  if (std::strcmp(text, "Calendar may be out of date") == 0) return "Koledar morda ni posodobljen";
+  if (std::strcmp(text, "Calendar unavailable") == 0) return "Koledar ni na voljo";
+  if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Izberite koledar Home Assistant";
+  if (std::strcmp(text, "Waiting for time") == 0) return "Čakanje na čas";
   return text;
 }
 
@@ -5698,6 +5877,16 @@ inline const char *espcontrol_i18n_sv(const char *text) {
   if (std::strcmp(text, "Check this device in Home Assistant\nfor an encryption key or connection alert") == 0) return "Kontrollera denna enhet i Home Assistant\nför en krypteringsnyckel eller anslutningsvarning";
   if (std::strcmp(text, "Settings > Devices & Services\n> ESPHome") == 0) return "Inställningar > Enheter och tjänster\n> ESPHome";
   if (std::strcmp(text, "Currently") == 0) return "Just nu";
+  if (std::strcmp(text, "Family Calendar") == 0) return "Familjekalender";
+  if (std::strcmp(text, "Day") == 0) return "Dag";
+  if (std::strcmp(text, "Week") == 0) return "Vecka";
+  if (std::strcmp(text, "All day") == 0) return "Hela dagen";
+  if (std::strcmp(text, "No events") == 0) return "Inga händelser";
+  if (std::strcmp(text, "Partial calendar data") == 0) return "Ofullständiga kalenderdata";
+  if (std::strcmp(text, "Calendar may be out of date") == 0) return "Kalendern kan vara inaktuell";
+  if (std::strcmp(text, "Calendar unavailable") == 0) return "Kalendern är inte tillgänglig";
+  if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Välj en Home Assistant-kalender";
+  if (std::strcmp(text, "Waiting for time") == 0) return "Väntar på klockslag";
   return text;
 }
 
@@ -6001,6 +6190,16 @@ inline const char *espcontrol_i18n_tr(const char *text) {
   if (std::strcmp(text, "Check this device in Home Assistant\nfor an encryption key or connection alert") == 0) return "Home Assistant'ta bu cihazı şifreleme anahtarı\nveya bağlantı uyarısı için kontrol edin";
   if (std::strcmp(text, "Settings > Devices & Services\n> ESPHome") == 0) return "Ayarlar > Cihazlar ve hizmetler\n> ESPHome";
   if (std::strcmp(text, "Currently") == 0) return "Şu anda";
+  if (std::strcmp(text, "Family Calendar") == 0) return "Aile Takvimi";
+  if (std::strcmp(text, "Day") == 0) return "Gün";
+  if (std::strcmp(text, "Week") == 0) return "Hafta";
+  if (std::strcmp(text, "All day") == 0) return "Tüm gün";
+  if (std::strcmp(text, "No events") == 0) return "Etkinlik yok";
+  if (std::strcmp(text, "Partial calendar data") == 0) return "Takvim verileri eksik";
+  if (std::strcmp(text, "Calendar may be out of date") == 0) return "Takvim güncel olmayabilir";
+  if (std::strcmp(text, "Calendar unavailable") == 0) return "Takvime erişilemiyor";
+  if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Bir Home Assistant takvimi seçin";
+  if (std::strcmp(text, "Waiting for time") == 0) return "Saat bekleniyor";
   return text;
 }
 
@@ -6306,6 +6505,16 @@ inline const char *espcontrol_i18n_uk(const char *text) {
   if (std::strcmp(text, "Check this device in Home Assistant\nfor an encryption key or connection alert") == 0) return "Перевірте цей пристрій у Home Assistant:\nключ шифрування або попередження про з’єднання";
   if (std::strcmp(text, "Settings > Devices & Services\n> ESPHome") == 0) return "Налаштування > Пристрої та служби\n> ESPHome";
   if (std::strcmp(text, "Currently") == 0) return "Зараз";
+  if (std::strcmp(text, "Family Calendar") == 0) return "Сімейний календар";
+  if (std::strcmp(text, "Day") == 0) return "День";
+  if (std::strcmp(text, "Week") == 0) return "Тиждень";
+  if (std::strcmp(text, "All day") == 0) return "Весь день";
+  if (std::strcmp(text, "No events") == 0) return "Немає подій";
+  if (std::strcmp(text, "Partial calendar data") == 0) return "Неповні дані календаря";
+  if (std::strcmp(text, "Calendar may be out of date") == 0) return "Календар може бути неактуальним";
+  if (std::strcmp(text, "Calendar unavailable") == 0) return "Календар недоступний";
+  if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Виберіть календар Home Assistant";
+  if (std::strcmp(text, "Waiting for time") == 0) return "Очікування часу";
   return text;
 }
 
@@ -6620,6 +6829,16 @@ inline const char *espcontrol_i18n_key_en(const char *key) {
   if (std::strcmp(key, "ha_disconnected_instructions") == 0) return "Check this device in Home Assistant\nfor an encryption key or connection alert";
   if (std::strcmp(key, "ha_disconnected_path") == 0) return "Settings > Devices & Services\n> ESPHome";
   if (std::strcmp(key, "temperature") == 0) return "Currently";
+  if (std::strcmp(key, "family_calendar") == 0) return "Family Calendar";
+  if (std::strcmp(key, "calendar_view_day") == 0) return "Day";
+  if (std::strcmp(key, "calendar_view_week") == 0) return "Week";
+  if (std::strcmp(key, "calendar_all_day") == 0) return "All day";
+  if (std::strcmp(key, "calendar_no_events") == 0) return "No events";
+  if (std::strcmp(key, "calendar_partial") == 0) return "Partial calendar data";
+  if (std::strcmp(key, "calendar_stale") == 0) return "Calendar may be out of date";
+  if (std::strcmp(key, "calendar_unavailable") == 0) return "Calendar unavailable";
+  if (std::strcmp(key, "calendar_choose_source") == 0) return "Choose a Home Assistant calendar";
+  if (std::strcmp(key, "calendar_waiting_time") == 0) return "Waiting for time";
   return key;
 }
 
@@ -6929,6 +7148,16 @@ inline const char *espcontrol_i18n_key_cs(const char *key) {
   if (std::strcmp(key, "ha_disconnected_instructions") == 0) return "Zkontrolujte toto zařízení v Home Assistant\nkvůli šifrovacímu klíči nebo upozornění na připojení";
   if (std::strcmp(key, "ha_disconnected_path") == 0) return "Nastavení > Zařízení a služby\n> ESPHome";
   if (std::strcmp(key, "temperature") == 0) return "Aktuálně";
+  if (std::strcmp(key, "family_calendar") == 0) return "Rodinný kalendář";
+  if (std::strcmp(key, "calendar_view_day") == 0) return "Den";
+  if (std::strcmp(key, "calendar_view_week") == 0) return "Týden";
+  if (std::strcmp(key, "calendar_all_day") == 0) return "Celý den";
+  if (std::strcmp(key, "calendar_no_events") == 0) return "Žádné události";
+  if (std::strcmp(key, "calendar_partial") == 0) return "Neúplná data kalendáře";
+  if (std::strcmp(key, "calendar_stale") == 0) return "Kalendář nemusí být aktuální";
+  if (std::strcmp(key, "calendar_unavailable") == 0) return "Kalendář není dostupný";
+  if (std::strcmp(key, "calendar_choose_source") == 0) return "Vyberte kalendář Home Assistant";
+  if (std::strcmp(key, "calendar_waiting_time") == 0) return "Čeká se na čas";
   return espcontrol_i18n_key_en(key);
 }
 
@@ -7230,6 +7459,16 @@ inline const char *espcontrol_i18n_key_da(const char *key) {
   if (std::strcmp(key, "ha_disconnected_instructions") == 0) return "Kontrollér denne enhed i Home Assistant\nfor en krypteringsnøgle eller forbindelsesadvarsel";
   if (std::strcmp(key, "ha_disconnected_path") == 0) return "Indstillinger > Enheder og tjenester\n> ESPHome";
   if (std::strcmp(key, "temperature") == 0) return "Lige nu";
+  if (std::strcmp(key, "family_calendar") == 0) return "Familiekalender";
+  if (std::strcmp(key, "calendar_view_day") == 0) return "Dag";
+  if (std::strcmp(key, "calendar_view_week") == 0) return "Uge";
+  if (std::strcmp(key, "calendar_all_day") == 0) return "Hele dagen";
+  if (std::strcmp(key, "calendar_no_events") == 0) return "Ingen begivenheder";
+  if (std::strcmp(key, "calendar_partial") == 0) return "Ufuldstændige kalenderdata";
+  if (std::strcmp(key, "calendar_stale") == 0) return "Kalenderen kan være forældet";
+  if (std::strcmp(key, "calendar_unavailable") == 0) return "Kalender utilgængelig";
+  if (std::strcmp(key, "calendar_choose_source") == 0) return "Vælg en Home Assistant-kalender";
+  if (std::strcmp(key, "calendar_waiting_time") == 0) return "Venter på klokkeslæt";
   return espcontrol_i18n_key_en(key);
 }
 
@@ -7526,6 +7765,16 @@ inline const char *espcontrol_i18n_key_de(const char *key) {
   if (std::strcmp(key, "ha_disconnected_instructions") == 0) return "Dieses Gerät in Home Assistant auf einen\nVerschlüsselungsschlüssel oder Verbindungshinweis prüfen";
   if (std::strcmp(key, "ha_disconnected_path") == 0) return "Einstellungen > Geräte & Dienste\n> ESPHome";
   if (std::strcmp(key, "temperature") == 0) return "Aktuell";
+  if (std::strcmp(key, "family_calendar") == 0) return "Familienkalender";
+  if (std::strcmp(key, "calendar_view_day") == 0) return "Tag";
+  if (std::strcmp(key, "calendar_view_week") == 0) return "Woche";
+  if (std::strcmp(key, "calendar_all_day") == 0) return "Ganztägig";
+  if (std::strcmp(key, "calendar_no_events") == 0) return "Keine Termine";
+  if (std::strcmp(key, "calendar_partial") == 0) return "Unvollständige Kalenderdaten";
+  if (std::strcmp(key, "calendar_stale") == 0) return "Kalender möglicherweise veraltet";
+  if (std::strcmp(key, "calendar_unavailable") == 0) return "Kalender nicht verfügbar";
+  if (std::strcmp(key, "calendar_choose_source") == 0) return "Home-Assistant-Kalender auswählen";
+  if (std::strcmp(key, "calendar_waiting_time") == 0) return "Warte auf Uhrzeit";
   return espcontrol_i18n_key_en(key);
 }
 
@@ -7833,6 +8082,16 @@ inline const char *espcontrol_i18n_key_es(const char *key) {
   if (std::strcmp(key, "ha_disconnected_instructions") == 0) return "Revisa este dispositivo en Home Assistant\npor una clave de cifrado o alerta de conexión";
   if (std::strcmp(key, "ha_disconnected_path") == 0) return "Ajustes > Dispositivos y servicios\n> ESPHome";
   if (std::strcmp(key, "temperature") == 0) return "Ahora";
+  if (std::strcmp(key, "family_calendar") == 0) return "Calendario familiar";
+  if (std::strcmp(key, "calendar_view_day") == 0) return "Día";
+  if (std::strcmp(key, "calendar_view_week") == 0) return "Semana";
+  if (std::strcmp(key, "calendar_all_day") == 0) return "Todo el día";
+  if (std::strcmp(key, "calendar_no_events") == 0) return "Sin eventos";
+  if (std::strcmp(key, "calendar_partial") == 0) return "Datos de calendario incompletos";
+  if (std::strcmp(key, "calendar_stale") == 0) return "El calendario puede estar desactualizado";
+  if (std::strcmp(key, "calendar_unavailable") == 0) return "Calendario no disponible";
+  if (std::strcmp(key, "calendar_choose_source") == 0) return "Elige un calendario de Home Assistant";
+  if (std::strcmp(key, "calendar_waiting_time") == 0) return "Esperando la hora";
   return espcontrol_i18n_key_en(key);
 }
 
@@ -8144,6 +8403,16 @@ inline const char *espcontrol_i18n_key_fi(const char *key) {
   if (std::strcmp(key, "ha_disconnected_instructions") == 0) return "Tarkista tämä laite Home Assistantissa\nsalausavaimen tai yhteysilmoituksen varalta";
   if (std::strcmp(key, "ha_disconnected_path") == 0) return "Asetukset > Laitteet ja palvelut\n> ESPHome";
   if (std::strcmp(key, "temperature") == 0) return "Nyt";
+  if (std::strcmp(key, "family_calendar") == 0) return "Perhekalenteri";
+  if (std::strcmp(key, "calendar_view_day") == 0) return "Päivä";
+  if (std::strcmp(key, "calendar_view_week") == 0) return "Viikko";
+  if (std::strcmp(key, "calendar_all_day") == 0) return "Koko päivä";
+  if (std::strcmp(key, "calendar_no_events") == 0) return "Ei tapahtumia";
+  if (std::strcmp(key, "calendar_partial") == 0) return "Kalenteritiedot puutteelliset";
+  if (std::strcmp(key, "calendar_stale") == 0) return "Kalenteri voi olla vanhentunut";
+  if (std::strcmp(key, "calendar_unavailable") == 0) return "Kalenteri ei ole saatavilla";
+  if (std::strcmp(key, "calendar_choose_source") == 0) return "Valitse Home Assistant -kalenteri";
+  if (std::strcmp(key, "calendar_waiting_time") == 0) return "Odotetaan kellonaikaa";
   return espcontrol_i18n_key_en(key);
 }
 
@@ -8444,6 +8713,16 @@ inline const char *espcontrol_i18n_key_fr(const char *key) {
   if (std::strcmp(key, "ha_disconnected_instructions") == 0) return "Vérifiez cet appareil dans Home Assistant\npour une clé de chiffrement ou une alerte de connexion";
   if (std::strcmp(key, "ha_disconnected_path") == 0) return "Paramètres > Appareils et services\n> ESPHome";
   if (std::strcmp(key, "temperature") == 0) return "Actuellement";
+  if (std::strcmp(key, "family_calendar") == 0) return "Calendrier familial";
+  if (std::strcmp(key, "calendar_view_day") == 0) return "Jour";
+  if (std::strcmp(key, "calendar_view_week") == 0) return "Semaine";
+  if (std::strcmp(key, "calendar_all_day") == 0) return "Toute la journée";
+  if (std::strcmp(key, "calendar_no_events") == 0) return "Aucun événement";
+  if (std::strcmp(key, "calendar_partial") == 0) return "Données du calendrier incomplètes";
+  if (std::strcmp(key, "calendar_stale") == 0) return "Le calendrier peut être obsolète";
+  if (std::strcmp(key, "calendar_unavailable") == 0) return "Calendrier indisponible";
+  if (std::strcmp(key, "calendar_choose_source") == 0) return "Choisissez un calendrier Home Assistant";
+  if (std::strcmp(key, "calendar_waiting_time") == 0) return "En attente de l’heure";
   return espcontrol_i18n_key_en(key);
 }
 
@@ -8757,6 +9036,16 @@ inline const char *espcontrol_i18n_key_he(const char *key) {
   if (std::strcmp(key, "ha_disconnected_instructions") == 0) return "בדקו את המכשיר ב-Home Assistant\nלאיתור מפתח הצפנה או התראת חיבור";
   if (std::strcmp(key, "ha_disconnected_path") == 0) return "הגדרות > מכשירים ושירותים\n> ESPHome";
   if (std::strcmp(key, "temperature") == 0) return "כעת";
+  if (std::strcmp(key, "family_calendar") == 0) return "לוח שנה משפחתי";
+  if (std::strcmp(key, "calendar_view_day") == 0) return "יום";
+  if (std::strcmp(key, "calendar_view_week") == 0) return "שבוע";
+  if (std::strcmp(key, "calendar_all_day") == 0) return "כל היום";
+  if (std::strcmp(key, "calendar_no_events") == 0) return "אין אירועים";
+  if (std::strcmp(key, "calendar_partial") == 0) return "נתוני לוח שנה חלקיים";
+  if (std::strcmp(key, "calendar_stale") == 0) return "ייתכן שלוח השנה אינו מעודכן";
+  if (std::strcmp(key, "calendar_unavailable") == 0) return "לוח השנה אינו זמין";
+  if (std::strcmp(key, "calendar_choose_source") == 0) return "בחרו לוח שנה של Home Assistant";
+  if (std::strcmp(key, "calendar_waiting_time") == 0) return "ממתין לעדכון השעה";
   return espcontrol_i18n_key_en(key);
 }
 
@@ -9068,6 +9357,16 @@ inline const char *espcontrol_i18n_key_hu(const char *key) {
   if (std::strcmp(key, "ha_disconnected_instructions") == 0) return "Ellenőrizze ezt az eszközt a Home Assistantban:\ntitkosítási kulcs vagy kapcsolati figyelmeztetés";
   if (std::strcmp(key, "ha_disconnected_path") == 0) return "Beállítások > Eszközök és szolgáltatások\n> ESPHome";
   if (std::strcmp(key, "temperature") == 0) return "Jelenleg";
+  if (std::strcmp(key, "family_calendar") == 0) return "Családi naptár";
+  if (std::strcmp(key, "calendar_view_day") == 0) return "Nap";
+  if (std::strcmp(key, "calendar_view_week") == 0) return "Hét";
+  if (std::strcmp(key, "calendar_all_day") == 0) return "Egész nap";
+  if (std::strcmp(key, "calendar_no_events") == 0) return "Nincsenek események";
+  if (std::strcmp(key, "calendar_partial") == 0) return "Hiányos naptáradatok";
+  if (std::strcmp(key, "calendar_stale") == 0) return "A naptár elavult lehet";
+  if (std::strcmp(key, "calendar_unavailable") == 0) return "A naptár nem érhető el";
+  if (std::strcmp(key, "calendar_choose_source") == 0) return "Válasszon Home Assistant-naptárt";
+  if (std::strcmp(key, "calendar_waiting_time") == 0) return "Várakozás a pontos időre";
   return espcontrol_i18n_key_en(key);
 }
 
@@ -9371,6 +9670,16 @@ inline const char *espcontrol_i18n_key_it(const char *key) {
   if (std::strcmp(key, "ha_disconnected_instructions") == 0) return "Controlla questo dispositivo in Home Assistant\nper una chiave di crittografia o un avviso di connessione";
   if (std::strcmp(key, "ha_disconnected_path") == 0) return "Impostazioni > Dispositivi e servizi\n> ESPHome";
   if (std::strcmp(key, "temperature") == 0) return "Attualmente";
+  if (std::strcmp(key, "family_calendar") == 0) return "Calendario di famiglia";
+  if (std::strcmp(key, "calendar_view_day") == 0) return "Giorno";
+  if (std::strcmp(key, "calendar_view_week") == 0) return "Settimana";
+  if (std::strcmp(key, "calendar_all_day") == 0) return "Tutto il giorno";
+  if (std::strcmp(key, "calendar_no_events") == 0) return "Nessun evento";
+  if (std::strcmp(key, "calendar_partial") == 0) return "Dati del calendario incompleti";
+  if (std::strcmp(key, "calendar_stale") == 0) return "Il calendario potrebbe non essere aggiornato";
+  if (std::strcmp(key, "calendar_unavailable") == 0) return "Calendario non disponibile";
+  if (std::strcmp(key, "calendar_choose_source") == 0) return "Scegli un calendario di Home Assistant";
+  if (std::strcmp(key, "calendar_waiting_time") == 0) return "In attesa dell’ora";
   return espcontrol_i18n_key_en(key);
 }
 
@@ -9676,6 +9985,16 @@ inline const char *espcontrol_i18n_key_nb(const char *key) {
   if (std::strcmp(key, "ha_disconnected_instructions") == 0) return "Sjekk denne enheten i Home Assistant\nfor en krypteringsnøkkel eller et tilkoblingsvarsel";
   if (std::strcmp(key, "ha_disconnected_path") == 0) return "Innstillinger > Enheter og tjenester\n> ESPHome";
   if (std::strcmp(key, "temperature") == 0) return "Nå";
+  if (std::strcmp(key, "family_calendar") == 0) return "Familiekalender";
+  if (std::strcmp(key, "calendar_view_day") == 0) return "Dag";
+  if (std::strcmp(key, "calendar_view_week") == 0) return "Uke";
+  if (std::strcmp(key, "calendar_all_day") == 0) return "Hele dagen";
+  if (std::strcmp(key, "calendar_no_events") == 0) return "Ingen hendelser";
+  if (std::strcmp(key, "calendar_partial") == 0) return "Ufullstendige kalenderdata";
+  if (std::strcmp(key, "calendar_stale") == 0) return "Kalenderen kan være utdatert";
+  if (std::strcmp(key, "calendar_unavailable") == 0) return "Kalender utilgjengelig";
+  if (std::strcmp(key, "calendar_choose_source") == 0) return "Velg en Home Assistant-kalender";
+  if (std::strcmp(key, "calendar_waiting_time") == 0) return "Venter på klokkeslett";
   return espcontrol_i18n_key_en(key);
 }
 
@@ -9976,6 +10295,15 @@ inline const char *espcontrol_i18n_key_nl(const char *key) {
   if (std::strcmp(key, "ha_disconnected_instructions") == 0) return "Controleer dit apparaat in Home Assistant\nop een encryptiesleutel of verbindingsmelding";
   if (std::strcmp(key, "ha_disconnected_path") == 0) return "Instellingen > Apparaten & diensten\n> ESPHome";
   if (std::strcmp(key, "temperature") == 0) return "Momenteel";
+  if (std::strcmp(key, "family_calendar") == 0) return "Gezinsagenda";
+  if (std::strcmp(key, "calendar_view_day") == 0) return "Dag";
+  if (std::strcmp(key, "calendar_all_day") == 0) return "Hele dag";
+  if (std::strcmp(key, "calendar_no_events") == 0) return "Geen afspraken";
+  if (std::strcmp(key, "calendar_partial") == 0) return "Onvolledige agendagegevens";
+  if (std::strcmp(key, "calendar_stale") == 0) return "Agenda mogelijk verouderd";
+  if (std::strcmp(key, "calendar_unavailable") == 0) return "Agenda niet beschikbaar";
+  if (std::strcmp(key, "calendar_choose_source") == 0) return "Kies een Home Assistant-agenda";
+  if (std::strcmp(key, "calendar_waiting_time") == 0) return "Wachten op de tijd";
   return espcontrol_i18n_key_en(key);
 }
 
@@ -10283,6 +10611,16 @@ inline const char *espcontrol_i18n_key_pl(const char *key) {
   if (std::strcmp(key, "ha_disconnected_instructions") == 0) return "Sprawdź to urządzenie w Home Assistant:\nklucz szyfrowania lub alert połączenia";
   if (std::strcmp(key, "ha_disconnected_path") == 0) return "Ustawienia > Urządzenia i usługi\n> ESPHome";
   if (std::strcmp(key, "temperature") == 0) return "Obecnie";
+  if (std::strcmp(key, "family_calendar") == 0) return "Kalendarz rodzinny";
+  if (std::strcmp(key, "calendar_view_day") == 0) return "Dzień";
+  if (std::strcmp(key, "calendar_view_week") == 0) return "Tydzień";
+  if (std::strcmp(key, "calendar_all_day") == 0) return "Cały dzień";
+  if (std::strcmp(key, "calendar_no_events") == 0) return "Brak wydarzeń";
+  if (std::strcmp(key, "calendar_partial") == 0) return "Niepełne dane kalendarza";
+  if (std::strcmp(key, "calendar_stale") == 0) return "Kalendarz może być nieaktualny";
+  if (std::strcmp(key, "calendar_unavailable") == 0) return "Kalendarz niedostępny";
+  if (std::strcmp(key, "calendar_choose_source") == 0) return "Wybierz kalendarz Home Assistant";
+  if (std::strcmp(key, "calendar_waiting_time") == 0) return "Oczekiwanie na aktualny czas";
   return espcontrol_i18n_key_en(key);
 }
 
@@ -10590,6 +10928,16 @@ inline const char *espcontrol_i18n_key_pt_br(const char *key) {
   if (std::strcmp(key, "ha_disconnected_instructions") == 0) return "Verifique este dispositivo no Home Assistant\nquanto a uma chave de criptografia ou alerta de conexão";
   if (std::strcmp(key, "ha_disconnected_path") == 0) return "Configurações > Dispositivos e serviços\n> ESPHome";
   if (std::strcmp(key, "temperature") == 0) return "Agora";
+  if (std::strcmp(key, "family_calendar") == 0) return "Calendário da família";
+  if (std::strcmp(key, "calendar_view_day") == 0) return "Dia";
+  if (std::strcmp(key, "calendar_view_week") == 0) return "Semana";
+  if (std::strcmp(key, "calendar_all_day") == 0) return "Dia inteiro";
+  if (std::strcmp(key, "calendar_no_events") == 0) return "Sem eventos";
+  if (std::strcmp(key, "calendar_partial") == 0) return "Dados do calendário incompletos";
+  if (std::strcmp(key, "calendar_stale") == 0) return "O calendário pode estar desatualizado";
+  if (std::strcmp(key, "calendar_unavailable") == 0) return "Calendário indisponível";
+  if (std::strcmp(key, "calendar_choose_source") == 0) return "Escolha um calendário do Home Assistant";
+  if (std::strcmp(key, "calendar_waiting_time") == 0) return "Aguardando a hora";
   return espcontrol_i18n_key_en(key);
 }
 
@@ -10898,6 +11246,16 @@ inline const char *espcontrol_i18n_key_pt(const char *key) {
   if (std::strcmp(key, "ha_disconnected_instructions") == 0) return "Verifique este dispositivo no Home Assistant\nquanto a uma chave de encriptação ou alerta de ligação";
   if (std::strcmp(key, "ha_disconnected_path") == 0) return "Definições > Dispositivos e serviços\n> ESPHome";
   if (std::strcmp(key, "temperature") == 0) return "Atualmente";
+  if (std::strcmp(key, "family_calendar") == 0) return "Calendário da família";
+  if (std::strcmp(key, "calendar_view_day") == 0) return "Dia";
+  if (std::strcmp(key, "calendar_view_week") == 0) return "Semana";
+  if (std::strcmp(key, "calendar_all_day") == 0) return "Dia inteiro";
+  if (std::strcmp(key, "calendar_no_events") == 0) return "Sem eventos";
+  if (std::strcmp(key, "calendar_partial") == 0) return "Dados do calendário incompletos";
+  if (std::strcmp(key, "calendar_stale") == 0) return "O calendário pode estar desatualizado";
+  if (std::strcmp(key, "calendar_unavailable") == 0) return "Calendário indisponível";
+  if (std::strcmp(key, "calendar_choose_source") == 0) return "Escolha um calendário do Home Assistant";
+  if (std::strcmp(key, "calendar_waiting_time") == 0) return "A aguardar pela hora";
   return espcontrol_i18n_key_en(key);
 }
 
@@ -11209,6 +11567,16 @@ inline const char *espcontrol_i18n_key_ro(const char *key) {
   if (std::strcmp(key, "ha_disconnected_instructions") == 0) return "Verificați acest dispozitiv în Home Assistant\npentru o cheie de criptare sau o alertă de conexiune";
   if (std::strcmp(key, "ha_disconnected_path") == 0) return "Setări > Dispozitive și servicii\n> ESPHome";
   if (std::strcmp(key, "temperature") == 0) return "Acum";
+  if (std::strcmp(key, "family_calendar") == 0) return "Calendarul familiei";
+  if (std::strcmp(key, "calendar_view_day") == 0) return "Zi";
+  if (std::strcmp(key, "calendar_view_week") == 0) return "Săptămână";
+  if (std::strcmp(key, "calendar_all_day") == 0) return "Toată ziua";
+  if (std::strcmp(key, "calendar_no_events") == 0) return "Niciun eveniment";
+  if (std::strcmp(key, "calendar_partial") == 0) return "Date calendaristice incomplete";
+  if (std::strcmp(key, "calendar_stale") == 0) return "Calendarul poate fi neactualizat";
+  if (std::strcmp(key, "calendar_unavailable") == 0) return "Calendar indisponibil";
+  if (std::strcmp(key, "calendar_choose_source") == 0) return "Alegeți un calendar Home Assistant";
+  if (std::strcmp(key, "calendar_waiting_time") == 0) return "Se așteaptă ora";
   return espcontrol_i18n_key_en(key);
 }
 
@@ -11521,6 +11889,16 @@ inline const char *espcontrol_i18n_key_ru(const char *key) {
   if (std::strcmp(key, "ha_disconnected_instructions") == 0) return "Проверьте это устройство в Home Assistant:\nключ шифрования или предупреждение о подключении";
   if (std::strcmp(key, "ha_disconnected_path") == 0) return "Настройки > Устройства и службы\n> ESPHome";
   if (std::strcmp(key, "temperature") == 0) return "Сейчас";
+  if (std::strcmp(key, "family_calendar") == 0) return "Семейный календарь";
+  if (std::strcmp(key, "calendar_view_day") == 0) return "День";
+  if (std::strcmp(key, "calendar_view_week") == 0) return "Неделя";
+  if (std::strcmp(key, "calendar_all_day") == 0) return "Весь день";
+  if (std::strcmp(key, "calendar_no_events") == 0) return "Нет событий";
+  if (std::strcmp(key, "calendar_partial") == 0) return "Неполные данные календаря";
+  if (std::strcmp(key, "calendar_stale") == 0) return "Календарь может быть неактуален";
+  if (std::strcmp(key, "calendar_unavailable") == 0) return "Календарь недоступен";
+  if (std::strcmp(key, "calendar_choose_source") == 0) return "Выберите календарь Home Assistant";
+  if (std::strcmp(key, "calendar_waiting_time") == 0) return "Ожидание времени";
   return espcontrol_i18n_key_en(key);
 }
 
@@ -11831,6 +12209,16 @@ inline const char *espcontrol_i18n_key_sk(const char *key) {
   if (std::strcmp(key, "ha_disconnected_instructions") == 0) return "Skontrolujte toto zariadenie v Home Assistant\npre šifrovací kľúč alebo upozornenie na pripojenie";
   if (std::strcmp(key, "ha_disconnected_path") == 0) return "Nastavenia > Zariadenia a služby\n> ESPHome";
   if (std::strcmp(key, "temperature") == 0) return "Aktuálne";
+  if (std::strcmp(key, "family_calendar") == 0) return "Rodinný kalendár";
+  if (std::strcmp(key, "calendar_view_day") == 0) return "Deň";
+  if (std::strcmp(key, "calendar_view_week") == 0) return "Týždeň";
+  if (std::strcmp(key, "calendar_all_day") == 0) return "Celý deň";
+  if (std::strcmp(key, "calendar_no_events") == 0) return "Žiadne udalosti";
+  if (std::strcmp(key, "calendar_partial") == 0) return "Neúplné údaje kalendára";
+  if (std::strcmp(key, "calendar_stale") == 0) return "Kalendár nemusí byť aktuálny";
+  if (std::strcmp(key, "calendar_unavailable") == 0) return "Kalendár nie je dostupný";
+  if (std::strcmp(key, "calendar_choose_source") == 0) return "Vyberte kalendár Home Assistant";
+  if (std::strcmp(key, "calendar_waiting_time") == 0) return "Čaká sa na čas";
   return espcontrol_i18n_key_en(key);
 }
 
@@ -12138,6 +12526,16 @@ inline const char *espcontrol_i18n_key_sl(const char *key) {
   if (std::strcmp(key, "ha_disconnected_instructions") == 0) return "Preverite to napravo v Home Assistant\nza šifrirni ključ ali opozorilo o povezavi";
   if (std::strcmp(key, "ha_disconnected_path") == 0) return "Nastavitve > Naprave in storitve\n> ESPHome";
   if (std::strcmp(key, "temperature") == 0) return "Trenutno";
+  if (std::strcmp(key, "family_calendar") == 0) return "Družinski koledar";
+  if (std::strcmp(key, "calendar_view_day") == 0) return "Dan";
+  if (std::strcmp(key, "calendar_view_week") == 0) return "Teden";
+  if (std::strcmp(key, "calendar_all_day") == 0) return "Ves dan";
+  if (std::strcmp(key, "calendar_no_events") == 0) return "Ni dogodkov";
+  if (std::strcmp(key, "calendar_partial") == 0) return "Nepopolni podatki koledarja";
+  if (std::strcmp(key, "calendar_stale") == 0) return "Koledar morda ni posodobljen";
+  if (std::strcmp(key, "calendar_unavailable") == 0) return "Koledar ni na voljo";
+  if (std::strcmp(key, "calendar_choose_source") == 0) return "Izberite koledar Home Assistant";
+  if (std::strcmp(key, "calendar_waiting_time") == 0) return "Čakanje na čas";
   return espcontrol_i18n_key_en(key);
 }
 
@@ -12442,6 +12840,16 @@ inline const char *espcontrol_i18n_key_sv(const char *key) {
   if (std::strcmp(key, "ha_disconnected_instructions") == 0) return "Kontrollera denna enhet i Home Assistant\nför en krypteringsnyckel eller anslutningsvarning";
   if (std::strcmp(key, "ha_disconnected_path") == 0) return "Inställningar > Enheter och tjänster\n> ESPHome";
   if (std::strcmp(key, "temperature") == 0) return "Just nu";
+  if (std::strcmp(key, "family_calendar") == 0) return "Familjekalender";
+  if (std::strcmp(key, "calendar_view_day") == 0) return "Dag";
+  if (std::strcmp(key, "calendar_view_week") == 0) return "Vecka";
+  if (std::strcmp(key, "calendar_all_day") == 0) return "Hela dagen";
+  if (std::strcmp(key, "calendar_no_events") == 0) return "Inga händelser";
+  if (std::strcmp(key, "calendar_partial") == 0) return "Ofullständiga kalenderdata";
+  if (std::strcmp(key, "calendar_stale") == 0) return "Kalendern kan vara inaktuell";
+  if (std::strcmp(key, "calendar_unavailable") == 0) return "Kalendern är inte tillgänglig";
+  if (std::strcmp(key, "calendar_choose_source") == 0) return "Välj en Home Assistant-kalender";
+  if (std::strcmp(key, "calendar_waiting_time") == 0) return "Väntar på klockslag";
   return espcontrol_i18n_key_en(key);
 }
 
@@ -12753,6 +13161,16 @@ inline const char *espcontrol_i18n_key_tr(const char *key) {
   if (std::strcmp(key, "ha_disconnected_instructions") == 0) return "Home Assistant'ta bu cihazı şifreleme anahtarı\nveya bağlantı uyarısı için kontrol edin";
   if (std::strcmp(key, "ha_disconnected_path") == 0) return "Ayarlar > Cihazlar ve hizmetler\n> ESPHome";
   if (std::strcmp(key, "temperature") == 0) return "Şu anda";
+  if (std::strcmp(key, "family_calendar") == 0) return "Aile Takvimi";
+  if (std::strcmp(key, "calendar_view_day") == 0) return "Gün";
+  if (std::strcmp(key, "calendar_view_week") == 0) return "Hafta";
+  if (std::strcmp(key, "calendar_all_day") == 0) return "Tüm gün";
+  if (std::strcmp(key, "calendar_no_events") == 0) return "Etkinlik yok";
+  if (std::strcmp(key, "calendar_partial") == 0) return "Takvim verileri eksik";
+  if (std::strcmp(key, "calendar_stale") == 0) return "Takvim güncel olmayabilir";
+  if (std::strcmp(key, "calendar_unavailable") == 0) return "Takvime erişilemiyor";
+  if (std::strcmp(key, "calendar_choose_source") == 0) return "Bir Home Assistant takvimi seçin";
+  if (std::strcmp(key, "calendar_waiting_time") == 0) return "Saat bekleniyor";
   return espcontrol_i18n_key_en(key);
 }
 
@@ -13066,6 +13484,16 @@ inline const char *espcontrol_i18n_key_uk(const char *key) {
   if (std::strcmp(key, "ha_disconnected_instructions") == 0) return "Перевірте цей пристрій у Home Assistant:\nключ шифрування або попередження про з’єднання";
   if (std::strcmp(key, "ha_disconnected_path") == 0) return "Налаштування > Пристрої та служби\n> ESPHome";
   if (std::strcmp(key, "temperature") == 0) return "Зараз";
+  if (std::strcmp(key, "family_calendar") == 0) return "Сімейний календар";
+  if (std::strcmp(key, "calendar_view_day") == 0) return "День";
+  if (std::strcmp(key, "calendar_view_week") == 0) return "Тиждень";
+  if (std::strcmp(key, "calendar_all_day") == 0) return "Весь день";
+  if (std::strcmp(key, "calendar_no_events") == 0) return "Немає подій";
+  if (std::strcmp(key, "calendar_partial") == 0) return "Неповні дані календаря";
+  if (std::strcmp(key, "calendar_stale") == 0) return "Календар може бути неактуальним";
+  if (std::strcmp(key, "calendar_unavailable") == 0) return "Календар недоступний";
+  if (std::strcmp(key, "calendar_choose_source") == 0) return "Виберіть календар Home Assistant";
+  if (std::strcmp(key, "calendar_waiting_time") == 0) return "Очікування часу";
   return espcontrol_i18n_key_en(key);
 }
 

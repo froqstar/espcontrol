@@ -4446,6 +4446,83 @@ export const CARD_CONTRACT_CARDS: Readonly<Record<string, CardTypeSpec>> = {
       "precision": "",
       "options": ""
     }
+  },
+  "family_calendar": {
+    "label": "Family Calendar",
+    "allowInSubpage": true,
+    "domains": [
+      "calendar"
+    ],
+    "options": [
+      {
+        "name": "calendar_sources",
+        "label": "Additional calendars",
+        "kind": "text",
+        "omitDefault": true
+      },
+      {
+        "name": "calendar_view",
+        "label": "Starting view",
+        "kind": "choice",
+        "values": [
+          "",
+          "day",
+          "week"
+        ],
+        "defaultValue": "",
+        "omitDefault": true
+      }
+    ],
+    "normalization": {
+      "fields": {
+        "entity": {
+          "policy": "keep"
+        },
+        "label": {
+          "policy": "keep"
+        },
+        "icon": {
+          "policy": "default",
+          "value": "Auto"
+        },
+        "icon_on": {
+          "policy": "default",
+          "value": "Auto"
+        },
+        "sensor": {
+          "policy": "clear"
+        },
+        "unit": {
+          "policy": "clear"
+        },
+        "type": {
+          "policy": "default",
+          "value": "family_calendar"
+        },
+        "precision": {
+          "policy": "clear"
+        },
+        "options": {
+          "policy": "keep"
+        }
+      },
+      "unknownOptions": "drop",
+      "canonicalOptionOrder": [
+        "calendar_sources",
+        "calendar_view"
+      ]
+    },
+    "default": {
+      "entity": "",
+      "label": "",
+      "icon": "Auto",
+      "icon_on": "Auto",
+      "sensor": "",
+      "unit": "",
+      "type": "family_calendar",
+      "precision": "",
+      "options": ""
+    }
   }
 };
 export const CARD_RUNTIME_SPECS: Readonly<Record<string, CardRuntimeSpec>> = {
@@ -5014,6 +5091,18 @@ export const CARD_RUNTIME_SPECS: Readonly<Record<string, CardRuntimeSpec>> = {
       "runtimeAllocation": true,
       "subpage": true
     }
+  },
+  "family_calendar": {
+    "driver": "family_calendar",
+    "capabilities": {
+      "informationOnly": false,
+      "subscriptions": true,
+      "actions": true,
+      "numericControl": false,
+      "modal": true,
+      "runtimeAllocation": true,
+      "subpage": true
+    }
   }
 };
 export const CARD_CONTRACT_MIGRATION_ALIASES: Readonly<Record<string, Partial<CardConfig>>> = {
@@ -5089,7 +5178,8 @@ export const CARD_CONTRACT_SUBPAGE_TYPE_CODES: Readonly<Record<string, string>> 
   "webhook": "WH",
   "internal": "I",
   "subpage": "G",
-  "flights": "FL"
+  "flights": "FL",
+  "family_calendar": "FY"
 };
 export const CARD_CONTRACT_SUBPAGE_TYPES_BY_CODE: Readonly<Record<string, string>> = {
   "TM": "timer",
@@ -5132,7 +5222,8 @@ export const CARD_CONTRACT_SUBPAGE_TYPES_BY_CODE: Readonly<Record<string, string
   "WH": "webhook",
   "I": "internal",
   "G": "subpage",
-  "FL": "flights"
+  "FL": "flights",
+  "FY": "family_calendar"
 };
 export const CARD_CONTRACT_LARGE_NUMBERS: Readonly<Record<string, LargeNumbersRule>> = {
   "": true,
@@ -5156,6 +5247,8 @@ export const CARD_CONTRACT_OPTION_NAMES: Readonly<Record<string, string>> = {
   "active_color": "active_color",
   "alarm_card_type": "alarm_card_type",
   "area": "area",
+  "calendar_sources": "calendar_sources",
+  "calendar_view": "calendar_view",
   "center_clock": "center_clock",
   "climate_tabs": "climate_tabs",
   "color_rules": "color_rules",

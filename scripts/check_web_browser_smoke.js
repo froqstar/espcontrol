@@ -388,6 +388,7 @@ async function installRoutes(context, slug, options = {}) {
           screensaver_pin: options.screensaverPinState ? { version: 1 } : undefined,
           configuration: { read: true, write: true, document_versions: nativeState.documentVersions || [1],
             preserves_inactive_records: nativeState.preservesInactiveRecords,
+            family_calendar: nativeState.familyCalendar,
             max_record_body_bytes: nativeState.maxRecordBodyBytes, max_v2_document_bytes: 524288,
             max_durable_document_bytes: nativeState.maxDurableDocumentBytes,
             max_navigation_depth: nativeState.readDepth,
@@ -6571,6 +6572,59 @@ async function assertAiLayoutAccessSettings(browser, testCase) {
   }
 }
 
+async function assertFamilyCalendarEditor(browser, testCase) {
+  for (const advertised of [undefined, true]) {
+    const nativeState = nativeConfigState(testCase.slug);
+    nativeState.familyCalendar = advertised;
+    const context = await browser.newContext({ viewport: testCase.viewport });
+    await installRoutes(context, testCase.slug, { nativeState });
+    try {
+      const page = await context.newPage();
+      await installFakeEventSource(page);
+      await page.goto("http://espcontrol.test/" + testCase.slug + "?events=1", { waitUntil: "domcontentloaded" });
+      await page.waitForSelector("#sp-app");
+      await seedNativeDocument(page, nativeState);
+      await page.locator(".sp-main .sp-empty-cell").first().click();
+      await page.locator("#sp-card-type-picker").waitFor();
+      const option = page.getByRole("button", { name: "Family Calendar card type" });
+      if (!advertised) {
+        assert.strictEqual(await option.count(), 0, "Older firmware cannot add the new card");
+        continue;
+      }
+      await option.click();
+      const primary = page.getByLabel("Calendar", { exact: true });
+      await primary.fill("calendar.family");
+      await primary.dispatchEvent("change");
+      const additional = page.getByLabel("Additional calendar", { exact: true });
+      await additional.first().fill("calendar.school");
+      await additional.first().dispatchEvent("change");
+      await additional.nth(1).fill("calendar.work");
+      await additional.nth(1).dispatchEvent("change");
+      await page.getByLabel("Starting view", { exact: true }).selectOption("week");
+      await page.locator(".sp-settings-modal .sp-save-btn").click();
+      await waitForNativeState(nativeState, () => nativeState.puts.length > 0, "Family Calendar save");
+      const fields = Object.values(nativeState.document.buttons).map(value => value.startsWith("~")
+        ? value.slice(1).split(",").map(decodeConfigField) : value.split(";"));
+      const saved = fields.find(fields => fields[6] === "family_calendar");
+      assert(saved, "Family Calendar is stored as a separate card type");
+      assert.strictEqual(saved[0], "calendar.family");
+      assert(saved[8].includes("calendar_sources=calendar.school%7Ccalendar.work"), saved[8]);
+      assert(saved[8].includes("calendar_view=week"), saved[8]);
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await page.waitForSelector("#sp-app");
+      await seedNativeDocument(page, nativeState);
+      await page.locator(".sp-main .sp-btn").filter({ hasText: "Family Calendar" }).click();
+      await page.getByRole("button", { name: "Edit", exact: true }).click();
+      assert.strictEqual(await page.getByLabel("Calendar", { exact: true }).inputValue(), "calendar.family");
+      assert.deepStrictEqual(await page.getByLabel("Additional calendar", { exact: true }).evaluateAll(inputs =>
+        inputs.map(input => input.value)), ["calendar.school", "calendar.work", ""]);
+      assert.strictEqual(await page.getByLabel("Starting view", { exact: true }).inputValue(), "week");
+    } finally {
+      await context.close();
+    }
+  }
+}
+
 async function assertNativeLayoutStartup(browser, testCase) {
   const nativeState = nativeConfigState(testCase.slug);
   const context = await browser.newContext({ viewport: testCase.viewport });
@@ -9694,6 +9748,11 @@ async function assertNestedBackup(browser,testCase) {
   const browser = await (process.env.ESPCONTROL_BROWSER_ENGINE === "webkit" ? webkit : chromium).launch();
   const acceptanceOnly = process.env.ESPCONTROL_BROWSER_ACCEPTANCE_ONLY === "1";
   try {
+    if (process.env.ESPCONTROL_FAMILY_CALENDAR_ONLY === "1") {
+      await assertFamilyCalendarEditor(browser, ACTIVE_CASES[0]);
+      console.log("Family Calendar capability, source selection and saved view passed.");
+      return;
+    }
     if (process.env.ESPCONTROL_PREVIEW_SCALE_ONLY === "1") {
       for (const testCase of ACTIVE_CASES) await assertDevicePreviewScale(browser, testCase);
       console.log(`Device preview scales match ${ACTIVE_CASES.length} panel profiles.`);
@@ -9897,6 +9956,7 @@ async function assertNestedBackup(browser,testCase) {
     await assertWeatherWidthScaling(browser);
     await assertForecastOrderPreviews(browser);
     await assertS3ForecastEditorLayout(browser);
+    await assertFamilyCalendarEditor(browser, ACTIVE_CASES[0]);
     if (process.env.ESPCONTROL_RESET_ONLY === "1") {
       await assertResetControls(browser);
       console.log("Factory reset confirmation browser checks passed.");

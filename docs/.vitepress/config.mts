@@ -409,6 +409,7 @@ export default defineConfig({
           { text: 'Climate', link: '/card-types/climate' },
           { text: 'Cover', link: '/card-types/covers' },
           { text: 'Date & Time', link: '/card-types/calendar' },
+          { text: 'Family Calendar', link: '/card-types/family-calendar' },
           { text: 'Doors & Windows', link: '/card-types/doors-windows' },
           { text: 'Fans', link: '/card-types/fans' },
           { text: 'Flights', link: '/card-types/flights' },

@@ -1,11 +1,11 @@
 #pragma once
 
-// The optional hardware preview shares the dashboard's modal lifecycle.
+// Native calendar surface, also used by the optional hardware preview.
 #include <new>
 
 #include "family_calendar_cache.h"
 
-namespace espcontrol::family_calendar::preview {
+namespace espcontrol::family_calendar::ui {
 
 constexpr size_t MAX_ROWS = 10, NO_EVENT = SIZE_MAX;
 enum class Action : uint8_t { BACK, PREVIOUS, TODAY, NEXT, EARLIER, LATER, SWITCH_VIEW };
@@ -31,6 +31,10 @@ struct View {
   CalendarView mode{CalendarView::DAY};
   const lv_font_t *font{nullptr};
   std::array<std::string_view, MAX_SOURCES> sources;
+  char source_names[MAX_SOURCES][97]{};
+  void *owner{nullptr};
+  bool (*input_allowed)(void *){nullptr};
+  void (*request_close)(void *){nullptr};
   lv_obj_t *overlay{nullptr}, *heading{nullptr}, *detail{nullptr};
   lv_obj_t *earlier{nullptr}, *later{nullptr}, *read_status{nullptr};
   lv_obj_t *week_grid{nullptr}, *mode_label{nullptr};
@@ -39,7 +43,8 @@ struct View {
   uint8_t source_count{0}, source_index{0}, slice{0};
   size_t rows_visible{0}, page_size{0}, offset{0}, selected{NO_EVENT};
   int pane_bottom{0}, row_height{0}, week_header{0};
-  bool use_12h{false}, wide_week{false}, drilled_from_week{false};
+  bool use_12h{false}, wide_week{false}, drilled_from_week{false}, automatic_view{false}, diagnostics{false};
+  bool time_valid{true};
   char heading_text[96]{}, detail_text[MAX_TITLE_BYTES + 48]{};
   WeekDay week[7];
   Row rows[MAX_ROWS];
@@ -48,6 +53,10 @@ struct View {
 inline View *&active() {
   static View *view = nullptr;
   return view;
+}
+
+inline bool accepts_input(const View *view) {
+  return view && (!view->input_allowed || view->input_allowed(view->owner));
 }
 
 template<typename T> T *allocate() {
@@ -88,16 +97,27 @@ inline void log_memory(const char *stage) {
            static_cast<unsigned>(heap_caps_get_largest_free_block(external)));
 }
 
-inline void close() {
-  auto *view = active();
-  if (!view) return;
-  active() = nullptr;
-  cancel_request(*view);
-  control_modal_delete_overlay(ControlModalKind::FAMILY_CALENDAR, view->overlay);
+inline void retire(View &view) {
+  if (active() == &view) active() = nullptr;
+  cancel_request(view);
+  if (view.overlay) lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.overlay, true);
+}
+
+inline void destroy(View *view) {
+  if (view->overlay) lv_obj_del(view->overlay);
   release(view->cache);
   release(view->fixture);
+  const bool diagnostics = view->diagnostics;
   release(view);
-  log_memory("closed");
+  if (diagnostics) log_memory("closed");
+}
+
+inline void close() {
+  auto *view = active();
+  if (!view || !view->diagnostics) return;
+  retire(*view);
+  control_modal_clear_active(ControlModalKind::FAMILY_CALENDAR);
+  destroy(view);
 }
 
 inline void format_time(char *out, size_t size, int64_t seconds, bool use_12h) {
@@ -152,7 +172,7 @@ template<typename Visit>
 size_t day_rows(const View &view, Date date, size_t offset, size_t limit, Visit visit) {
   const auto day = local_day(date);
   return view.cache ? view.cache->day_rows(day, {}, offset, limit, visit) :
-      view.fixture->day_rows(day, {}, offset, limit, visit);
+      view.fixture ? view.fixture->day_rows(day, {}, offset, limit, visit) : 0;
 }
 
 constexpr int PANE_TOP = 100, ROW_GAP = 6;
@@ -181,8 +201,18 @@ inline void render(View &view) {
     std::snprintf(view.heading_text, sizeof(view.heading_text), "%d %s %d", date.day,
                   calendar_month_name(date.month), date.year);
   }
-  lv_label_set_text_static(view.heading, view.heading_text);
+  lv_label_set_text_static(view.heading, view.time_valid ? view.heading_text : espcontrol_i18n("Family Calendar"));
   lv_label_set_text_static(view.mode_label, espcontrol_i18n(week ? "Day" : "Week"));
+  if (!view.time_valid || (!view.cache && !view.fixture)) {
+    lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.week_grid, true);
+    lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.earlier, true);
+    lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.later, true);
+    for (size_t i = 0; i < view.rows_visible; ++i)
+      lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.rows[i].button, true);
+    lv_label_set_text_static(view.detail, espcontrol_i18n(view.time_valid ? "Choose a Home Assistant calendar" :
+                                                         "Waiting for time"));
+    return;
+  }
   const bool detail_open = view.selected != NO_EVENT;
   const auto &events = view.cache ? view.cache->snapshot() : *view.fixture;
   const auto state = coverage(view);
@@ -298,7 +328,7 @@ inline void accept(uint32_t call, uint32_t connection, const esphome::api::Actio
     }
   }
   finish_read(*view, succeeded);
-  log_memory("action settled");
+  if (view->diagnostics) log_memory("action settled");
 }
 
 inline bool send_read(View &view) {
@@ -347,7 +377,7 @@ inline void read_next(View &view) {
 }
 
 inline void show_range(View &view) {
-  if (view.cache) {
+  if (view.cache && view.time_valid) {
     cancel_request(view);
     view.window = view_window(view.date, view.mode, true);
     view.slice = view.window.slice_for(view.date);
@@ -359,10 +389,14 @@ inline void show_range(View &view) {
 
 inline void on_action(lv_event_t *event) {
   auto *view = active();
-  if (!view) return;
+  if (!accepts_input(view)) return;
   const auto action = static_cast<Action>(reinterpret_cast<uintptr_t>(lv_event_get_user_data(event)));
+  if (!view->time_valid && action != Action::BACK) return;
   if (action == Action::BACK && view->selected == NO_EVENT) {
-    if (!view->drilled_from_week) return close();
+    if (!view->drilled_from_week) {
+      if (view->request_close) return view->request_close(view->owner);
+      return close();
+    }
     view->mode = CalendarView::WEEK;
     view->drilled_from_week = false;
     view->offset = 0;
@@ -392,7 +426,7 @@ inline void on_action(lv_event_t *event) {
 inline void on_row(lv_event_t *event) {
   auto *view = active();
   const auto *row = static_cast<Row *>(lv_event_get_user_data(event));
-  if (!view || !row || row->index == NO_EVENT) return;
+  if (!accepts_input(view) || !row || row->index == NO_EVENT) return;
   view->selected = row->index;
   render(*view);
 }
@@ -483,7 +517,7 @@ inline void draw_week(lv_event_t *event) {
 inline void on_week(lv_event_t *event) {
   auto &view = *static_cast<View *>(lv_event_get_user_data(event));
   auto *input = lv_indev_get_act();
-  if (!input) return;
+  if (!input || active() != &view || !accepts_input(&view)) return;
   lv_point_t touch;
   lv_indev_get_point(input, &touch);
   lv_area_t area;
@@ -602,9 +636,9 @@ inline bool build_widgets(View &view, int width, int height) {
   return true;
 }
 
-inline bool configure_sources(View &view, std::string_view list) {
+inline bool configure_sources(View &view, std::string_view list, char delimiter) {
   while (!list.empty()) {
-    const auto separator = list.find(',');
+    const auto separator = list.find(delimiter);
     auto name = list.substr(0, separator);
     const auto first = name.find_first_not_of(" \t");
     if (first == name.npos) return false;
@@ -614,7 +648,10 @@ inline bool configure_sources(View &view, std::string_view list) {
         view.source_count == MAX_SOURCES) return false;
     const auto end = view.sources.begin() + view.source_count;
     if (std::find(view.sources.begin(), end, name) != end) return false;
-    view.sources[view.source_count++] = name;
+    auto *storage = view.source_names[view.source_count];
+    std::memcpy(storage, name.data(), name.size());
+    storage[name.size()] = '\0';
+    view.sources[view.source_count++] = {storage, name.size()};
     if (separator == list.npos) return true;
     list.remove_prefix(separator + 1);
     if (list.empty()) return false;
@@ -622,43 +659,51 @@ inline bool configure_sources(View &view, std::string_view list) {
   return true;
 }
 
+inline bool initialize(View &view, bool fixture) {
+  auto *display = lv_disp_get_default();
+  if (active() || !display || !view.font) return false;
+  view.overlay = lv_obj_create(lv_layer_top());
+  if (!view.overlay) return false;
+  control_modal_style_overlay(view.overlay);
+  lv_obj_set_style_bg_color(view.overlay, lv_color_hex(current_theme().background), LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(view.overlay, LV_OPA_COVER, LV_PART_MAIN);
+  lvgl_flags::set<LV_OBJ_FLAG_CLICKABLE>(view.overlay, true);
+  if (!build_widgets(view, lv_disp_get_hor_res(display), lv_disp_get_ver_res(display))) return false;
+  if (view.automatic_view && view.wide_week) view.mode = CalendarView::WEEK;
+  if (view.source_count) {
+    view.cache = allocate<CompactEventCache>();
+    if (!view.cache) return false;
+  } else if (fixture) {
+    view.fixture = allocate<CompactSnapshot>();
+    if (!view.fixture) return false;
+    populate_fixture(view);
+  }
+  active() = &view;
+  show_range(view);
+  return true;
+}
+
 inline void open(Date today, const lv_font_t *font, bool use_12h, const char *sources) {
   auto *core = active_espcontrol_app_core();
-  auto *display = lv_disp_get_default();
-  if (active() || !core || !display || !font || screen_lock_enabled() ||
+  if (active() || !core || screen_lock_enabled() ||
       control_modal_active().kind != ControlModalKind::NONE ||
       !core->display().current_mode_is(DisplayMode::ACTIVE)) return;
   log_memory("before open");
   auto *storage = allocate<View>();
   if (!storage) return;
   auto &view = *storage;
-  if (!configure_sources(view, sources)) {
+  if (!configure_sources(view, sources, ',')) {
     ESP_LOGW("family_calendar", "Expected up to eight distinct calendar entity IDs");
     return release(storage);
   }
-  active() = &view;
   view.today = view.date = today;
   view.font = font;
   view.use_12h = use_12h;
-  view.overlay = lv_obj_create(lv_layer_top());
-  if (!view.overlay) return close();
-  control_modal_style_overlay(view.overlay);
-  lv_obj_set_style_bg_color(view.overlay, lv_color_hex(current_theme().background), LV_PART_MAIN);
-  lv_obj_set_style_bg_opa(view.overlay, LV_OPA_COVER, LV_PART_MAIN);
-  lvgl_flags::set<LV_OBJ_FLAG_CLICKABLE>(view.overlay, true);
-  if (!build_widgets(view, lv_disp_get_hor_res(display), lv_disp_get_ver_res(display))) return close();
+  view.diagnostics = true;
+  if (!initialize(view, true)) return destroy(storage);
   control_modal_set_active(ControlModalKind::FAMILY_CALENDAR, view.overlay, close,
                            ControlModalDismissPolicy::DISMISS);
-  if (view.source_count) {
-    view.cache = allocate<CompactEventCache>();
-    if (!view.cache) return close();
-  } else {
-    view.fixture = allocate<CompactSnapshot>();
-    if (!view.fixture) return close();
-    populate_fixture(view);
-  }
-  show_range(view);
   log_memory("open");
 }
 
-}  // namespace espcontrol::family_calendar::preview
+}  // namespace espcontrol::family_calendar::ui

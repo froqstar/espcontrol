@@ -7,6 +7,7 @@
 #include "page_confirmation_modal.h"
 #include "page_expanded_image_modal.h"
 #include "page_fan_preset_modal.h"
+#include "page_family_calendar_modal.h"
 #include "page_light_cover_modal.h"
 #include "page_media_control_modal.h"
 #include "page_media_volume_modal.h"
@@ -33,10 +34,11 @@ struct PageNativeModalStyles {
   PageExpandedImageModalStyle image;
   PageWifiQrModalStyle wifi;
   PageNetworkStatusStyle network;
+  PageFamilyCalendarStyle calendar;
   bool ready() const {
     return climate.resolve && light.resolve && cover.resolve && fan.resolve && fan_preset.resolve &&
            options.resolve && volume.resolve && media.resolve && weather.resolve && confirmation.resolve &&
-           alarm.resolve && image.resolve && wifi.resolve && network.resolve;
+           alarm.resolve && image.resolve && wifi.resolve && network.resolve && calendar.font;
   }
 };
 struct PageNativeModalSources {
@@ -91,6 +93,7 @@ class PageNativeModalBank final : public PageRuntimeResources {
         wifi_(sources.allocator, sources.graph, sources.qr, guest_, styles.wifi, origins.owner, origins.grid),
         network_(sources.allocator, sources.network, sources.profile_slots, styles.network, origins.owner,
                  origins.local),
+        calendar_(styles.calendar, origins.owner, origins.grid),
         origins_(origins),
         router_({{{ControlModalKind::CLIMATE, &climate_},
                   {ControlModalKind::LIGHT_CONTROL, &light_},
@@ -106,7 +109,8 @@ class PageNativeModalBank final : public PageRuntimeResources {
                   {ControlModalKind::ALARM_CONTROL, &alarm_modal_},
                   {ControlModalKind::IMAGE_CARD, &image_},
                   {ControlModalKind::WIFI_QR, &wifi_},
-                  {ControlModalKind::NETWORK_STATUS, &network_}}},
+                  {ControlModalKind::NETWORK_STATUS, &network_},
+                  {ControlModalKind::FAMILY_CALENDAR, &calendar_}}},
                 origins.owner, origins.grid),
         runtime_(router_, 1, origins.owner, origins.interactive) {}
   PageNativeModalBank(const PageNativeModalBank&) = delete;
@@ -125,6 +129,7 @@ class PageNativeModalBank final : public PageRuntimeResources {
                    weather_.install(runtime_) && confirmation_modal_.install(runtime_, confirmation_, true) &&
                    alarm_modal_.install(runtime_, true) && image_.install(runtime_, true) &&
                    wifi_.install(runtime_, true) && network_.install(runtime_, true);
+    if (initialized_) calendar_.install(runtime_);
     return initialized_;
   }
   bool ready() const { return initialized_ && !stopped_; }
@@ -220,8 +225,9 @@ class PageNativeModalBank final : public PageRuntimeResources {
   PageExpandedImageModalPort image_;
   PageWifiQrModalPort wifi_;
   PageNetworkStatusModalPort network_;
+  PageFamilyCalendarModal calendar_;
   PageNativeModalOrigins origins_;
-  PageModalRouter<15> router_;
+  PageModalRouter<16> router_;
   PageModalRuntime runtime_;
 };
 }  // namespace espcontrol::pages

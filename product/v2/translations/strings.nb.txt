@@ -317,3 +317,15 @@ ha_disconnected_title=Home Assistant frakoblet
 ha_disconnected_instructions=Sjekk denne enheten i Home Assistant\nfor en krypteringsnøkkel eller et tilkoblingsvarsel
 ha_disconnected_path=Innstillinger > Enheter og tjenester\n> ESPHome
 temperature=Nå
+
+# Family calendar
+family_calendar=Familiekalender
+calendar_view_day=Dag
+calendar_view_week=Uke
+calendar_all_day=Hele dagen
+calendar_no_events=Ingen hendelser
+calendar_partial=Ufullstendige kalenderdata
+calendar_stale=Kalenderen kan være utdatert
+calendar_unavailable=Kalender utilgjengelig
+calendar_choose_source=Velg en Home Assistant-kalender
+calendar_waiting_time=Venter på klokkeslett

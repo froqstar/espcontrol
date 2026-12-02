@@ -10,7 +10,7 @@
   },
   "summary": {
     "deviceProfiles": 10,
-    "cardTypes": 45,
+    "cardTypes": 46,
     "entityNames": 118,
     "icons": 503,
     "structuralIcons": 28,
@@ -1909,7 +1909,8 @@
         "image",
         "wifi_qr",
         "timer",
-        "flights"
+        "flights",
+        "family_calendar"
       ],
       "capabilities": [
         "informationOnly",
@@ -2483,6 +2484,18 @@
             "actions": false,
             "numericControl": false,
             "modal": false,
+            "runtimeAllocation": true,
+            "subpage": true
+          }
+        },
+        "family_calendar": {
+          "driver": "family_calendar",
+          "capabilities": {
+            "informationOnly": false,
+            "subscriptions": true,
+            "actions": true,
+            "numericControl": false,
+            "modal": true,
             "runtimeAllocation": true,
             "subpage": true
           }
@@ -6775,6 +6788,83 @@
           "precision": "",
           "options": ""
         }
+      },
+      "family_calendar": {
+        "label": "Family Calendar",
+        "allowInSubpage": true,
+        "domains": [
+          "calendar"
+        ],
+        "options": [
+          {
+            "name": "calendar_sources",
+            "label": "Additional calendars",
+            "kind": "text",
+            "omitDefault": true
+          },
+          {
+            "name": "calendar_view",
+            "label": "Starting view",
+            "kind": "choice",
+            "values": [
+              "",
+              "day",
+              "week"
+            ],
+            "defaultValue": "",
+            "omitDefault": true
+          }
+        ],
+        "normalization": {
+          "fields": {
+            "entity": {
+              "policy": "keep"
+            },
+            "label": {
+              "policy": "keep"
+            },
+            "icon": {
+              "policy": "default",
+              "value": "Auto"
+            },
+            "icon_on": {
+              "policy": "default",
+              "value": "Auto"
+            },
+            "sensor": {
+              "policy": "clear"
+            },
+            "unit": {
+              "policy": "clear"
+            },
+            "type": {
+              "policy": "default",
+              "value": "family_calendar"
+            },
+            "precision": {
+              "policy": "clear"
+            },
+            "options": {
+              "policy": "keep"
+            }
+          },
+          "unknownOptions": "drop",
+          "canonicalOptionOrder": [
+            "calendar_sources",
+            "calendar_view"
+          ]
+        },
+        "default": {
+          "entity": "",
+          "label": "",
+          "icon": "Auto",
+          "icon_on": "Auto",
+          "sensor": "",
+          "unit": "",
+          "type": "family_calendar",
+          "precision": "",
+          "options": ""
+        }
       }
     },
     "migrationActions": {
@@ -7055,7 +7145,8 @@
       "webhook": "WH",
       "internal": "I",
       "subpage": "G",
-      "flights": "FL"
+      "flights": "FL",
+      "family_calendar": "FY"
     }
   },
   "entityNames": {

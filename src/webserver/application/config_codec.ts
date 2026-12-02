@@ -505,7 +505,12 @@ export function createConfigCodecFeature(
         var normalizedSavedSensor: any = !!(b && normalizeSavedConfigSensor(b, wasLegacyTextSensor, normalizeSavedConfigSensorFields, normalizeSensorOptions));
         var normalizedSavedOccupancy: any = !!(b && normalizeSavedConfigOccupancy(b, normalizeSavedConfigOccupancyFields, normalizeSavedConfigOccupancyOptions));
         var normalizedSavedSwitch: any = !!(b && !normalizedSavedSensor && normalizeSavedConfigSwitch(b, normalizeSwitchConfirmationOptions));
-        if (b?.type === "flights") {
+        if (b?.type === "family_calendar") {
+            b.icon = b.icon_on = "Auto";
+            b.sensor = b.unit = b.precision = "";
+            b.options = normalizeFamilyCalendarOptions(b.options);
+        }
+        else if (b?.type === "flights") {
             b.options = normalizeFlightsOptions(b.options);
         }
         else if (b && !normalizedSavedSensor && !normalizedSavedSwitch && !normalizedSavedAccess && !normalizedSavedOccupancy && !normalizedSavedStatic && !normalizedSavedFan && !normalizedSavedMower && b.type !== "action" && b.type !== "alarm" && b.type !== "alarm_action" && !isClimateCardType(b.type) && b.type !== "webhook" && b.type !== "media" && b.type !== "subpage" && b.type !== "image" && b.type !== "wifi_qr" && b.type !== "wifi_qr_card" && b.type !== "light_control" && b.type !== "vacuum" && b.type !== "weather" && !cardLargeNumbersSupported(b)) {
@@ -536,6 +541,12 @@ export function createConfigCodecFeature(
     }
     function trimConfigFields(this: any, fields?: any) {
         return EspControlModel.trimConfigFields(fields);
+    }
+    function normalizeFamilyCalendarOptions(options: string): string {
+        const calendars = configOptionValue(options, "calendar_sources");
+        const view = configOptionValue(options, "calendar_view");
+        const sources = setConfigOptionValue("", "calendar_sources", calendars);
+        return view === "day" || view === "week" ? setConfigOptionValue(sources, "calendar_view", view) : sources;
     }
     function buttonConfigFields(this: any, b?: any) {
         var type: any = b && b.type || "";
@@ -666,6 +677,9 @@ export function createConfigCodecFeature(
         }
         else if (type === "weather") {
             options = normalizeWeatherOptions(options, { precision });
+        }
+        else if (type === "family_calendar") {
+            options = normalizeFamilyCalendarOptions(options);
         }
         else if (type === "flights") {
             options = normalizeFlightsOptions(options);

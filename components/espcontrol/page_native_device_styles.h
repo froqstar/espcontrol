@@ -33,6 +33,7 @@ public:
     profile_ = std::move(profile);
   }
   const PageNativeDeviceStyleProfile &profile() const { return profile_; }
+  const lv_font_t *calendar_font(PageId page) const override { return fonts(page).label; }
 
   bool resolve(
       const PageStore &store, PageId page, PageModalToken token,

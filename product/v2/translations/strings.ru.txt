@@ -317,3 +317,15 @@ ha_disconnected_title=Home Assistant отключён
 ha_disconnected_instructions=Проверьте это устройство в Home Assistant:\nключ шифрования или предупреждение о подключении
 ha_disconnected_path=Настройки > Устройства и службы\n> ESPHome
 temperature=Сейчас
+
+# Family calendar
+family_calendar=Семейный календарь
+calendar_view_day=День
+calendar_view_week=Неделя
+calendar_all_day=Весь день
+calendar_no_events=Нет событий
+calendar_partial=Неполные данные календаря
+calendar_stale=Календарь может быть неактуален
+calendar_unavailable=Календарь недоступен
+calendar_choose_source=Выберите календарь Home Assistant
+calendar_waiting_time=Ожидание времени

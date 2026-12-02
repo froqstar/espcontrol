@@ -82,6 +82,10 @@ export class NativePanelConfigController {
     return this.client_?.supportsExtendedSensorColorRules() ?? false;
   }
 
+  supportsFamilyCalendar(): boolean {
+    return this.client_?.supportsFamilyCalendar() ?? false;
+  }
+
   supported(): boolean {
     return this.client_?.supported() ?? false;
   }

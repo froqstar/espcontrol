@@ -328,6 +328,13 @@ bool prepare_basic_card(const PageStore& store, CardId id, BasicCardDefinition& 
       if(content_type.empty())out.media.playlist_type="playlist";
       else if(!copy(content_type,out.media.playlist_type))return false;
     }
+  } else if (type == "family_calendar") {
+    out.kind = BasicCardKind::FAMILY_CALENDAR;
+    out.default_label = "Family Calendar";
+    out.icon = out.icon_on = "Clock";
+    out.push_feedback = true;
+    out.unit = {};
+    out.sensor = {};
   } else if (type == "flights") {
     out.kind = BasicCardKind::FLIGHTS;
     out.unit = {};
@@ -793,6 +800,10 @@ BasicCardState read_basic_card(
     PageTimezoneRuntime* timezone, PageAlarmStateRuntime* alarm_owner, bool screen_locked) {
   BasicCardState result;
   if(card.kind==BasicCardKind::FORECAST)return result;
+  if (card.kind == BasicCardKind::FAMILY_CALENDAR) {
+    result.label = card.label.empty() ? basic_card_default_label(card, translate) : card.label;
+    return result;
+  }
   if (card.kind == BasicCardKind::SCREEN_LOCK) {
     result.on = screen_locked;
     const auto* key = screen_locked ? "Screen Locked" : "Screen Unlocked";

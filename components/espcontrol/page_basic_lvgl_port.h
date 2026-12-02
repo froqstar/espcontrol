@@ -112,6 +112,7 @@ struct PageBasicActions {
   // Optional pooled device route. Admission only; never send from this callback.
   void (*device)(void*, PageBindingToken, uint32_t pressed_connection){nullptr};
   void (*slider_toggle)(void*, PageBindingToken, uint32_t pressed_connection){nullptr};
+  void (*family_calendar)(void*, PageBindingToken){nullptr};
 };
 inline const lv_style_transition_dsc_t *page_basic_push_transition() {
   static const lv_style_prop_t properties[]={LV_STYLE_BG_COLOR,LV_STYLE_PROP_INV};
@@ -592,6 +593,7 @@ class PageBasicLvglPort final:public PageRendererPort {
           label_capacity = std::max<size_t>(label_capacity, HA_FRIENDLY_NAME_MAX_LEN + 1);
         }
         if (view.kind == BasicCardKind::LOCAL_RELAY && (!relay_ || !actions_.toggle)) return false;
+        if (view.kind == BasicCardKind::FAMILY_CALENDAR && !actions_.family_calendar) return false;
         if (view.kind == BasicCardKind::SCREEN_LOCK) {
           if (!actions_.screen_locked || !actions_.screen_lock) return false;
           for (const auto* key : {"Screen Locked", "Screen Unlocked"}) {
@@ -1039,6 +1041,7 @@ class PageBasicLvglPort final:public PageRendererPort {
          (s.definition->definition.kind == BasicCardKind::TOGGLE ||
           s.definition->definition.kind == BasicCardKind::LOCAL_RELAY ||
           s.definition->definition.kind == BasicCardKind::SCREEN_LOCK ||
+          s.definition->definition.kind == BasicCardKind::FAMILY_CALENDAR ||
           s.definition->definition.kind == BasicCardKind::TIMER ||
           s.definition->definition.kind == BasicCardKind::COVER_COMMAND ||
           s.definition->definition.kind == BasicCardKind::COVER_TOGGLE ||
@@ -3032,6 +3035,8 @@ class PageBasicLvglPort final:public PageRendererPort {
       port->actions_.climate(port->actions_.owner,origin);
     else if (definition.kind == BasicCardKind::SCREEN_LOCK && port->actions_.screen_lock)
       port->actions_.screen_lock(port->actions_.owner, origin, definition.screensaver_on_lock);
+    else if (definition.kind == BasicCardKind::FAMILY_CALENDAR && port->actions_.family_calendar)
+      port->actions_.family_calendar(port->actions_.owner, origin);
     else if ((definition.kind == BasicCardKind::TOGGLE || definition.kind == BasicCardKind::LOCAL_RELAY) &&
              port->actions_.toggle)
       port->actions_.toggle(port->actions_.owner,origin,definition.entity);

@@ -317,3 +317,15 @@ ha_disconnected_title=Home Assistant rozłączony
 ha_disconnected_instructions=Sprawdź to urządzenie w Home Assistant:\nklucz szyfrowania lub alert połączenia
 ha_disconnected_path=Ustawienia > Urządzenia i usługi\n> ESPHome
 temperature=Obecnie
+
+# Family calendar
+family_calendar=Kalendarz rodzinny
+calendar_view_day=Dzień
+calendar_view_week=Tydzień
+calendar_all_day=Cały dzień
+calendar_no_events=Brak wydarzeń
+calendar_partial=Niepełne dane kalendarza
+calendar_stale=Kalendarz może być nieaktualny
+calendar_unavailable=Kalendarz niedostępny
+calendar_choose_source=Wybierz kalendarz Home Assistant
+calendar_waiting_time=Oczekiwanie na aktualny czas

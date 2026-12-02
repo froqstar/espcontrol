@@ -317,3 +317,15 @@ ha_disconnected_title=Home Assistant leválasztva
 ha_disconnected_instructions=Ellenőrizze ezt az eszközt a Home Assistantban:\ntitkosítási kulcs vagy kapcsolati figyelmeztetés
 ha_disconnected_path=Beállítások > Eszközök és szolgáltatások\n> ESPHome
 temperature=Jelenleg
+
+# Family calendar
+family_calendar=Családi naptár
+calendar_view_day=Nap
+calendar_view_week=Hét
+calendar_all_day=Egész nap
+calendar_no_events=Nincsenek események
+calendar_partial=Hiányos naptáradatok
+calendar_stale=A naptár elavult lehet
+calendar_unavailable=A naptár nem érhető el
+calendar_choose_source=Válasszon Home Assistant-naptárt
+calendar_waiting_time=Várakozás a pontos időre

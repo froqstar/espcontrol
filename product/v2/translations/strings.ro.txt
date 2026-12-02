@@ -317,3 +317,15 @@ ha_disconnected_title=Home Assistant deconectat
 ha_disconnected_instructions=Verificați acest dispozitiv în Home Assistant\npentru o cheie de criptare sau o alertă de conexiune
 ha_disconnected_path=Setări > Dispozitive și servicii\n> ESPHome
 temperature=Acum
+
+# Family calendar
+family_calendar=Calendarul familiei
+calendar_view_day=Zi
+calendar_view_week=Săptămână
+calendar_all_day=Toată ziua
+calendar_no_events=Niciun eveniment
+calendar_partial=Date calendaristice incomplete
+calendar_stale=Calendarul poate fi neactualizat
+calendar_unavailable=Calendar indisponibil
+calendar_choose_source=Alegeți un calendar Home Assistant
+calendar_waiting_time=Se așteaptă ora
