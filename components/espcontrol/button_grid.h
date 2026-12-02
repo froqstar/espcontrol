@@ -92,3 +92,7 @@
 #include "page_internal_relay_provider.h"
 
 #include "page_native_modal_bank.h"
+
+#ifdef ESPCONTROL_FAMILY_CALENDAR_PREVIEW
+#include "family_calendar_preview.h"
+#endif

@@ -577,6 +577,16 @@ target_compile_options(page_calendar_runtime_test PRIVATE -Wall -Wextra -Werror 
 target_include_directories(page_calendar_runtime_test PRIVATE stubs ../../components/espcontrol)
 add_test(NAME page_calendar_runtime_test COMMAND page_calendar_runtime_test)
 
+add_executable(family_calendar_events_test family_calendar_events_test.cpp)
+target_compile_features(family_calendar_events_test PRIVATE cxx_std_17)
+target_compile_options(family_calendar_events_test PRIVATE -Wall -Wextra -Werror -UNDEBUG)
+target_include_directories(family_calendar_events_test PRIVATE ../../components/espcontrol)
+if(ESPCONTROL_HAS_DOCUMENT_SANITIZERS)
+  target_compile_options(family_calendar_events_test PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+  target_link_options(family_calendar_events_test PRIVATE -fsanitize=address,undefined)
+endif()
+add_test(NAME family_calendar_events_test COMMAND family_calendar_events_test)
+
 set(CLEANING_POLICY_SOURCE ${CMAKE_CURRENT_BINARY_DIR}/cleaning_card_policy_test.cpp)
 add_custom_command(OUTPUT ${CLEANING_POLICY_SOURCE}
   COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/generate_cleaning_policy_test.py

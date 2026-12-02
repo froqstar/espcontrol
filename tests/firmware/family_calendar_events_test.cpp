@@ -1,0 +1,135 @@
+#include <cassert>
+#include <cstdlib>
+#include <cstring>
+#include <ctime>
+
+#include "family_calendar_response.h"
+
+using namespace espcontrol::family_calendar;
+
+static Event parse(std::string_view start, std::string_view end, uint8_t profiles = 0) {
+  Event event;
+  assert(parse_event_interval(start, end, event));
+  event.profiles = profiles;
+  return event;
+}
+
+static void civil_dates_and_instants() {
+  Date date;
+  assert(parse_date("2028-02-29", date));
+  assert(!parse_date("2026-02-29", date));
+  assert(!parse_date("2026-04-31", date));
+  assert(!parse_date("2026-00-01", date));
+  assert(!parse_date("0000-01-01", date));
+  assert(!parse_date("2026-10-1 ", date));
+  assert(civil_fields({date.day + 1}).month == 3);
+  assert(move_month(civil_date(2026, 1, 31), 1).day == civil_date(2026, 2, 28).day);
+  assert(move_month(civil_date(2026, 1, 31), -1).day == civil_date(2025, 12, 31).day);
+  assert(week_start(civil_date(2026, 12, 2), true).day == civil_date(2026, 11, 30).day);
+  assert(week_start(civil_date(2026, 12, 2), false).day == civil_date(2026, 11, 29).day);
+  for (int year = 1; year <= 9999; ++year) {
+    for (int month = 1; month <= 12; ++month) {
+      const auto roundtrip = civil_fields(civil_date(year, month, month_days(year, month)));
+      assert(roundtrip.year == year && roundtrip.month == month && roundtrip.day == month_days(year, month));
+    }
+  }
+
+  int64_t first, second;
+  assert(parse_instant("2026-12-02T10:00:04.001-05:00", first));
+  assert(parse_instant("2026-12-02T15:00:04Z", second) && first == second);
+  assert(parse_instant("1969-12-31T23:59:59Z", first) && first == -1);
+  for (const char *bad : {"2026-12-02T10:00:04", "2026-12-02T10:00:04.Z",
+                          "2026-12-02T10:00:04Zx", "2026-12-02T10:00:04+05:60",
+                          "2026-12-02T24:00:00Z", "2026-02-29T10:00:04Z"}) {
+    assert(!parse_instant(bad, first));
+  }
+
+  Event event;
+  assert(!parse_event_interval("2026-12-02", "2026-12-02T15:00:04Z", event));
+  assert(!parse_event_interval("2026-12-02", "2026-12-02", event));
+}
+
+static void local_days() {
+  assert(setenv("TZ", "GMT0BST,M3.5.0/1,M10.5.0", 1) == 0);
+  tzset();
+  const auto spring = local_day(civil_date(2026, 3, 29));
+  const auto autumn = local_day(civil_date(2026, 10, 25));
+  assert(spring.instants.end - spring.instants.start == 23 * 3600);
+  assert(autumn.instants.end - autumn.instants.start == 25 * 3600);
+  assert(parse("2026-03-29", "2026-03-30").occurs_on(spring));
+  assert(!parse("2026-03-29", "2026-03-30").occurs_on(local_day({spring.date.day + 1})));
+  assert(parse("2026-03-28T23:30:00Z", "2026-03-29T00:01:00Z").occurs_on(spring));
+  assert(!parse("2026-03-28T23:30:00Z", "2026-03-29T00:00:00Z").occurs_on(spring));
+  assert(!parse("2026-03-29T23:00:00Z", "2026-03-30T00:00:00Z").occurs_on(spring));
+  const auto repeated_hour = parse("2026-10-25T01:30:00+01:00", "2026-10-25T01:30:00+00:00");
+  assert(repeated_hour.interval.end - repeated_hour.interval.start == 3600);
+  assert(repeated_hour.occurs_on(autumn));
+}
+
+static void bounded_rows() {
+  EventSnapshot<6, 40> snapshot;
+  const auto timed = parse("2026-12-02T14:00:00Z", "2026-12-02T15:00:00Z", 3);
+  assert(snapshot.append(timed, "Swim") == AppendResult::ADDED);
+  assert(snapshot.append(timed, "Swim") == AppendResult::ADDED);
+  assert(snapshot.append(parse("2026-12-01", "2026-12-03"), "Trip") == AppendResult::ADDED);
+  assert(snapshot.append(parse("2026-12-02", "2026-12-03", 4), "School") == AppendResult::ADDED);
+  const auto day = local_day(civil_date(2026, 12, 2));
+  snapshot.sort();
+  size_t rows = 0;
+  assert(snapshot.day_rows(day, {}, 0, 2, [&](size_t, const Event &event, const char *title) {
+    assert(event.all_day);
+    assert(std::strcmp(title, rows == 0 ? "Trip" : "School") == 0);
+    ++rows;
+  }) == 4);
+  assert(rows == 2);
+  assert(snapshot.day_rows(day, {3, false}, 1, 1, [&](size_t, const Event &, const char *title) {
+    assert(std::strcmp(title, "Swim") == 0);
+    ++rows;
+  }) == 1);
+  assert(rows == 3);
+  assert(snapshot.append(Event{}, "Invalid") == AppendResult::INVALID);
+  assert(snapshot.append(timed, "Title that cannot fit into the remaining arena") == AppendResult::NO_SPACE);
+  assert(snapshot.count() == 4 && snapshot.text_bytes() == 22);
+
+  EventSnapshot<1, 100> title;
+  char utf8[99];
+  std::memset(utf8, 'a', 95);
+  std::memcpy(utf8 + 95, "\xE2\x82\xAC", 4);
+  assert(title.append(timed, utf8) == AppendResult::ADDED);
+  assert(std::strlen(title.title(title.event(0))) == 95);
+  assert(title.append(timed, "Extra") == AppendResult::NO_SPACE);
+  title.clear();
+  assert(title.count() == 0 && title.text_bytes() == 0);
+  assert(title.append(timed, "\xE1\xB9\xA2" "un") == AppendResult::ADDED);
+  assert(std::strcmp(title.title(title.event(0)), "Sun") == 0);
+}
+
+static void response_coverage() {
+  EventSnapshot<2, 80> scratch;
+  assert(decode_response("FC1C\n.", 0, 0, scratch) == Coverage::COMPLETE);
+  assert(scratch.count() == 0);
+  constexpr auto response = "FC1C\n"
+      "2026-12-02|2026-12-03|-|Visit | lunch\n"
+      "2026-12-02T12:00:00Z|2026-12-02T12:15:00Z|T|Lunch\n.";
+  assert(decode_response(response, 3, 5, scratch) == Coverage::COMPLETE);
+  assert(scratch.count() == 2);
+  assert(scratch.event(1).tentative && scratch.event(1).source == 3 && scratch.event(1).profiles == 5);
+  assert(std::strcmp(scratch.title(scratch.event(0)), "Visit | lunch") == 0);
+  assert(decode_response(response, 0, 0, scratch) == Coverage::PARTIAL);
+  scratch.clear();
+  assert(decode_response("FC1P\n.", 0, 0, scratch) == Coverage::PARTIAL);
+  assert(decode_response("FC1C\n2026-12-02|2026-12-03|-|Missing row end.", 0, 0, scratch) ==
+         Coverage::MALFORMED);
+  assert(decode_response("FC1C\n2026-12-02|2026-12-03|x|Bad status\n.", 0, 0, scratch) ==
+         Coverage::MALFORMED);
+  assert(decode_response("FC1C\n2026-12-02|2026-12-02|-|Empty interval\n.", 0, 0, scratch) ==
+         Coverage::MALFORMED);
+  assert(decode_response("FC1E", 0, 0, scratch) == Coverage::MALFORMED);
+}
+
+int main() {
+  civil_dates_and_instants();
+  local_days();
+  bounded_rows();
+  response_coverage();
+}
