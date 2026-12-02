@@ -256,6 +256,10 @@ int JpegDecoder::decode_hardware_(uint8_t *buffer, size_t size) {
     return 0;
   }
 
+  // The blocking decoder has finished reading its DMA copy of the JPEG.
+  free(workspace.input);
+  workspace.input = nullptr;
+
   int target_width = this->image_->get_fixed_width();
   int target_height = this->image_->get_fixed_height();
   bool ppa_scaled = false;
@@ -268,12 +272,19 @@ int JpegDecoder::decode_hardware_(uint8_t *buffer, size_t size) {
                                  workspace.scaled_capacity);
   }
   if (ppa_scaled) {
+    // The blocking scaler finished with the full-resolution frame. Keep only
+    // the scaled pixels while allocating and populating the display buffer.
+    free(workspace.output);
+    workspace.output = nullptr;
     if (!this->set_size(target_width, target_height)) {
       return DECODE_ERROR_OUT_OF_MEMORY;
     }
     this->draw_rgb565_frame(target_width, target_height,
                             static_cast<size_t>(target_width) * 2, workspace.scaled);
   } else {
+    // A failed scale may already have allocated its destination.
+    heap_caps_free(workspace.scaled);
+    workspace.scaled = nullptr;
     if (!this->set_size(info.width, info.height)) {
       return DECODE_ERROR_OUT_OF_MEMORY;
     }
