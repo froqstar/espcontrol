@@ -21,12 +21,13 @@ class MonthMidnights {
     if (known_zone_) std::strcpy(zone_, zone);
   }
 
-  int64_t at(size_t day) {
-    if (!ready_[day]) {
+  const int64_t *boundaries(size_t first, size_t count) {
+    for (size_t day = first; day <= first + count; ++day) {
+      if (ready_[day]) continue;
       instants_[day] = local_midnight({first_.day + static_cast<int32_t>(day)});
       ready_[day] = true;
     }
-    return instants_[day];
+    return instants_.data() + first;
   }
 
  private:
@@ -47,25 +48,31 @@ template<typename Snapshot>
 void collect_month_events(MonthCell *cells, MonthMidnights &midnights, DateRange range,
                           const Snapshot &events, const Window *published) {
   static_assert(Snapshot::CAPACITY <= UINT8_MAX);
+  for (int day = 0; day < range.days; ++day) cells[day].total = 0;
+  if (!events.count()) return;
   midnights.select(range.first);
-  uint8_t populated = 0, timed = 0;
-  for (size_t index = 0; index < events.count(); ++index) {
-    const auto &event = events.event(index);
-    const uint8_t slices = published ? event.slices : UINT8_MAX;
-    populated |= slices;
-    if (!event.all_day) timed |= slices;
-  }
-  for (int index = 0; index < range.days; ++index) {
-    const Date date{range.first.day + index};
-    const uint8_t membership = published ? 1u << published->slice_for(date) : UINT8_MAX;
-    auto &cell = cells[index];
-    cell.total = 0;
-    if (!(membership & populated)) continue;
-    LocalDay day{date, {}};
-    if (membership & timed) day.instants = {midnights.at(index), midnights.at(index + 1)};
-    size_t shown = 0;
-    cell.total = events.day_rows(day, {}, 0, std::size(cell.events),
-        [&](size_t event, const Event &, const char *) { cell.events[shown++] = event; }, published ? membership : 0);
+  const Window source = published ? *published : Window{range, MAX_SLICE_DAYS};
+  for (uint8_t slice = 0; slice < source.slice_count(); ++slice) {
+    const auto dates = source.slice(slice);
+    const int first = std::max(dates.first.day, range.first.day);
+    const int end = std::min(dates.end().day, range.end().day);
+    if (first >= end) continue;
+    const int offset = first - range.first.day;
+    const int days = end - first;
+    const int64_t *bounds = nullptr;
+    for (size_t index = 0; index < events.count(); ++index) {
+      const auto &event = events.event(index);
+      if (published && !(event.slices & (1u << slice))) continue;
+      if (!event.all_day && !bounds) bounds = midnights.boundaries(offset, days);
+      for (int day = 0; day < days; ++day) {
+        const Interval tile = event.all_day ? Interval{first + day, first + day + 1} :
+                                             Interval{bounds[day], bounds[day + 1]};
+        if (!event.interval.overlaps(tile)) continue;
+        auto &cell = cells[offset + day];
+        if (cell.total < std::size(cell.events)) cell.events[cell.total] = index;
+        ++cell.total;
+      }
+    }
   }
 }
 
