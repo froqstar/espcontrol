@@ -1173,13 +1173,17 @@ void draw_agenda_rows(const View &view, lv_layer_t *layer, const lv_area_t &area
   const int top = area.y1;
   const int step = view.row_height + ROW_GAP;
   const int line = lv_font_get_line_height(view.secondary_font);
-  for (int index = view.agenda_scroll / step; index < view.agenda.rows(); ++index) {
+  const auto &clip = layer->_clip_area;
+  const int first_y = std::max(top, static_cast<int>(clip.y1));
+  const int last_y = std::min(area.y2, clip.y2);
+  if (first_y > last_y) return;
+  for (int index = (first_y - top + view.agenda_scroll) / step; index < view.agenda.rows(); ++index) {
     const int y = top + index * step - view.agenda_scroll;
-    if (y > area.y2) break;
+    if (y > last_y) break;
     const auto row = view.agenda.row(index);
     const int text_y = y + (view.row_height - line) / 2;
-    const bool visible_text = text_y >= top && text_y + line - 1 <= area.y2;
     const lv_area_t text_area{area.x1 + 10, text_y, area.x2 - 10, text_y + line - 1};
+    const bool visible_text = text_y >= top && text_area.y2 <= area.y2 && intersects_clip(layer, text_area);
     if (row.kind != AgendaRowKind::EVENT) {
       if (visible_text) draw_text(layer, view.secondary_font, espcontrol_i18n(row.kind == AgendaRowKind::ALL_DAY ? "All day" : "Timed events"),
                                  text_area, secondary, LV_TEXT_ALIGN_LEFT);

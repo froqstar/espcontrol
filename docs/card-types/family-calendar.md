@@ -24,11 +24,18 @@ Profile colours help identify events. An event assigned to several profiles appe
 
 ## Browse events
 
-Tap the layout icon to cycle through **Day → Multi Day → Month → Day**. The selected date stays the same. Press and hold the icon to refresh the current view. Automatic opens Multi Day on roomy landscape displays and Day on compact panels. Cards previously set to Week open Multi Day.
+| To do this | On the panel |
+| --- | --- |
+| Change view | Tap the layout icon to cycle through **Day → Multi Day → Month → Day**. Each view opens on the same date. |
+| Move forward or back | Swipe left or right across the grid, or tap an arrow. Day moves one date, Multi Day moves by the number of columns shown, and Month moves one month. |
+| Return to today | Tap the calendar icon between the arrows. Day and Multi Day also scroll back to the current time. |
+| Refresh events | Press and hold the layout icon. |
 
-Day shows one date on a timeline. Multi Day uses the same timeline with five columns by default on the 10-inch landscape panel. Set **Maximum days in Multi Day** in Card Settings to change how many dates fit. The arrows move by the number of dates shown. Swipe left across the calendar to move forward, or right to move back, just like the arrows. Tap the calendar icon between the arrows to put today first and recentre the timeline. From Day, the right arrow opens the next date.
+### Day and Multi Day
 
-Swipe up or down to browse the hours. The grid lines and labels mark whole hours. Each timed card spans its event’s start and end times, with a small gap inside the grid lines. Titles sit on the left, centred vertically, and wrap onto as many full lines as the card can show. Up to three overlapping events appear side by side.
+Day shows one date on a timeline. Multi Day uses the same timeline with five columns by default on the 10-inch landscape panel. Set **Maximum days in Multi Day** in Card Settings to change how many dates fit. The **Automatic** starting view opens Multi Day on roomy landscape displays and Day on compact panels. Cards previously set to Week open Multi Day.
+
+Drag the timeline up or down to browse the hours. Flick to scroll further, then touch the timeline to stop it. The grid lines and labels mark whole hours. Each timed card spans its event’s start and end times, with a small gap inside the grid lines. Titles sit on the left, centred vertically, and wrap onto as many full lines as the card can show. Up to three overlapping events appear side by side.
 
 The day headings and all-day events stay pinned above the hours. A multi-day all-day event appears as one card across the dates it covers. Each all-day row grows to fit the title that needs the most lines. Shorter titles stay vertically centred. If the band fills the available space, swipe up or down inside it to read the rest.
 
@@ -36,7 +43,11 @@ If you set a custom card background, past and upcoming events use that colour. E
 
 Tap an event for details. Tap a date heading in Multi Day to open its Day timeline, then tap the Day heading for a scrollable list of that date’s events. A crowded or very short event can also open the list. If the list shows **More**, tap it to browse additional pages. Use the arrows to change pages, **Source** to switch calendars, or **Retry** if the calendar changed. The back chevron returns to the previous screen.
 
-Month highlights today’s whole tile in the calendar card’s active colour. On wider displays, event names appear beneath the date when space allows. They use the same small, softer text as dashboard card sublabels and keep their event colours. Tap a date to open its Day timeline. Month starts each week on Monday by default. Under **Card Settings**, choose Sunday to make it the first column.
+### Month
+
+Today’s whole tile uses the calendar card’s active colour. On wider displays, each date shows up to two event names in small, coloured text. On compact displays, a count or dot marks dates with events. Tap a date to open its Day timeline, then tap the date heading to read the full event list.
+
+Weeks start on Monday by default. To put Sunday in the first column, choose **Sunday** under **Card Settings → Week starts on**.
 
 ## Check event details
 
