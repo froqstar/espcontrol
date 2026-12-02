@@ -1117,25 +1117,6 @@ inline void draw_fill(lv_layer_t *layer, const lv_area_t &area, lv_color_t color
   lv_draw_rect(layer, &rect, &area);
 }
 
-inline void draw_event_title(const View &view, lv_layer_t *layer, const Event &event, const char *title,
-                             lv_area_t area, lv_color_t colour, bool active) {
-  if (const auto fill = view.event_fill(active)) {
-    draw_fill(layer, area, lv_color_hex(*fill), 5);
-    colour = lv_color_hex(display_text_color_for_bg(*fill));
-  }
-  area.x1 += 5;
-  area.x2 -= 4;
-  area.y1 += 2;
-  area.y2 -= 2;
-  if (const auto *profile = display_profile(view, event)) {
-    const int mid = (area.y1 + area.y2) / 2;
-    draw_fill(layer, {area.x1, mid - 2, area.x1 + 4, mid + 2}, lv_color_hex(profile->colour), 2);
-    area.x1 += 9;
-  }
-  char caption[MAX_TITLE_BYTES + 33];
-  draw_text(layer, view.secondary_font, profile_caption(view, event, title, caption), area, colour, LV_TEXT_ALIGN_LEFT);
-}
-
 template<typename Snapshot>
 void draw_agenda_rows(const View &view, lv_layer_t *layer, const lv_area_t &area, const Snapshot &events) {
   const auto &theme = current_theme();
@@ -1207,6 +1188,19 @@ inline uint32_t calendar_tint(uint32_t background, uint32_t colour, unsigned wei
   return channel(16) | channel(8) | channel(0);
 }
 
+// Card fills become text accents in Month. Keep them legible on the date tile.
+inline uint32_t month_text_accent(uint32_t accent, uint32_t background) {
+  const auto bg = display_relative_luminance(background) + 50000u;
+  const auto readable = [bg](uint32_t rgb) {
+    const auto fg = display_relative_luminance(rgb) + 50000u;
+    return 2 * std::max(fg, bg) >= 9 * std::min(fg, bg);
+  };
+  if (readable(accent)) return accent;
+  const uint32_t ink = bg > 229000u ? 0x000000 : 0xFFFFFF;
+  const auto adjusted = calendar_tint(accent, ink, 65);
+  return readable(adjusted) ? adjusted : ink;
+}
+
 inline lv_color_t calendar_grid_line(uint32_t surface) {
   return lv_color_hex(calendar_tint(surface, current_theme().text_muted, 28));
 }
@@ -1216,7 +1210,6 @@ inline void draw_month(const View &view, lv_layer_t *layer, const lv_area_t &are
   const int width = lv_area_get_width(&area);
   const int line = lv_font_get_line_height(view.font);
   const int event_line = lv_font_get_line_height(view.secondary_font);
-  const int event_height = event_line + (view.roomy_grid ? 4 : 0);
   const int first_y = area.y1 + month_header(view);
   const int height = area.y2 + 1 - first_y;
   const auto &theme = current_theme();
@@ -1226,9 +1219,8 @@ inline void draw_month(const View &view, lv_layer_t *layer, const lv_area_t &are
   const auto month = civil_fields(view.date).month;
   const int inset = view.roomy_grid ? 4 : 2;
   const int pad = view.roomy_grid ? 8 : 3;
-  const int row_gap = view.roomy_grid ? 3 : 2;
-  const auto day_bg = lv_color_hex(calendar_tint(theme.surface_secondary, theme.surface_primary, 55));
-  const auto selected_bg = lv_color_hex(theme.surface_primary);
+  const int row_gap = view.roomy_grid ? 5 : 2;
+  const auto day_bg = calendar_tint(theme.surface_secondary, theme.surface_primary, 55);
   for (int column = 0; column < 7; ++column) {
     const int left = area.x1 + column * width / 7;
     const int right = area.x1 + (column + 1) * width / 7 - 1;
@@ -1246,8 +1238,8 @@ inline void draw_month(const View &view, lv_layer_t *layer, const lv_area_t &are
       const auto &cell = view.month[index];
       const bool today = date.day == view.today.day;
       const bool in_month = civil.month == month;
-      if (date.day == view.date.day || in_month)
-        draw_fill(layer, tile, date.day == view.date.day ? selected_bg : day_bg, view.roomy_grid ? 9 : 6);
+      const auto background = in_month ? day_bg : theme.surface_secondary;
+      if (in_month) draw_fill(layer, tile, lv_color_hex(day_bg), view.roomy_grid ? 9 : 6);
 
       char text[12];
       std::snprintf(text, sizeof(text), "%d", civil.day);
@@ -1266,7 +1258,7 @@ inline void draw_month(const View &view, lv_layer_t *layer, const lv_area_t &are
 
       const int events_y = y + line + row_gap;
       const int available = tile.y2 - pad + 1 - events_y;
-      const int lines = (available + row_gap) / (event_height + row_gap);
+      const int lines = (available + row_gap) / (event_line + row_gap);
       if (!view.roomy_grid || lines < 1) {
         const int center = (left + right) / 2;
         if (lines >= 1 && cell.complete) {
@@ -1284,11 +1276,13 @@ inline void draw_month(const View &view, lv_layer_t *layer, const lv_area_t &are
       }
       const int titles = std::min<int>(cell.total, std::min<int>(std::size(cell.events), lines));
       for (int row = 0; row < titles; ++row) {
-        const int row_y = events_y + row * (event_height + row_gap);
+        const int row_y = events_y + row * (event_line + row_gap);
         const auto &event = events.event(cell.events[row]);
-        draw_event_title(view, layer, event, events.title(event),
-                         {tile.x1 + pad, row_y, tile.x2 - pad, row_y + event_height - 1}, color,
-                         today && event.active_at(view.event_now, view.today));
+        const auto accent = view.event_fill(today && event.active_at(view.event_now, view.today));
+        const auto ink = accent ? lv_color_hex(month_text_accent(*accent, background)) : color;
+        char caption[MAX_TITLE_BYTES + 33];
+        draw_text(layer, view.secondary_font, profile_caption(view, event, events.title(event), caption),
+                  {tile.x1 + pad, row_y, tile.x2 - pad, row_y + event_line - 1}, ink, LV_TEXT_ALIGN_LEFT);
       }
       if (!cell.complete)
         draw_text(layer, view.secondary_font, "…", {tile.x1 + pad, y, tile.x2 - pad, date_box.y2}, secondary, LV_TEXT_ALIGN_RIGHT);
