@@ -3,6 +3,7 @@
 // Native calendar surface, also used by the optional hardware preview.
 #include <new>
 #include <optional>
+#include <utility>
 
 #include "family_calendar_agenda.h"
 #include "family_calendar_bench.h"
@@ -82,6 +83,8 @@ struct View {
   int schedule_top{480}, schedule_scale{60}, schedule_now{-1};
   uint8_t multi_days{1}, schedule_limit{0}, schedule_band_rows{1};
   VerticalDrag drag;
+  lv_display_t *scroll_display{nullptr};
+  int scroll_from{-1};
   int drag_origin_y{0}, drag_origin_minute{0}, drag_velocity{0};
   uint32_t drag_sample_at{0};
   bool timeline_pressed{false};
@@ -222,6 +225,7 @@ inline void bench_refresh_complete(lv_event_t *event) {
 #endif
 
 inline void animate_scroll(void *, int32_t);
+inline void refresh_scroll(lv_event_t *);
 
 inline void screen_deleted(lv_event_t *event) {
   static_cast<View *>(lv_event_get_user_data(event))->covered_screen = nullptr;
@@ -244,6 +248,8 @@ inline void retire(View &view) {
 
 inline CompactEventCache::Bank *destroy(View *view, bool retain_cache = false) {
   CompactEventCache::Bank *saved = nullptr;
+  if (view->scroll_display)
+    lv_display_remove_event_cb_with_user_data(view->scroll_display, refresh_scroll, view);
 #ifdef ESPCONTROL_FAMILY_CALENDAR_BENCH
   if (view->bench_display)
     lv_display_remove_event_cb_with_user_data(view->bench_display, bench_refresh_complete, view);
@@ -415,6 +421,13 @@ inline int schedule_header(const View &view) { return (1 + view.schedule_band_ro
 
 inline void invalidate_schedule_scroll(const View &view, int previous);
 
+inline void refresh_scroll(lv_event_t *event) {
+  auto &view = *static_cast<View *>(lv_event_get_user_data(event));
+  const int previous = std::exchange(view.scroll_from, -1);
+  if (previous >= 0 && previous != view.schedule_top && active() == &view && shows_timeline(view) &&
+      lv_obj_is_visible(view.date_grid)) invalidate_schedule_scroll(view, previous);
+}
+
 inline void scroll_schedule(View &view, int minute) {
   const int viewport = view.pane_bottom - view.pane_top - schedule_header(view);
   const int maximum = MINUTES_PER_DAY - viewport * view.schedule_scale / view.row_height;
@@ -422,7 +435,13 @@ inline void scroll_schedule(View &view, int minute) {
   if (top == view.schedule_top) return;
   const int previous = view.schedule_top;
   view.schedule_top = top;
-  invalidate_schedule_scroll(view, previous);
+  if (!view.scroll_display) return invalidate_schedule_scroll(view, previous);
+  // Several pointer samples can arrive before the glass updates. Damage only
+  // the move from the last painted offset to the latest one, once per refresh.
+  if (view.scroll_from < 0) {
+    view.scroll_from = previous;
+    lv_display_send_event(view.scroll_display, LV_EVENT_REFR_REQUEST, nullptr);
+  }
 }
 
 inline void animate_scroll(void *owner, int32_t minute) {
@@ -1215,36 +1234,55 @@ inline void invalidate_schedule_scroll(const View &view, int previous) {
   if (first_y > area.y2) return;
   const int scale = view.schedule_scale;
   const int low = std::min(previous, view.schedule_top), high = std::max(previous, view.schedule_top);
-  // Large jumps and unusually tall viewports are cheaper as one contiguous update.
-  if ((high - low) * 2 >= scale || lv_area_get_height(&body) / view.row_height > 16) {
+  if (lv_area_get_height(&body) / view.row_height > 16) {
     lv_obj_invalidate_area(view.date_grid, &body);
     return;
   }
   const auto dirty = [&](int left, int top, int right, int bottom) {
     const lv_area_t rect{left, std::max(top, first_y), right, std::min<int>(bottom, area.y2)};
-    if (rect.y1 <= rect.y2) lv_obj_invalidate_area(view.date_grid, &rect);
+    if (rect.x1 <= rect.x2 && rect.y1 <= rect.y2) lv_obj_invalidate_area(view.date_grid, &rect);
   };
   const int gutter_end = area.x1 + schedule_gutter(view);
+  const int days = timeline_days(view);
+  std::array<lv_area_t, MAX_SLICE_DAYS> cards{};
   dirty(area.x1, first_y, gutter_end - 1, area.y2);
-  for (int minute = (low + scale - 1) / scale * scale; minute < MINUTES_PER_DAY; minute += scale) {
-    const int top = minute_y_at(view, minute, area, high);
-    if (top > area.y2) break;
-    dirty(gutter_end, top, area.x2, minute_y_at(view, minute, area, low));
-  }
-  for (int i = 0; i < timeline_days(view); ++i) {
-    const auto column = schedule_column(view, area, i);
-    int top = area.y2 + 1, bottom = first_y - 1;
+  for (int i = 0; i < days; ++i) {
+    auto &damage = cards[i];
+    damage = schedule_column(view, area, i);
+    damage.y1 = area.y2 + 1;
+    damage.y2 = first_y - 1;
     const auto include = [&](int start, int end) {
       const int y1 = minute_y_at(view, start, area, high);
       const int y2 = minute_y_at(view, end, area, low) + 1;
       if (y2 < first_y || y1 > area.y2) return;
-      top = std::min(top, y1);
-      bottom = std::max(bottom, y2);
+      damage.y1 = std::min<int>(damage.y1, y1);
+      damage.y2 = std::max<int>(damage.y2, y2);
     };
     const auto &day = view.schedule[i];
     for (unsigned n = 0; n < day.count; ++n) include(day.blocks[n].start, day.blocks[n].end);
     if (view.date.day + i == view.today.day && view.schedule_now >= 0) include(view.schedule_now, view.schedule_now);
-    dirty(column.x1, top, column.x2, bottom);
+    dirty(damage.x1, damage.y1, damage.x2, damage.y2);
+  }
+
+  // Horizontal rules repeat every row. Pair each old rule with its nearest new
+  // neighbour even for a fast flick. An exact row shift leaves the rules intact.
+  const int shift = (high - low + scale / 2) / scale * scale;
+  const int first_old = (low + scale - 1) / scale * scale;
+  const int first_new = (high + scale - 1) / scale * scale;
+  for (int minute = std::min(first_old, first_new - shift); minute < MINUTES_PER_DAY; minute += scale) {
+    const int old_y = minute_y_at(view, minute, area, low);
+    const int new_y = minute_y_at(view, minute + shift, area, high);
+    if (std::min(old_y, new_y) > area.y2) break;
+    const bool old_visible = minute >= first_old && old_y <= area.y2;
+    const bool new_visible = minute + shift >= first_new && minute + shift < MINUTES_PER_DAY && new_y <= area.y2;
+    if ((!old_visible && !new_visible) || (old_visible && new_visible && old_y == new_y)) continue;
+    const int from = old_visible ? old_y : new_y;
+    const int to = new_visible ? new_y : old_y;
+    const int y1 = std::min(from, to), y2 = std::max(from, to);
+    int left = 0, right = days - 1;
+    while (left <= right && cards[left].y1 <= y1 && cards[left].y2 >= y2) ++left;
+    while (right >= left && cards[right].y1 <= y1 && cards[right].y2 >= y2) --right;
+    if (left <= right) dirty(cards[left].x1, y1, cards[right].x2, y2);
   }
 }
 
@@ -1839,6 +1877,8 @@ inline bool initialize(View &view, bool fixture, CompactEventCache::Bank **warm 
     populate_fixture(view);
   }
   active() = &view;
+  if (lv_display_add_event_cb(display, refresh_scroll, LV_EVENT_REFR_START, &view))
+    view.scroll_display = display;
   cover_screen(view);
 #ifdef ESPCONTROL_FAMILY_CALENDAR_BENCH
   view.bench_display = display;
