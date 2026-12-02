@@ -44,6 +44,11 @@ struct Window {
 
 enum class CalendarView { DAY, WEEK, MONTH, SCHEDULE };
 
+// Match cells whose edges are each computed as floor(column * width / 7).
+constexpr int week_column_at(int x, int width) {
+  return x < 0 || x >= width ? -1 : ((x + 1) * 7 - 1) / width;
+}
+
 constexpr Window view_window(Date selected, CalendarView view, bool monday, uint8_t schedule_days = 1) {
   switch (view) {
     case CalendarView::DAY:

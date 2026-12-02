@@ -144,6 +144,13 @@ static void view_windows() {
   assert(schedule.slice_count() == 1 && schedule.range.days == 7 && schedule.range.first.day == selected.day);
   assert(view_window(selected, CalendarView::SCHEDULE, true, 0).range.days == 1);
   assert((!Window{{selected, 42}, 1}.valid()));
+  for (const int width : {460, 700, 1004, 1260}) {
+    assert(week_column_at(-1, width) == -1 && week_column_at(width, width) == -1);
+    for (int column = 0; column < 7; ++column) {
+      assert(week_column_at(column * width / 7, width) == column);
+      assert(week_column_at((column + 1) * width / 7 - 1, width) == column);
+    }
+  }
 }
 
 template<typename Cache>
