@@ -136,7 +136,7 @@ class PageFamilyCalendarModal final : public PageModalPort {
     if (tick - last_check_ < 1000) return;
     last_check_ = tick;
     if (!view_->editor && view_->clock_height != family_calendar::ui::clock_bar_height()) {
-      family_calendar::ui::layout_panel_height(*view_);
+      family_calendar::ui::apply_panel_frame(*view_, control_modal_calc_layout(100, false));
       family_calendar::ui::render(*view_);
     }
     family_calendar::Date today;

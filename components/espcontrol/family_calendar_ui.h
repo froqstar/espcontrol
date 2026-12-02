@@ -237,22 +237,27 @@ inline void screen_deleted(lv_event_t *event) {
   static_cast<View *>(lv_event_get_user_data(event))->covered_screen = nullptr;
 }
 
-// The dashboard normally supplies the background behind the top-layer clock.
-inline void draw_clock_background(lv_event_t *event) {
+// The hidden dashboard normally supplies the colour around the modal and behind the clock.
+inline void draw_dashboard_background(lv_event_t *event) {
   const auto &view = *static_cast<View *>(lv_event_get_user_data(event));
   auto *layer = lv_event_get_layer(event);
-  if (view.clock_height <= layer->_clip_area.y1 || !view.covered_screen || view.covered_screen != lv_screen_active()) return;
+  if (!view.covered_screen || view.covered_screen != lv_screen_active()) return;
+  lv_area_t panel;
+  lv_obj_get_coords(view.panel, &panel);
+  const int radius = lv_obj_get_style_radius(view.panel, LV_PART_MAIN);
+  const auto &clip = layer->_clip_area;
+  if (clip.x1 >= panel.x1 && clip.x2 <= panel.x2 &&
+      clip.y1 >= panel.y1 + radius && clip.y2 <= panel.y2 - radius) return;
   lv_draw_rect_dsc_t rect;
   lv_draw_rect_dsc_init(&rect);
   rect.bg_color = lv_obj_get_style_bg_color(view.covered_screen, LV_PART_MAIN);
   rect.bg_opa = LV_OPA_COVER;
-  const lv_area_t strip{layer->_clip_area.x1, 0, layer->_clip_area.x2, view.clock_height - 1};
-  lv_draw_rect(layer, &rect, &strip);
+  lv_draw_rect(layer, &rect, &clip);
 }
 
 inline void uncover_screen(View &view) {
   if (view.overlay)
-    lv_obj_remove_event_cb_with_user_data(lv_obj_get_parent(view.overlay), draw_clock_background, &view);
+    lv_obj_remove_event_cb_with_user_data(lv_obj_get_parent(view.overlay), draw_dashboard_background, &view);
   if (!view.covered_screen) return;
   lv_obj_remove_event_cb_with_user_data(view.covered_screen, screen_deleted, &view);
   lv_obj_remove_flag(view.covered_screen, LV_OBJ_FLAG_HIDDEN);
@@ -1866,7 +1871,7 @@ inline void cover_screen(View &view) {
   auto *screen = lv_screen_active();
   if (screen && !lv_obj_has_flag(screen, LV_OBJ_FLAG_HIDDEN) &&
       lv_obj_add_event_cb(screen, screen_deleted, LV_EVENT_DELETE, &view)) {
-    if (lv_obj_add_event_cb(lv_obj_get_parent(view.overlay), draw_clock_background, LV_EVENT_DRAW_MAIN, &view)) {
+    if (lv_obj_add_event_cb(lv_obj_get_parent(view.overlay), draw_dashboard_background, LV_EVENT_DRAW_MAIN, &view)) {
       view.covered_screen = screen;
       lv_obj_add_flag(screen, LV_OBJ_FLAG_HIDDEN);
     } else {
@@ -1880,13 +1885,9 @@ inline int clock_bar_height() {
   return page && clock_bar_left_text_state().bar_visible ? lv_obj_get_style_pad_top(page, LV_PART_MAIN) : 0;
 }
 
-inline void layout_panel_height(View &view) {
-  constexpr int margin = 4;
+inline void apply_panel_frame(View &view, const ControlModalLayout &layout) {
   view.clock_height = clock_bar_height();
-  const int height = lv_disp_get_ver_res(lv_disp_get_default()) - view.clock_height;
-  lv_obj_set_y(view.overlay, view.clock_height);
-  lv_obj_set_height(view.overlay, height);
-  lv_obj_set_height(view.panel, height - 2 * margin);
+  control_modal_apply_panel_layout(view.overlay, view.panel, layout, control_modal_card_radius(nullptr));
 }
 
 inline bool initialize(View &view, bool fixture, CompactEventCache::Bank **warm = nullptr) {
@@ -1902,23 +1903,16 @@ inline bool initialize(View &view, bool fixture, CompactEventCache::Bank **warm 
   view.overlay = lv_obj_create(lv_layer_top());
   if (!view.overlay) return false;
   control_modal_style_overlay(view.overlay);
-  lv_obj_set_style_radius(view.overlay, 0, LV_PART_MAIN);
-  lv_obj_set_style_bg_color(view.overlay, lv_color_hex(current_theme().background), LV_PART_MAIN);
-  lv_obj_set_style_bg_opa(view.overlay, LV_OPA_COVER, LV_PART_MAIN);
-  lvgl_flags::set<LV_OBJ_FLAG_CLICKABLE>(view.overlay, true);
-  constexpr int margin = 4;
-  const int width = lv_disp_get_hor_res(display) - 2 * margin;
-  const auto layout = control_modal_calc_layout(100);
+  lvgl_flags::set<LV_OBJ_FLAG_CLICKABLE>(view.overlay, false);
+  const auto layout = control_modal_calc_layout(100, false);
   view.panel_padding = layout.inset;
   view.panel = lv_obj_create(view.overlay);
   if (!view.panel) return false;
   control_modal_style_panel(view.panel, control_modal_card_radius(nullptr));
-  lv_obj_set_pos(view.panel, margin, margin);
-  lv_obj_set_width(view.panel, width);
+  apply_panel_frame(view, layout);
   lv_obj_set_style_pad_all(view.panel, view.panel_padding, LV_PART_MAIN);
-  layout_panel_height(view);
-  const int height = lv_obj_get_style_height(view.panel, LV_PART_MAIN);
-  if (!build_widgets(view, width - 2 * view.panel_padding, height - 2 * view.panel_padding, layout.back_size)) return false;
+  if (!build_widgets(view, layout.panel_w - 2 * view.panel_padding,
+                     layout.panel_h - 2 * view.panel_padding, layout.back_size)) return false;
   if (view.automatic_view && view.roomy_grid) view.mode = CalendarView::SCHEDULE;
   if (shows_timeline(view)) center_schedule(view);
   if (view.source_count) {
