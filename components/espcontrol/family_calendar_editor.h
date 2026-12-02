@@ -56,7 +56,7 @@ inline bool paint_write_controls(View &view) {
   const bool connected = ha_api_state_connected() && view.write_connection == ha_read_coordinator().connection_generation();
   const bool detail = connected && view.selection.open && !view.editor;
   const uint8_t source = detail ? 1u << view.selection.event.source : 0;
-  const bool add = connected && view.create_sources && !view.selection.open && !view.choosing_view &&
+  const bool add = connected && view.create_sources && !view.selection.open &&
       !view.editor && !view.pager.active();
   lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.write_actions[0], !add);
   lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.write_actions[1], !(source & view.edit_sources));

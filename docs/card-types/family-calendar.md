@@ -24,7 +24,7 @@ Profile colours help identify events. An event assigned to several profiles appe
 
 ## Browse events
 
-Tap the calendar layout icon to choose **Day**, **Multi Day**, or **Month**, or choose **Refresh** to reload events. Automatic opens Multi Day on roomy landscape displays and Day on compact panels. Cards previously set to Week open Multi Day.
+Tap the layout icon to cycle through **Day → Multi Day → Month → Day**. The selected date stays the same. Press and hold the icon to refresh the current view. Automatic opens Multi Day on roomy landscape displays and Day on compact panels. Cards previously set to Week open Multi Day.
 
 Day shows one date on a timeline. Multi Day uses the same timeline with five columns by default on the 10-inch landscape panel. Set **Maximum days in Multi Day** in Card Settings to change how many dates fit. The arrows move by the number of dates shown. Tap **Today** to put the current date first and recentre the timeline. The switch is on when today is the selected date. From Day, the right arrow opens the next date.
 
@@ -40,7 +40,7 @@ Tap an event to see its local dates and times, assigned profiles, and source cal
 
 If Home Assistant goes offline, the panel can show the last loaded range and its refresh time, including after you close and reopen the same card. A date outside that range shows that it hasn't loaded. The panel keeps one calendar range in memory and clears it when the dashboard configuration changes or the device needs the memory.
 
-If the panel reports a timeout while Home Assistant is connected, check **Allow the device to perform Home Assistant actions** in the ESPHome integration, then use **Refresh** in the calendar’s view menu.
+If the panel reports a timeout while Home Assistant is connected, check **Allow the device to perform Home Assistant actions** in the ESPHome integration, then press and hold the layout icon to retry.
 
 ## Create and edit Local Calendar events
 
