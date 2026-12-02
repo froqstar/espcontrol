@@ -3,7 +3,7 @@
 The 10-inch landscape panel opens **Multi Day** when a card uses the **Automatic** start view. Start with five days on the 1280 × 800 display. Its default 30-minute scale keeps several hours visible while giving event labels room. Day uses a single timeline column. Saved Week and Schedule choices open Multi Day. Compact screens open **Day** automatically and display fewer columns in Multi Day.
 
 ```text
-‹                                           ‹  Today  ›   Multi Day   + Event
+‹                                         ←   [today]   →   [view]   + Event
                 Wed 2        Thu 3        Fri 4          Sat 5          Sun 6
 All day         ┌──────────── Family away ────────────┐  ┌ Concert ┐
                 ┌ School ┐                +2 more
@@ -16,7 +16,7 @@ All day         ┌──────────── Family away ────
                          └────────┘
 ```
 
-The toolbar sits above the day headings. Each column carries its date. Controls and hour labels use the secondary text size. Dates and event titles use the primary label size. A light grid separates the days and times. Rounded event blocks borrow their colour from the configured profile and adapt to EspControl’s light or dark theme. Shared events show a few profile markers within one block. **+ Event** appears for an editable calendar.
+The toolbar, calendar grid, event details and editing controls share a rounded panel styled like the climate modal. The grid fills the space below the toolbar. Status text and paging actions take space at the bottom only while visible. The header uses left and right arrows, a Today calendar icon and an icon for the active layout. Each column carries its date. Controls and hour labels use the secondary text size. Dates and event titles use the primary label size. A light grid separates the days and times. Rounded event blocks borrow their colour from the configured profile and adapt to EspControl’s light or dark theme. Shared events show a few profile markers within one block. **+ Event** appears for an editable calendar.
 
 ## Timed overlaps
 

@@ -301,17 +301,16 @@ inline bool build_editor_form(View &view) {
 
 inline bool build_editor(View &view) {
   auto &editor = *view.editor;
-  editor.panel = lv_obj_create(view.overlay);
+  editor.panel = lv_obj_create(view.panel);
   if (!editor.panel) return false;
   lv_obj_remove_style_all(editor.panel);
-  const auto panel_width = lv_disp_get_hor_res(lv_obj_get_display(view.overlay));
-  const auto panel_height = lv_disp_get_ver_res(lv_obj_get_display(view.overlay));
+  const auto panel_width = lv_obj_get_style_width(view.panel, LV_PART_MAIN);
+  const auto panel_height = lv_obj_get_style_height(view.panel, LV_PART_MAIN) - 12;
   const int width = std::min<int>(640, panel_width - 24);
   lv_obj_set_size(editor.panel, width, panel_height);
   lv_obj_center(editor.panel);
-  lv_obj_set_style_bg_color(editor.panel, lv_color_hex(current_theme().background), LV_PART_MAIN);
-  lv_obj_set_style_bg_opa(editor.panel, LV_OPA_COVER, LV_PART_MAIN);
-  lvgl_flags::set<LV_OBJ_FLAG_SCROLLABLE>(editor.panel, false);
+  control_modal_style_panel(editor.panel, 10);
+  lv_obj_set_style_bg_color(editor.panel, lv_color_hex(theme_display_color(current_theme().surface_primary)), LV_PART_MAIN);
   auto *heading = label(view, editor.panel, width - 28);
   if (!heading) return false;
   lv_obj_set_pos(heading, 14, 12);
