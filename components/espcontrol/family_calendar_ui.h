@@ -431,7 +431,7 @@ inline void prepare_month(View &view) {
   }
 }
 
-inline void measure_schedule_band(View &view);
+inline void measure_schedule_cards(View &view);
 
 inline void prepare_schedule(View &view) {
   std::array<uint8_t, CompactSnapshot::CAPACITY> all_day_membership{};
@@ -720,7 +720,7 @@ inline void render(View &view) {
   const bool loading = paging ? view.pager.state == AgendaPageState::LOADING : state == ReadState::LOADING;
   layout_footer(view, status, !detail_open && (more || can_retry), loading);
   if (!hide_calendar && schedule) {
-    measure_schedule_band(view);
+    measure_schedule_cards(view);
     scroll_schedule(view, view.schedule_top);
   }
   if (!hide_calendar && agenda)
@@ -1321,6 +1321,15 @@ inline lv_area_t schedule_column(const View &view, const lv_area_t &area, int in
           start + (index + 1) * width / timeline_days(view) - 1, area.y2};
 }
 
+inline lv_area_t schedule_lane_box(lv_area_t column, const ScheduleBlock &block) {
+  if (block.lane == SCHEDULE_LANES)
+    return {column.x2 - 8, column.y1, column.x2 - 1, column.y2};
+  // On dense clusters leave the overflow strip available for its own tap target.
+  const int width = lv_area_get_width(&column) - (block.lanes == SCHEDULE_LANES ? 6 : 0);
+  return {column.x1 + block.lane * width / block.lanes + TIMED_INSET, column.y1,
+          column.x1 + (block.lane + 1) * width / block.lanes - 1 - TIMED_INSET, column.y2};
+}
+
 inline bool schedule_box(const View &view, const lv_area_t &column, const ScheduleBlock &block,
                          lv_area_t &box) {
   const int top = column.y1 + schedule_header(view);
@@ -1331,12 +1340,9 @@ inline bool schedule_box(const View &view, const lv_area_t &column, const Schedu
   // Leave room around the hour rules while preserving very short events.
   const int inset = std::min(TIMED_INSET, (end - visible_start) / 3);
   if (visible_start + inset > column.y2) return false;
-  const int width = lv_area_get_width(&column) - 10;
-  const bool crowded = block.lane == SCHEDULE_LANES;
-  box = {crowded ? column.x2 - 8 : column.x1 + 5 + block.lane * width / block.lanes,
-         visible_start + inset,
-         crowded ? column.x2 - 1 : column.x1 + (block.lane + 1) * width / block.lanes,
-         std::min<int32_t>(end - inset, column.y2)};
+  box = schedule_lane_box(column, block);
+  box.y1 = visible_start + inset;
+  box.y2 = std::min<int32_t>(end - inset, column.y2);
   return true;
 }
 
@@ -1439,21 +1445,36 @@ inline int schedule_title_right(const View &view, const Event &event, const lv_a
   return right;
 }
 
-inline void measure_schedule_band(View &view) {
+inline void measure_schedule_cards(View &view) {
   const int width = lv_obj_get_style_width(view.date_grid, LV_PART_MAIN);
   const lv_area_t grid{0, 0, width - 1, 0};
   const auto &events = view.cache ? view.cache->snapshot() : *view.fixture;
-  view.band_heights.fill(0);
-  for (const auto &span : view.schedule_band) {
-    const auto &event = events.event(span.event);
-    const auto box = schedule_span_box(view, grid, span);
+  const int line = lv_font_get_line_height(view.secondary_font);
+  const auto title_lines = [&](uint8_t index, const lv_area_t &box) -> uint8_t {
+    const auto &event = events.event(index);
     const int right = schedule_title_right(view, event, box, [](int, uint8_t) {});
     const int text_width = right - (box.x1 + schedule_title_padding_x(box)) + 1;
     lv_point_t size;
     char caption[MAX_TITLE_BYTES + 8];
     lv_text_get_size(&size, schedule_title(event, events.title(event), caption), view.secondary_font, 0, 0,
                      std::max(1, text_width), LV_TEXT_FLAG_NONE);
-    view.band_heights[span.lane] = std::max({view.band_heights[span.lane], view.row_height, int(size.y) + 2 * EVENT_PAD_Y});
+    return std::max(1, int(size.y) / line);
+  };
+  // Wrapping depends on the lane width, so measure once per layout, outside scroll paints.
+  for (int index = 0; index < timeline_days(view); ++index) {
+    auto &day = view.schedule[index];
+    const auto column = schedule_column(view, grid, index);
+    for (unsigned n = 0; n < day.count; ++n) {
+      auto &block = day.blocks[n];
+      if (block.lane < SCHEDULE_LANES)
+        block.title_lines = title_lines(block.index, schedule_lane_box(column, block));
+    }
+  }
+  view.band_heights.fill(0);
+  for (auto &span : view.schedule_band) {
+    span.title_lines = title_lines(span.event, schedule_span_box(view, grid, span));
+    view.band_heights[span.lane] = std::max({view.band_heights[span.lane], view.row_height,
+                                             span.title_lines * line + 2 * EVENT_PAD_Y});
   }
   int rows_height = 0;
   for (int height : view.band_heights)
@@ -1466,7 +1487,7 @@ inline void measure_schedule_band(View &view) {
 }
 
 inline void draw_schedule_card(const View &view, lv_layer_t *layer, const lv_area_t &box, const Event &event,
-                               const char *title, bool active, bool before, bool after) {
+                               const char *title, uint8_t title_lines, bool active, bool before, bool after) {
   if (!intersects_clip(layer, box)) return;
   const auto &theme = current_theme();
   const auto *profile = display_profile(view, event);
@@ -1484,14 +1505,15 @@ inline void draw_schedule_card(const View &view, lv_layer_t *layer, const lv_are
   const int height = lv_area_get_height(&box);
   if (height < line + 4 || lv_area_get_width(&box) < 24) return;
   const int pad_y = std::min(EVENT_PAD_Y, (height - line) / 2);
-  const int top = box.y1 + std::max(pad_y, before ? 5 : 0);
+  const int inner_top = box.y1 + std::max(pad_y, before ? 5 : 0);
+  const int inner_height = box.y2 - std::max(pad_y, after ? 5 : 0) - inner_top + 1;
+  const int lines = std::min<int>(title_lines, inner_height / line);
+  if (lines <= 0) return;
+  const int top = inner_top + (inner_height - lines * line) / 2;
   const int left = box.x1 + schedule_title_padding_x(box);
   const int right = schedule_title_right(view, event, box, [&](int x, uint8_t index) {
     draw_fill(layer, {x - 6, top + 5, x, top + 11}, lv_color_hex(view.profiles.entries[index].colour), 3);
   });
-  const int bottom = box.y2 - std::max(pad_y, after ? 5 : 0);
-  const int lines = (bottom - top + 1) / line;
-  if (!lines) return;
   const lv_area_t title_area{left, top, right, top + lines * line - 1};
   if (!intersects_clip(layer, title_area)) return;
   char caption[MAX_TITLE_BYTES + 8];
@@ -1557,7 +1579,7 @@ inline void draw_schedule(const View &view, lv_layer_t *layer, const lv_area_t &
         continue;
       }
       const auto &event = events.event(block.index);
-      draw_schedule_card(view, layer, box, event, events.title(event),
+      draw_schedule_card(view, layer, box, event, events.title(event), block.title_lines,
                          today && event.active_at(view.event_now, view.today),
                          block.continues_before && minute_y(view, block.start, area) <= first_y,
                          block.continues_after && box.y2 < area.y2 && minute_y(view, MINUTES_PER_DAY, area) <= area.y2);
@@ -1581,7 +1603,7 @@ inline void draw_schedule(const View &view, lv_layer_t *layer, const lv_area_t &
   layer->_clip_area.y2 = std::min(original_clip.y2, band.y2);
   for (const auto &span : view.schedule_band) {
     const auto &event = events.event(span.event);
-    draw_schedule_card(view, layer, schedule_span_box(view, area, span), event, events.title(event),
+    draw_schedule_card(view, layer, schedule_span_box(view, area, span), event, events.title(event), span.title_lines,
                        view.date.day + span.first <= view.today.day && view.today.day < view.date.day + span.end,
                        event.interval.start < view.date.day + span.first, event.interval.end > view.date.day + span.end);
   }

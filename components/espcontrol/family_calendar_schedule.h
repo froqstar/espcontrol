@@ -20,6 +20,7 @@ constexpr uint8_t schedule_day_count(int viewport_width, int grid_width, int gut
 
 struct ScheduleSpan {
   uint8_t event, first, end, lane;
+  uint8_t title_lines{1};
 };
 
 class ScheduleAllDayBand {
@@ -28,6 +29,8 @@ class ScheduleAllDayBand {
     count_ = 0;
     occupied_.fill(0);
   }
+  ScheduleSpan *begin() { return spans_.data(); }
+  ScheduleSpan *end() { return begin() + count_; }
   const ScheduleSpan *begin() const { return spans_.data(); }
   const ScheduleSpan *end() const { return begin() + count_; }
 
@@ -77,6 +80,7 @@ struct ScheduleBlock {
   uint16_t start{0}, end{0};
   uint8_t index{SCHEDULE_NO_EVENT}, lane{0}, lanes{1};
   bool continues_before{false}, continues_after{false};
+  uint8_t title_lines{1};
 };
 
 inline bool schedule_block(LocalDay day, const Event &event, ScheduleBlock &block) {
