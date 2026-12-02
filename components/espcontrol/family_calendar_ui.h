@@ -1223,11 +1223,8 @@ inline void draw_month(const View &view, lv_layer_t *layer, const lv_area_t &are
         draw_event_title(view, layer, event, events.title(event),
                          {left + 4, row_y, right - 4, row_y + event_line - 1}, color);
       }
-      if (cell.total > titles || !cell.complete) {
-        if (cell.complete) std::snprintf(text, sizeof(text), "+%d", cell.total - titles);
-        else std::snprintf(text, sizeof(text), "%s", "…");
-        draw_text(layer, view.secondary_font, text, {left + 4, y, right - 4, y + line - 1}, secondary, LV_TEXT_ALIGN_RIGHT);
-      }
+      if (!cell.complete)
+        draw_text(layer, view.secondary_font, "…", {left + 4, y, right - 4, y + line - 1}, secondary, LV_TEXT_ALIGN_RIGHT);
     }
   }
 }
@@ -1452,11 +1449,6 @@ inline void draw_schedule(const View &view, lv_layer_t *layer, const lv_area_t &
     draw_fill(layer, {column.x1, column.y1, column.x1, column.y2}, divider);
     if (today) draw_fill(layer, {column.x1 + 2, column.y1 + 2, column.x2 - 2, column.y1 + view.row_height - 2}, block_bg, 5);
     if (layer->_clip_area.y1 < area.y1 + view.row_height) {
-      unsigned hidden = day.hidden + day.all_day - view.schedule_band.visible(index);
-      for (uint8_t entry = 0; entry < day.count; ++entry) {
-        const auto &block = day.blocks[entry];
-        hidden += block.lane < SCHEDULE_LANES && (block.end - block.start) * view.row_height / scale < 44;
-      }
       const char *weekday = weekday_caption(date);
       const auto fields = civil_fields(date);
       if (timeline_days(view) == 1) {
@@ -1464,11 +1456,8 @@ inline void draw_schedule(const View &view, lv_layer_t *layer, const lv_area_t &
       } else std::snprintf(caption, sizeof(caption), "%s %d", weekday, fields.day);
       const auto header = lv_area_t{column.x1 + 8, column.y1 + 4, column.x2 - 6, column.y1 + view.row_height - 2};
       draw_text(layer, view.font, caption, header, text, LV_TEXT_ALIGN_LEFT);
-      if (hidden || !day.complete) {
-        if (day.complete) std::snprintf(caption, sizeof(caption), "+%u", hidden);
-        else std::snprintf(caption, sizeof(caption), "%s", "…");
-        draw_text(layer, view.secondary_font, caption, header, muted, LV_TEXT_ALIGN_RIGHT);
-      }
+      if (!day.complete)
+        draw_text(layer, view.secondary_font, "…", header, muted, LV_TEXT_ALIGN_RIGHT);
     }
     for (uint8_t entry = 0; entry < day.count; ++entry) {
       const auto &block = day.blocks[entry];
