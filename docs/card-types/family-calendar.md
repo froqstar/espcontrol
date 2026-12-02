@@ -44,6 +44,8 @@ Tap an event to see its local dates and times, assigned profiles, and source cal
 
 If Home Assistant goes offline, the panel can show the last loaded range and its refresh time, including after you close and reopen the same card. A date outside that range shows that it hasn't loaded. The panel keeps one calendar range in memory and clears it when the dashboard configuration changes or the device needs the memory.
 
+If the panel reports a timeout while Home Assistant is connected, check **Allow the device to perform Home Assistant actions** in the ESPHome integration, then use **Refresh** in the calendar’s Filter menu.
+
 ## Create and edit Local Calendar events
 
 On supported firmware, you can enable on-panel editing for Home Assistant Local Calendar. The optional [EspControl Calendar integration](https://github.com/jtenniswood/espcontrol/tree/main/common/homeassistant/custom_components/espcontrol_calendar) must be installed in Home Assistant. Copy the integration folder to `custom_components/espcontrol_calendar` next to `configuration.yaml`, add the Local Calendar entity IDs you want to allow, then restart Home Assistant.

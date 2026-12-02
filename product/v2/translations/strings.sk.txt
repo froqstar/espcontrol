@@ -349,6 +349,7 @@ calendar_stale=Kalendár nemusí byť aktuálny
 calendar_unavailable=Kalendár nie je dostupný
 calendar_choose_source=Vyberte kalendár Home Assistant
 calendar_waiting_time=Čaká sa na čas
+calendar_action_timeout=Kalendár neodpovedal\nSkontrolujte povolenia akcií
 calendar_editor_add_button=+ Udalosť
 calendar_editor_edit_button=Upraviť
 calendar_editor_delete_button=Odstrániť

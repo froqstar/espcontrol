@@ -349,6 +349,7 @@ calendar_stale=Kalenteri voi olla vanhentunut
 calendar_unavailable=Kalenteri ei ole saatavilla
 calendar_choose_source=Valitse Home Assistant -kalenteri
 calendar_waiting_time=Odotetaan kellonaikaa
+calendar_action_timeout=Kalenteri ei vastannut\nTarkista toimintojen oikeudet
 calendar_editor_add_button=+ Tapahtuma
 calendar_editor_edit_button=Muokkaa
 calendar_editor_delete_button=Poista

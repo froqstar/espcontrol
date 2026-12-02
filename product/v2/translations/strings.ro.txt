@@ -349,6 +349,7 @@ calendar_stale=Calendarul poate fi neactualizat
 calendar_unavailable=Calendar indisponibil
 calendar_choose_source=Alegeți un calendar Home Assistant
 calendar_waiting_time=Se așteaptă ora
+calendar_action_timeout=Calendarul nu răspunde\nVerifică permisiunile acțiunilor
 calendar_editor_add_button=+ Eveniment
 calendar_editor_edit_button=Editează
 calendar_editor_delete_button=Șterge

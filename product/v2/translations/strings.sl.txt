@@ -349,6 +349,7 @@ calendar_stale=Koledar morda ni posodobljen
 calendar_unavailable=Koledar ni na voljo
 calendar_choose_source=Izberite koledar Home Assistant
 calendar_waiting_time=Čakanje na čas
+calendar_action_timeout=Koledar se ne odziva\nPreverite dovoljenja za dejanja
 calendar_editor_add_button=+ Dogodek
 calendar_editor_edit_button=Uredi
 calendar_editor_delete_button=Izbriši

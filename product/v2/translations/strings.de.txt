@@ -349,6 +349,7 @@ calendar_stale=Kalender möglicherweise veraltet
 calendar_unavailable=Kalender nicht verfügbar
 calendar_choose_source=Home-Assistant-Kalender auswählen
 calendar_waiting_time=Warte auf Uhrzeit
+calendar_action_timeout=Kalender antwortet nicht\nAktionsberechtigungen prüfen
 calendar_editor_add_button=+ Termin
 calendar_editor_edit_button=Bearbeiten
 calendar_editor_delete_button=Löschen

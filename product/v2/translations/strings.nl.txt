@@ -349,6 +349,7 @@ calendar_stale=Agenda mogelijk verouderd
 calendar_unavailable=Agenda niet beschikbaar
 calendar_choose_source=Kies een Home Assistant-agenda
 calendar_waiting_time=Wachten op de tijd
+calendar_action_timeout=Agenda reageert niet\nControleer actiemachtigingen
 calendar_editor_add_button=+ Afspraak
 calendar_editor_edit_button=Bewerken
 calendar_editor_delete_button=Verwijderen

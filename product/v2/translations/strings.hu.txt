@@ -349,6 +349,7 @@ calendar_stale=A naptár elavult lehet
 calendar_unavailable=A naptár nem érhető el
 calendar_choose_source=Válasszon Home Assistant-naptárt
 calendar_waiting_time=Várakozás a pontos időre
+calendar_action_timeout=A naptár nem válaszol\nEllenőrizze a műveleti jogokat
 calendar_editor_add_button=+ Esemény
 calendar_editor_edit_button=Szerkesztés
 calendar_editor_delete_button=Törlés

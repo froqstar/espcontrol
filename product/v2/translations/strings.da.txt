@@ -349,6 +349,7 @@ calendar_stale=Kalenderen kan være forældet
 calendar_unavailable=Kalender utilgængelig
 calendar_choose_source=Vælg en Home Assistant-kalender
 calendar_waiting_time=Venter på klokkeslæt
+calendar_action_timeout=Kalenderen svarede ikke\nKontrollér handlingstilladelser
 calendar_editor_add_button=+ Begivenhed
 calendar_editor_edit_button=Redigér
 calendar_editor_delete_button=Slet

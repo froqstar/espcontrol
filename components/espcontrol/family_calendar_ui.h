@@ -70,8 +70,9 @@ struct View {
   uint8_t write_sources{0}, write_checked{0}, create_sources{0}, edit_sources{0}, delete_sources{0};
   uint8_t write_probe{MAX_SOURCES};
   lv_timer_t *timeout{nullptr};
-  uint32_t request{0}, last_read{0};
+  uint32_t request{0}, last_read{0}, read_connection{0};
   uint8_t source_count{0}, source_index{0}, slice{0}, slices_remaining{0};
+  uint8_t read_timeouts{0};
   int agenda_scroll{0};
   int64_t agenda_midnight{0};
   EventSelection selection;
@@ -536,6 +537,9 @@ inline void render(View &view) {
       schedule && std::none_of(view.schedule, view.schedule + view.schedule_days,
           [](const ScheduleDay &day) { return day.count || day.all_day; }));
   if (state == ReadState::READY && grid_no_matches) status = espcontrol_i18n("No matching events");
+  if (view.read_timeouts && ha_api_state_connected() &&
+      view.read_connection == ha_read_coordinator().connection_generation())
+    status = espcontrol_i18n("Calendar timed out\nCheck action permissions");
   lv_label_set_text_static(view.read_status, status);
   const bool empty = agenda ? !view.agenda.rows() : week && view.week_band.empty() &&
       std::none_of(std::begin(view.week), std::end(view.week), [](const WeekDay &day) { return day.total != 0; });
@@ -638,8 +642,10 @@ inline bool send_calendar_read(View &view, std::string_view entity, Interval int
     auto *current = active();
     if (!current) return;
     cancel_request(*current);
-    if (current->preview_state == PreviewState::IN_FLIGHT) finish_preview(*current, false);
-    else finish_read(*current, false);
+    if (current->preview_state == PreviewState::IN_FLIGHT) return finish_preview(*current, false);
+    if (ha_api_state_connected() && current->read_connection == ha_read_coordinator().connection_generation())
+      current->read_timeouts |= 1u << current->source_index;
+    finish_read(*current, false);
   }, 12000, nullptr);
   if (!view.timeout) return false;
   view.request = call;
@@ -678,7 +684,7 @@ inline void read_next(View &view, bool navigating) {
   }
   bool failed = false;
   while (view.slices_remaining) {
-    if (send_read(view)) break;
+    if (!(view.read_timeouts & (1u << view.source_index)) && send_read(view)) break;
     failed = true;
     view.cache->mark_failure(view.window, view.slice, view.source_index);
     advance_read(view);
@@ -693,6 +699,8 @@ inline void show_range(View &view) {
   if (view.cache && view.time_valid) {
     if (view.preview_state == PreviewState::IN_FLIGHT) view.preview_state = PreviewState::PENDING;
     cancel_request(view);
+    view.read_timeouts = 0;
+    view.read_connection = ha_read_coordinator().connection_generation();
     view.last_read = lv_tick_get();
     view.slice = view.window.slice_for(view.date);
     view.source_index = 0;

@@ -349,6 +349,7 @@ calendar_stale=Takvim güncel olmayabilir
 calendar_unavailable=Takvime erişilemiyor
 calendar_choose_source=Bir Home Assistant takvimi seçin
 calendar_waiting_time=Saat bekleniyor
+calendar_action_timeout=Takvim yanıt vermedi\nEylem izinlerini kontrol edin
 calendar_editor_add_button=+ Etkinlik
 calendar_editor_edit_button=Düzenle
 calendar_editor_delete_button=Sil

@@ -349,6 +349,7 @@ calendar_stale=O calendário pode estar desatualizado
 calendar_unavailable=Calendário indisponível
 calendar_choose_source=Escolha um calendário do Home Assistant
 calendar_waiting_time=A aguardar pela hora
+calendar_action_timeout=Calendário sem resposta\nVerifique as permissões de ações
 calendar_editor_add_button=+ Evento
 calendar_editor_edit_button=Editar
 calendar_editor_delete_button=Eliminar

@@ -351,6 +351,7 @@ calendar_stale=Calendar may be out of date
 calendar_unavailable=Calendar unavailable
 calendar_choose_source=Choose a Home Assistant calendar
 calendar_waiting_time=Waiting for time
+calendar_action_timeout=Calendar timed out\nCheck action permissions
 calendar_editor_add_button=+ Event
 calendar_editor_edit_button=Edit
 calendar_editor_delete_button=Delete

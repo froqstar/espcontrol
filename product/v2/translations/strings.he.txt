@@ -350,6 +350,7 @@ calendar_stale=ייתכן שלוח השנה אינו מעודכן
 calendar_unavailable=לוח השנה אינו זמין
 calendar_choose_source=בחרו לוח שנה של Home Assistant
 calendar_waiting_time=ממתין לעדכון השעה
+calendar_action_timeout=לוח השנה לא הגיב\nיש לבדוק הרשאות לפעולות
 calendar_editor_add_button=+ אירוע
 calendar_editor_edit_button=עריכה
 calendar_editor_delete_button=מחיקה

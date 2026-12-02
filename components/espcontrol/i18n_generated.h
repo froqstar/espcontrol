@@ -341,6 +341,7 @@ inline const char *espcontrol_i18n_cs(const char *text) {
   if (std::strcmp(text, "Calendar unavailable") == 0) return "Kalendář není dostupný";
   if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Vyberte kalendář Home Assistant";
   if (std::strcmp(text, "Waiting for time") == 0) return "Čeká se na čas";
+  if (std::strcmp(text, "Calendar timed out\nCheck action permissions") == 0) return "Kalendář neodpověděl\nZkontrolujte oprávnění akcí";
   if (std::strcmp(text, "+ Event") == 0) return "+ Událost";
   if (std::strcmp(text, "Edit") == 0) return "Upravit";
   if (std::strcmp(text, "Delete") == 0) return "Smazat";
@@ -688,6 +689,7 @@ inline const char *espcontrol_i18n_da(const char *text) {
   if (std::strcmp(text, "Calendar unavailable") == 0) return "Kalender utilgængelig";
   if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Vælg en Home Assistant-kalender";
   if (std::strcmp(text, "Waiting for time") == 0) return "Venter på klokkeslæt";
+  if (std::strcmp(text, "Calendar timed out\nCheck action permissions") == 0) return "Kalenderen svarede ikke\nKontrollér handlingstilladelser";
   if (std::strcmp(text, "+ Event") == 0) return "+ Begivenhed";
   if (std::strcmp(text, "Edit") == 0) return "Redigér";
   if (std::strcmp(text, "Delete") == 0) return "Slet";
@@ -1031,6 +1033,7 @@ inline const char *espcontrol_i18n_de(const char *text) {
   if (std::strcmp(text, "Calendar unavailable") == 0) return "Kalender nicht verfügbar";
   if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Home-Assistant-Kalender auswählen";
   if (std::strcmp(text, "Waiting for time") == 0) return "Warte auf Uhrzeit";
+  if (std::strcmp(text, "Calendar timed out\nCheck action permissions") == 0) return "Kalender antwortet nicht\nAktionsberechtigungen prüfen";
   if (std::strcmp(text, "+ Event") == 0) return "+ Termin";
   if (std::strcmp(text, "Edit") == 0) return "Bearbeiten";
   if (std::strcmp(text, "Delete") == 0) return "Löschen";
@@ -1385,6 +1388,7 @@ inline const char *espcontrol_i18n_es(const char *text) {
   if (std::strcmp(text, "Calendar unavailable") == 0) return "Calendario no disponible";
   if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Elige un calendario de Home Assistant";
   if (std::strcmp(text, "Waiting for time") == 0) return "Esperando la hora";
+  if (std::strcmp(text, "Calendar timed out\nCheck action permissions") == 0) return "El calendario no responde\nRevisa los permisos de acciones";
   if (std::strcmp(text, "+ Event") == 0) return "+ Evento";
   if (std::strcmp(text, "Edit") == 0) return "Editar";
   if (std::strcmp(text, "Delete") == 0) return "Eliminar";
@@ -1742,6 +1746,7 @@ inline const char *espcontrol_i18n_fi(const char *text) {
   if (std::strcmp(text, "Calendar unavailable") == 0) return "Kalenteri ei ole saatavilla";
   if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Valitse Home Assistant -kalenteri";
   if (std::strcmp(text, "Waiting for time") == 0) return "Odotetaan kellonaikaa";
+  if (std::strcmp(text, "Calendar timed out\nCheck action permissions") == 0) return "Kalenteri ei vastannut\nTarkista toimintojen oikeudet";
   if (std::strcmp(text, "+ Event") == 0) return "+ Tapahtuma";
   if (std::strcmp(text, "Edit") == 0) return "Muokkaa";
   if (std::strcmp(text, "Delete") == 0) return "Poista";
@@ -2088,6 +2093,7 @@ inline const char *espcontrol_i18n_fr(const char *text) {
   if (std::strcmp(text, "Calendar unavailable") == 0) return "Calendrier indisponible";
   if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Choisissez un calendrier Home Assistant";
   if (std::strcmp(text, "Waiting for time") == 0) return "En attente de l’heure";
+  if (std::strcmp(text, "Calendar timed out\nCheck action permissions") == 0) return "Calendrier sans réponse\nVérifiez les droits d’action";
   if (std::strcmp(text, "+ Event") == 0) return "+ Événement";
   if (std::strcmp(text, "Edit") == 0) return "Modifier";
   if (std::strcmp(text, "Delete") == 0) return "Supprimer";
@@ -2448,6 +2454,7 @@ inline const char *espcontrol_i18n_he(const char *text) {
   if (std::strcmp(text, "Calendar unavailable") == 0) return "לוח השנה אינו זמין";
   if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "בחרו לוח שנה של Home Assistant";
   if (std::strcmp(text, "Waiting for time") == 0) return "ממתין לעדכון השעה";
+  if (std::strcmp(text, "Calendar timed out\nCheck action permissions") == 0) return "לוח השנה לא הגיב\nיש לבדוק הרשאות לפעולות";
   if (std::strcmp(text, "+ Event") == 0) return "+ אירוע";
   if (std::strcmp(text, "Edit") == 0) return "עריכה";
   if (std::strcmp(text, "Delete") == 0) return "מחיקה";
@@ -2805,6 +2812,7 @@ inline const char *espcontrol_i18n_hu(const char *text) {
   if (std::strcmp(text, "Calendar unavailable") == 0) return "A naptár nem érhető el";
   if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Válasszon Home Assistant-naptárt";
   if (std::strcmp(text, "Waiting for time") == 0) return "Várakozás a pontos időre";
+  if (std::strcmp(text, "Calendar timed out\nCheck action permissions") == 0) return "A naptár nem válaszol\nEllenőrizze a műveleti jogokat";
   if (std::strcmp(text, "+ Event") == 0) return "+ Esemény";
   if (std::strcmp(text, "Edit") == 0) return "Szerkesztés";
   if (std::strcmp(text, "Delete") == 0) return "Törlés";
@@ -3154,6 +3162,7 @@ inline const char *espcontrol_i18n_it(const char *text) {
   if (std::strcmp(text, "Calendar unavailable") == 0) return "Calendario non disponibile";
   if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Scegli un calendario di Home Assistant";
   if (std::strcmp(text, "Waiting for time") == 0) return "In attesa dell’ora";
+  if (std::strcmp(text, "Calendar timed out\nCheck action permissions") == 0) return "Il calendario non risponde\nControlla i permessi delle azioni";
   if (std::strcmp(text, "+ Event") == 0) return "+ Evento";
   if (std::strcmp(text, "Edit") == 0) return "Modifica";
   if (std::strcmp(text, "Delete") == 0) return "Elimina";
@@ -3505,6 +3514,7 @@ inline const char *espcontrol_i18n_nb(const char *text) {
   if (std::strcmp(text, "Calendar unavailable") == 0) return "Kalender utilgjengelig";
   if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Velg en Home Assistant-kalender";
   if (std::strcmp(text, "Waiting for time") == 0) return "Venter på klokkeslett";
+  if (std::strcmp(text, "Calendar timed out\nCheck action permissions") == 0) return "Kalenderen svarte ikke\nKontroller handlingstillatelsene";
   if (std::strcmp(text, "+ Event") == 0) return "+ Hendelse";
   if (std::strcmp(text, "Edit") == 0) return "Rediger";
   if (std::strcmp(text, "Delete") == 0) return "Slett";
@@ -3852,6 +3862,7 @@ inline const char *espcontrol_i18n_nl(const char *text) {
   if (std::strcmp(text, "Calendar unavailable") == 0) return "Agenda niet beschikbaar";
   if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Kies een Home Assistant-agenda";
   if (std::strcmp(text, "Waiting for time") == 0) return "Wachten op de tijd";
+  if (std::strcmp(text, "Calendar timed out\nCheck action permissions") == 0) return "Agenda reageert niet\nControleer actiemachtigingen";
   if (std::strcmp(text, "+ Event") == 0) return "+ Afspraak";
   if (std::strcmp(text, "Edit") == 0) return "Bewerken";
   if (std::strcmp(text, "Delete") == 0) return "Verwijderen";
@@ -4204,6 +4215,7 @@ inline const char *espcontrol_i18n_pl(const char *text) {
   if (std::strcmp(text, "Calendar unavailable") == 0) return "Kalendarz niedostępny";
   if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Wybierz kalendarz Home Assistant";
   if (std::strcmp(text, "Waiting for time") == 0) return "Oczekiwanie na aktualny czas";
+  if (std::strcmp(text, "Calendar timed out\nCheck action permissions") == 0) return "Kalendarz nie odpowiada\nSprawdź uprawnienia akcji";
   if (std::strcmp(text, "+ Event") == 0) return "+ Wydarzenie";
   if (std::strcmp(text, "Edit") == 0) return "Edytuj";
   if (std::strcmp(text, "Delete") == 0) return "Usuń";
@@ -4558,6 +4570,7 @@ inline const char *espcontrol_i18n_pt_br(const char *text) {
   if (std::strcmp(text, "Calendar unavailable") == 0) return "Calendário indisponível";
   if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Escolha um calendário do Home Assistant";
   if (std::strcmp(text, "Waiting for time") == 0) return "Aguardando a hora";
+  if (std::strcmp(text, "Calendar timed out\nCheck action permissions") == 0) return "Calendário sem resposta\nVerifique as permissões de ações";
   if (std::strcmp(text, "+ Event") == 0) return "+ Evento";
   if (std::strcmp(text, "Edit") == 0) return "Editar";
   if (std::strcmp(text, "Delete") == 0) return "Excluir";
@@ -4912,6 +4925,7 @@ inline const char *espcontrol_i18n_pt(const char *text) {
   if (std::strcmp(text, "Calendar unavailable") == 0) return "Calendário indisponível";
   if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Escolha um calendário do Home Assistant";
   if (std::strcmp(text, "Waiting for time") == 0) return "A aguardar pela hora";
+  if (std::strcmp(text, "Calendar timed out\nCheck action permissions") == 0) return "Calendário sem resposta\nVerifique as permissões de ações";
   if (std::strcmp(text, "+ Event") == 0) return "+ Evento";
   if (std::strcmp(text, "Edit") == 0) return "Editar";
   if (std::strcmp(text, "Delete") == 0) return "Eliminar";
@@ -5268,6 +5282,7 @@ inline const char *espcontrol_i18n_ro(const char *text) {
   if (std::strcmp(text, "Calendar unavailable") == 0) return "Calendar indisponibil";
   if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Alegeți un calendar Home Assistant";
   if (std::strcmp(text, "Waiting for time") == 0) return "Se așteaptă ora";
+  if (std::strcmp(text, "Calendar timed out\nCheck action permissions") == 0) return "Calendarul nu răspunde\nVerifică permisiunile acțiunilor";
   if (std::strcmp(text, "+ Event") == 0) return "+ Eveniment";
   if (std::strcmp(text, "Edit") == 0) return "Editează";
   if (std::strcmp(text, "Delete") == 0) return "Șterge";
@@ -5626,6 +5641,7 @@ inline const char *espcontrol_i18n_ru(const char *text) {
   if (std::strcmp(text, "Calendar unavailable") == 0) return "Календарь недоступен";
   if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Выберите календарь Home Assistant";
   if (std::strcmp(text, "Waiting for time") == 0) return "Ожидание времени";
+  if (std::strcmp(text, "Calendar timed out\nCheck action permissions") == 0) return "Календарь не ответил\nПроверьте права на действия";
   if (std::strcmp(text, "+ Event") == 0) return "+ Событие";
   if (std::strcmp(text, "Edit") == 0) return "Изменить";
   if (std::strcmp(text, "Delete") == 0) return "Удалить";
@@ -5980,6 +5996,7 @@ inline const char *espcontrol_i18n_sk(const char *text) {
   if (std::strcmp(text, "Calendar unavailable") == 0) return "Kalendár nie je dostupný";
   if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Vyberte kalendár Home Assistant";
   if (std::strcmp(text, "Waiting for time") == 0) return "Čaká sa na čas";
+  if (std::strcmp(text, "Calendar timed out\nCheck action permissions") == 0) return "Kalendár neodpovedal\nSkontrolujte povolenia akcií";
   if (std::strcmp(text, "+ Event") == 0) return "+ Udalosť";
   if (std::strcmp(text, "Edit") == 0) return "Upraviť";
   if (std::strcmp(text, "Delete") == 0) return "Odstrániť";
@@ -6332,6 +6349,7 @@ inline const char *espcontrol_i18n_sl(const char *text) {
   if (std::strcmp(text, "Calendar unavailable") == 0) return "Koledar ni na voljo";
   if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Izberite koledar Home Assistant";
   if (std::strcmp(text, "Waiting for time") == 0) return "Čakanje na čas";
+  if (std::strcmp(text, "Calendar timed out\nCheck action permissions") == 0) return "Koledar se ne odziva\nPreverite dovoljenja za dejanja";
   if (std::strcmp(text, "+ Event") == 0) return "+ Dogodek";
   if (std::strcmp(text, "Edit") == 0) return "Uredi";
   if (std::strcmp(text, "Delete") == 0) return "Izbriši";
@@ -6682,6 +6700,7 @@ inline const char *espcontrol_i18n_sv(const char *text) {
   if (std::strcmp(text, "Calendar unavailable") == 0) return "Kalendern är inte tillgänglig";
   if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Välj en Home Assistant-kalender";
   if (std::strcmp(text, "Waiting for time") == 0) return "Väntar på klockslag";
+  if (std::strcmp(text, "Calendar timed out\nCheck action permissions") == 0) return "Kalendern svarade inte\nKontrollera åtgärdsbehörigheter";
   if (std::strcmp(text, "+ Event") == 0) return "+ Händelse";
   if (std::strcmp(text, "Edit") == 0) return "Redigera";
   if (std::strcmp(text, "Delete") == 0) return "Ta bort";
@@ -7040,6 +7059,7 @@ inline const char *espcontrol_i18n_tr(const char *text) {
   if (std::strcmp(text, "Calendar unavailable") == 0) return "Takvime erişilemiyor";
   if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Bir Home Assistant takvimi seçin";
   if (std::strcmp(text, "Waiting for time") == 0) return "Saat bekleniyor";
+  if (std::strcmp(text, "Calendar timed out\nCheck action permissions") == 0) return "Takvim yanıt vermedi\nEylem izinlerini kontrol edin";
   if (std::strcmp(text, "+ Event") == 0) return "+ Etkinlik";
   if (std::strcmp(text, "Edit") == 0) return "Düzenle";
   if (std::strcmp(text, "Delete") == 0) return "Sil";
@@ -7400,6 +7420,7 @@ inline const char *espcontrol_i18n_uk(const char *text) {
   if (std::strcmp(text, "Calendar unavailable") == 0) return "Календар недоступний";
   if (std::strcmp(text, "Choose a Home Assistant calendar") == 0) return "Виберіть календар Home Assistant";
   if (std::strcmp(text, "Waiting for time") == 0) return "Очікування часу";
+  if (std::strcmp(text, "Calendar timed out\nCheck action permissions") == 0) return "Календар не відповів\nПеревірте дозволи на дії";
   if (std::strcmp(text, "+ Event") == 0) return "+ Подія";
   if (std::strcmp(text, "Edit") == 0) return "Редагувати";
   if (std::strcmp(text, "Delete") == 0) return "Видалити";
@@ -7769,6 +7790,7 @@ inline const char *espcontrol_i18n_key_en(const char *key) {
   if (std::strcmp(key, "calendar_unavailable") == 0) return "Calendar unavailable";
   if (std::strcmp(key, "calendar_choose_source") == 0) return "Choose a Home Assistant calendar";
   if (std::strcmp(key, "calendar_waiting_time") == 0) return "Waiting for time";
+  if (std::strcmp(key, "calendar_action_timeout") == 0) return "Calendar timed out\nCheck action permissions";
   if (std::strcmp(key, "calendar_editor_add_button") == 0) return "+ Event";
   if (std::strcmp(key, "calendar_editor_edit_button") == 0) return "Edit";
   if (std::strcmp(key, "calendar_editor_delete_button") == 0) return "Delete";
@@ -8131,6 +8153,7 @@ inline const char *espcontrol_i18n_key_cs(const char *key) {
   if (std::strcmp(key, "calendar_unavailable") == 0) return "Kalendář není dostupný";
   if (std::strcmp(key, "calendar_choose_source") == 0) return "Vyberte kalendář Home Assistant";
   if (std::strcmp(key, "calendar_waiting_time") == 0) return "Čeká se na čas";
+  if (std::strcmp(key, "calendar_action_timeout") == 0) return "Kalendář neodpověděl\nZkontrolujte oprávnění akcí";
   if (std::strcmp(key, "calendar_editor_add_button") == 0) return "+ Událost";
   if (std::strcmp(key, "calendar_editor_edit_button") == 0) return "Upravit";
   if (std::strcmp(key, "calendar_editor_delete_button") == 0) return "Smazat";
@@ -8484,6 +8507,7 @@ inline const char *espcontrol_i18n_key_da(const char *key) {
   if (std::strcmp(key, "calendar_unavailable") == 0) return "Kalender utilgængelig";
   if (std::strcmp(key, "calendar_choose_source") == 0) return "Vælg en Home Assistant-kalender";
   if (std::strcmp(key, "calendar_waiting_time") == 0) return "Venter på klokkeslæt";
+  if (std::strcmp(key, "calendar_action_timeout") == 0) return "Kalenderen svarede ikke\nKontrollér handlingstilladelser";
   if (std::strcmp(key, "calendar_editor_add_button") == 0) return "+ Begivenhed";
   if (std::strcmp(key, "calendar_editor_edit_button") == 0) return "Redigér";
   if (std::strcmp(key, "calendar_editor_delete_button") == 0) return "Slet";
@@ -8833,6 +8857,7 @@ inline const char *espcontrol_i18n_key_de(const char *key) {
   if (std::strcmp(key, "calendar_unavailable") == 0) return "Kalender nicht verfügbar";
   if (std::strcmp(key, "calendar_choose_source") == 0) return "Home-Assistant-Kalender auswählen";
   if (std::strcmp(key, "calendar_waiting_time") == 0) return "Warte auf Uhrzeit";
+  if (std::strcmp(key, "calendar_action_timeout") == 0) return "Kalender antwortet nicht\nAktionsberechtigungen prüfen";
   if (std::strcmp(key, "calendar_editor_add_button") == 0) return "+ Termin";
   if (std::strcmp(key, "calendar_editor_edit_button") == 0) return "Bearbeiten";
   if (std::strcmp(key, "calendar_editor_delete_button") == 0) return "Löschen";
@@ -9194,6 +9219,7 @@ inline const char *espcontrol_i18n_key_es(const char *key) {
   if (std::strcmp(key, "calendar_unavailable") == 0) return "Calendario no disponible";
   if (std::strcmp(key, "calendar_choose_source") == 0) return "Elige un calendario de Home Assistant";
   if (std::strcmp(key, "calendar_waiting_time") == 0) return "Esperando la hora";
+  if (std::strcmp(key, "calendar_action_timeout") == 0) return "El calendario no responde\nRevisa los permisos de acciones";
   if (std::strcmp(key, "calendar_editor_add_button") == 0) return "+ Evento";
   if (std::strcmp(key, "calendar_editor_edit_button") == 0) return "Editar";
   if (std::strcmp(key, "calendar_editor_delete_button") == 0) return "Eliminar";
@@ -9559,6 +9585,7 @@ inline const char *espcontrol_i18n_key_fi(const char *key) {
   if (std::strcmp(key, "calendar_unavailable") == 0) return "Kalenteri ei ole saatavilla";
   if (std::strcmp(key, "calendar_choose_source") == 0) return "Valitse Home Assistant -kalenteri";
   if (std::strcmp(key, "calendar_waiting_time") == 0) return "Odotetaan kellonaikaa";
+  if (std::strcmp(key, "calendar_action_timeout") == 0) return "Kalenteri ei vastannut\nTarkista toimintojen oikeudet";
   if (std::strcmp(key, "calendar_editor_add_button") == 0) return "+ Tapahtuma";
   if (std::strcmp(key, "calendar_editor_edit_button") == 0) return "Muokkaa";
   if (std::strcmp(key, "calendar_editor_delete_button") == 0) return "Poista";
@@ -9912,6 +9939,7 @@ inline const char *espcontrol_i18n_key_fr(const char *key) {
   if (std::strcmp(key, "calendar_unavailable") == 0) return "Calendrier indisponible";
   if (std::strcmp(key, "calendar_choose_source") == 0) return "Choisissez un calendrier Home Assistant";
   if (std::strcmp(key, "calendar_waiting_time") == 0) return "En attente de l’heure";
+  if (std::strcmp(key, "calendar_action_timeout") == 0) return "Calendrier sans réponse\nVérifiez les droits d’action";
   if (std::strcmp(key, "calendar_editor_add_button") == 0) return "+ Événement";
   if (std::strcmp(key, "calendar_editor_edit_button") == 0) return "Modifier";
   if (std::strcmp(key, "calendar_editor_delete_button") == 0) return "Supprimer";
@@ -10280,6 +10308,7 @@ inline const char *espcontrol_i18n_key_he(const char *key) {
   if (std::strcmp(key, "calendar_unavailable") == 0) return "לוח השנה אינו זמין";
   if (std::strcmp(key, "calendar_choose_source") == 0) return "בחרו לוח שנה של Home Assistant";
   if (std::strcmp(key, "calendar_waiting_time") == 0) return "ממתין לעדכון השעה";
+  if (std::strcmp(key, "calendar_action_timeout") == 0) return "לוח השנה לא הגיב\nיש לבדוק הרשאות לפעולות";
   if (std::strcmp(key, "calendar_editor_add_button") == 0) return "+ אירוע";
   if (std::strcmp(key, "calendar_editor_edit_button") == 0) return "עריכה";
   if (std::strcmp(key, "calendar_editor_delete_button") == 0) return "מחיקה";
@@ -10645,6 +10674,7 @@ inline const char *espcontrol_i18n_key_hu(const char *key) {
   if (std::strcmp(key, "calendar_unavailable") == 0) return "A naptár nem érhető el";
   if (std::strcmp(key, "calendar_choose_source") == 0) return "Válasszon Home Assistant-naptárt";
   if (std::strcmp(key, "calendar_waiting_time") == 0) return "Várakozás a pontos időre";
+  if (std::strcmp(key, "calendar_action_timeout") == 0) return "A naptár nem válaszol\nEllenőrizze a műveleti jogokat";
   if (std::strcmp(key, "calendar_editor_add_button") == 0) return "+ Esemény";
   if (std::strcmp(key, "calendar_editor_edit_button") == 0) return "Szerkesztés";
   if (std::strcmp(key, "calendar_editor_delete_button") == 0) return "Törlés";
@@ -11001,6 +11031,7 @@ inline const char *espcontrol_i18n_key_it(const char *key) {
   if (std::strcmp(key, "calendar_unavailable") == 0) return "Calendario non disponibile";
   if (std::strcmp(key, "calendar_choose_source") == 0) return "Scegli un calendario di Home Assistant";
   if (std::strcmp(key, "calendar_waiting_time") == 0) return "In attesa dell’ora";
+  if (std::strcmp(key, "calendar_action_timeout") == 0) return "Il calendario non risponde\nControlla i permessi delle azioni";
   if (std::strcmp(key, "calendar_editor_add_button") == 0) return "+ Evento";
   if (std::strcmp(key, "calendar_editor_edit_button") == 0) return "Modifica";
   if (std::strcmp(key, "calendar_editor_delete_button") == 0) return "Elimina";
@@ -11359,6 +11390,7 @@ inline const char *espcontrol_i18n_key_nb(const char *key) {
   if (std::strcmp(key, "calendar_unavailable") == 0) return "Kalender utilgjengelig";
   if (std::strcmp(key, "calendar_choose_source") == 0) return "Velg en Home Assistant-kalender";
   if (std::strcmp(key, "calendar_waiting_time") == 0) return "Venter på klokkeslett";
+  if (std::strcmp(key, "calendar_action_timeout") == 0) return "Kalenderen svarte ikke\nKontroller handlingstillatelsene";
   if (std::strcmp(key, "calendar_editor_add_button") == 0) return "+ Hendelse";
   if (std::strcmp(key, "calendar_editor_edit_button") == 0) return "Rediger";
   if (std::strcmp(key, "calendar_editor_delete_button") == 0) return "Slett";
@@ -11710,6 +11742,7 @@ inline const char *espcontrol_i18n_key_nl(const char *key) {
   if (std::strcmp(key, "calendar_unavailable") == 0) return "Agenda niet beschikbaar";
   if (std::strcmp(key, "calendar_choose_source") == 0) return "Kies een Home Assistant-agenda";
   if (std::strcmp(key, "calendar_waiting_time") == 0) return "Wachten op de tijd";
+  if (std::strcmp(key, "calendar_action_timeout") == 0) return "Agenda reageert niet\nControleer actiemachtigingen";
   if (std::strcmp(key, "calendar_editor_add_button") == 0) return "+ Afspraak";
   if (std::strcmp(key, "calendar_editor_edit_button") == 0) return "Bewerken";
   if (std::strcmp(key, "calendar_editor_delete_button") == 0) return "Verwijderen";
@@ -12070,6 +12103,7 @@ inline const char *espcontrol_i18n_key_pl(const char *key) {
   if (std::strcmp(key, "calendar_unavailable") == 0) return "Kalendarz niedostępny";
   if (std::strcmp(key, "calendar_choose_source") == 0) return "Wybierz kalendarz Home Assistant";
   if (std::strcmp(key, "calendar_waiting_time") == 0) return "Oczekiwanie na aktualny czas";
+  if (std::strcmp(key, "calendar_action_timeout") == 0) return "Kalendarz nie odpowiada\nSprawdź uprawnienia akcji";
   if (std::strcmp(key, "calendar_editor_add_button") == 0) return "+ Wydarzenie";
   if (std::strcmp(key, "calendar_editor_edit_button") == 0) return "Edytuj";
   if (std::strcmp(key, "calendar_editor_delete_button") == 0) return "Usuń";
@@ -12431,6 +12465,7 @@ inline const char *espcontrol_i18n_key_pt_br(const char *key) {
   if (std::strcmp(key, "calendar_unavailable") == 0) return "Calendário indisponível";
   if (std::strcmp(key, "calendar_choose_source") == 0) return "Escolha um calendário do Home Assistant";
   if (std::strcmp(key, "calendar_waiting_time") == 0) return "Aguardando a hora";
+  if (std::strcmp(key, "calendar_action_timeout") == 0) return "Calendário sem resposta\nVerifique as permissões de ações";
   if (std::strcmp(key, "calendar_editor_add_button") == 0) return "+ Evento";
   if (std::strcmp(key, "calendar_editor_edit_button") == 0) return "Editar";
   if (std::strcmp(key, "calendar_editor_delete_button") == 0) return "Excluir";
@@ -12792,6 +12827,7 @@ inline const char *espcontrol_i18n_key_pt(const char *key) {
   if (std::strcmp(key, "calendar_unavailable") == 0) return "Calendário indisponível";
   if (std::strcmp(key, "calendar_choose_source") == 0) return "Escolha um calendário do Home Assistant";
   if (std::strcmp(key, "calendar_waiting_time") == 0) return "A aguardar pela hora";
+  if (std::strcmp(key, "calendar_action_timeout") == 0) return "Calendário sem resposta\nVerifique as permissões de ações";
   if (std::strcmp(key, "calendar_editor_add_button") == 0) return "+ Evento";
   if (std::strcmp(key, "calendar_editor_edit_button") == 0) return "Editar";
   if (std::strcmp(key, "calendar_editor_delete_button") == 0) return "Eliminar";
@@ -13156,6 +13192,7 @@ inline const char *espcontrol_i18n_key_ro(const char *key) {
   if (std::strcmp(key, "calendar_unavailable") == 0) return "Calendar indisponibil";
   if (std::strcmp(key, "calendar_choose_source") == 0) return "Alegeți un calendar Home Assistant";
   if (std::strcmp(key, "calendar_waiting_time") == 0) return "Se așteaptă ora";
+  if (std::strcmp(key, "calendar_action_timeout") == 0) return "Calendarul nu răspunde\nVerifică permisiunile acțiunilor";
   if (std::strcmp(key, "calendar_editor_add_button") == 0) return "+ Eveniment";
   if (std::strcmp(key, "calendar_editor_edit_button") == 0) return "Editează";
   if (std::strcmp(key, "calendar_editor_delete_button") == 0) return "Șterge";
@@ -13522,6 +13559,7 @@ inline const char *espcontrol_i18n_key_ru(const char *key) {
   if (std::strcmp(key, "calendar_unavailable") == 0) return "Календарь недоступен";
   if (std::strcmp(key, "calendar_choose_source") == 0) return "Выберите календарь Home Assistant";
   if (std::strcmp(key, "calendar_waiting_time") == 0) return "Ожидание времени";
+  if (std::strcmp(key, "calendar_action_timeout") == 0) return "Календарь не ответил\nПроверьте права на действия";
   if (std::strcmp(key, "calendar_editor_add_button") == 0) return "+ Событие";
   if (std::strcmp(key, "calendar_editor_edit_button") == 0) return "Изменить";
   if (std::strcmp(key, "calendar_editor_delete_button") == 0) return "Удалить";
@@ -13884,6 +13922,7 @@ inline const char *espcontrol_i18n_key_sk(const char *key) {
   if (std::strcmp(key, "calendar_unavailable") == 0) return "Kalendár nie je dostupný";
   if (std::strcmp(key, "calendar_choose_source") == 0) return "Vyberte kalendár Home Assistant";
   if (std::strcmp(key, "calendar_waiting_time") == 0) return "Čaká sa na čas";
+  if (std::strcmp(key, "calendar_action_timeout") == 0) return "Kalendár neodpovedal\nSkontrolujte povolenia akcií";
   if (std::strcmp(key, "calendar_editor_add_button") == 0) return "+ Udalosť";
   if (std::strcmp(key, "calendar_editor_edit_button") == 0) return "Upraviť";
   if (std::strcmp(key, "calendar_editor_delete_button") == 0) return "Odstrániť";
@@ -14244,6 +14283,7 @@ inline const char *espcontrol_i18n_key_sl(const char *key) {
   if (std::strcmp(key, "calendar_unavailable") == 0) return "Koledar ni na voljo";
   if (std::strcmp(key, "calendar_choose_source") == 0) return "Izberite koledar Home Assistant";
   if (std::strcmp(key, "calendar_waiting_time") == 0) return "Čakanje na čas";
+  if (std::strcmp(key, "calendar_action_timeout") == 0) return "Koledar se ne odziva\nPreverite dovoljenja za dejanja";
   if (std::strcmp(key, "calendar_editor_add_button") == 0) return "+ Dogodek";
   if (std::strcmp(key, "calendar_editor_edit_button") == 0) return "Uredi";
   if (std::strcmp(key, "calendar_editor_delete_button") == 0) return "Izbriši";
@@ -14600,6 +14640,7 @@ inline const char *espcontrol_i18n_key_sv(const char *key) {
   if (std::strcmp(key, "calendar_unavailable") == 0) return "Kalendern är inte tillgänglig";
   if (std::strcmp(key, "calendar_choose_source") == 0) return "Välj en Home Assistant-kalender";
   if (std::strcmp(key, "calendar_waiting_time") == 0) return "Väntar på klockslag";
+  if (std::strcmp(key, "calendar_action_timeout") == 0) return "Kalendern svarade inte\nKontrollera åtgärdsbehörigheter";
   if (std::strcmp(key, "calendar_editor_add_button") == 0) return "+ Händelse";
   if (std::strcmp(key, "calendar_editor_edit_button") == 0) return "Redigera";
   if (std::strcmp(key, "calendar_editor_delete_button") == 0) return "Ta bort";
@@ -14966,6 +15007,7 @@ inline const char *espcontrol_i18n_key_tr(const char *key) {
   if (std::strcmp(key, "calendar_unavailable") == 0) return "Takvime erişilemiyor";
   if (std::strcmp(key, "calendar_choose_source") == 0) return "Bir Home Assistant takvimi seçin";
   if (std::strcmp(key, "calendar_waiting_time") == 0) return "Saat bekleniyor";
+  if (std::strcmp(key, "calendar_action_timeout") == 0) return "Takvim yanıt vermedi\nEylem izinlerini kontrol edin";
   if (std::strcmp(key, "calendar_editor_add_button") == 0) return "+ Etkinlik";
   if (std::strcmp(key, "calendar_editor_edit_button") == 0) return "Düzenle";
   if (std::strcmp(key, "calendar_editor_delete_button") == 0) return "Sil";
@@ -15334,6 +15376,7 @@ inline const char *espcontrol_i18n_key_uk(const char *key) {
   if (std::strcmp(key, "calendar_unavailable") == 0) return "Календар недоступний";
   if (std::strcmp(key, "calendar_choose_source") == 0) return "Виберіть календар Home Assistant";
   if (std::strcmp(key, "calendar_waiting_time") == 0) return "Очікування часу";
+  if (std::strcmp(key, "calendar_action_timeout") == 0) return "Календар не відповів\nПеревірте дозволи на дії";
   if (std::strcmp(key, "calendar_editor_add_button") == 0) return "+ Подія";
   if (std::strcmp(key, "calendar_editor_edit_button") == 0) return "Редагувати";
   if (std::strcmp(key, "calendar_editor_delete_button") == 0) return "Видалити";

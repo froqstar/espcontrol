@@ -349,6 +349,7 @@ calendar_stale=Календарь может быть неактуален
 calendar_unavailable=Календарь недоступен
 calendar_choose_source=Выберите календарь Home Assistant
 calendar_waiting_time=Ожидание времени
+calendar_action_timeout=Календарь не ответил\nПроверьте права на действия
 calendar_editor_add_button=+ Событие
 calendar_editor_edit_button=Изменить
 calendar_editor_delete_button=Удалить
