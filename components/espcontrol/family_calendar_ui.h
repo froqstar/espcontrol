@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "button_grid_style.h"
+#include "button_grid_card_sublabel.h"
 #include "family_calendar_agenda.h"
 #include "family_calendar_bench.h"
 #include "family_calendar_cache.h"
@@ -1094,7 +1095,8 @@ inline void open_event(View &view, size_t index) {
 }
 
 inline void draw_text(lv_layer_t *layer, const lv_font_t *font, const char *text,
-                      lv_area_t area, lv_color_t color, lv_text_align_t alignment) {
+                      lv_area_t area, lv_color_t color, lv_text_align_t alignment,
+                      lv_opa_t opacity = LV_OPA_COVER) {
   const auto original = layer->_clip_area;
   const lv_area_t clip{std::max(original.x1, area.x1), std::max(original.y1, area.y1),
                        std::min(original.x2, area.x2), std::min(original.y2, area.y2)};
@@ -1105,6 +1107,7 @@ inline void draw_text(lv_layer_t *layer, const lv_font_t *font, const char *text
   label.text = text;
   label.text_local = 1;
   label.color = color;
+  label.opa = opacity;
   label.align = alignment;
   layer->_clip_area = clip;
   lv_draw_label(layer, &label, &area);
@@ -1288,7 +1291,8 @@ inline void draw_month(const View &view, lv_layer_t *layer, const lv_area_t &are
         const auto ink = accent ? lv_color_hex(month_text_accent(*accent, background)) : color;
         char caption[MAX_TITLE_BYTES + 33];
         draw_text(layer, view.secondary_font, profile_caption(view, event, events.title(event), caption),
-                  {tile.x1 + pad, row_y, tile.x2 - pad, row_y + event_line - 1}, ink, LV_TEXT_ALIGN_LEFT);
+                  {tile.x1 + pad, row_y, tile.x2 - pad, row_y + event_line - 1}, ink, LV_TEXT_ALIGN_LEFT,
+                  CARD_SUBLABEL_OPACITY);
       }
       if (!cell.complete)
         draw_text(layer, view.secondary_font, "…", {tile.x1 + pad, y, tile.x2 - pad, date_box.y2}, muted, LV_TEXT_ALIGN_RIGHT);
