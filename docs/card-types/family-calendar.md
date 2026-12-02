@@ -28,13 +28,15 @@ Tap the layout icon to cycle through **Day → Multi Day → Month → Day**. Th
 
 Day shows one date on a timeline. Multi Day uses the same timeline with five columns by default on the 10-inch landscape panel. Set **Maximum days in Multi Day** in Card Settings to change how many dates fit. The arrows move by the number of dates shown. Swipe left across the calendar to move forward, or right to move back, just like the arrows. Tap the calendar icon between the arrows to put today first and recentre the timeline. From Day, the right arrow opens the next date.
 
-Swipe up or down to browse the hours. The grid lines and time labels mark whole hours, and each timed event sits at its actual start and end. The day headings and all-day band stay pinned. All-day cards grow to fit wrapped titles. If the all-day band fills the available space, swipe inside it to read the remaining lines. Multi-day all-day events span the dates they cover. Up to three overlapping timed events appear side by side.
+Swipe up or down to browse the hours. The grid lines and labels mark whole hours. Each timed card spans its event’s start and end times, with a small gap inside the grid lines. Titles sit on the left, centred vertically, and wrap onto as many full lines as the card can show. Up to three overlapping events appear side by side.
+
+The day headings and all-day events stay pinned above the hours. A multi-day all-day event appears as one card across the dates it covers. Each all-day row grows to fit the title that needs the most lines. Shorter titles stay vertically centred. If the band fills the available space, swipe up or down inside it to read the rest.
 
 If you set a custom card background, past and upcoming events use that colour. Events happening now use the card’s **Active state colour**. Overlapping events each light up, and all-day events stay lit through their last day. Select **Global** to use the system on colour or **Custom** to pick a colour for this calendar.
 
 Tap an event for details. Tap a date heading in Multi Day to open its Day timeline, then tap the Day heading for a scrollable list of that date’s events. A crowded or very short event can also open the list. If the list shows **More**, tap it to browse additional pages. Use the arrows to change pages, **Source** to switch calendars, or **Retry** if the calendar changed. The back chevron returns to the previous screen.
 
-Month highlights today’s whole tile in the calendar card’s active colour. Wider displays show event titles as plain text beneath the date when space allows. In Month, event colours apply to the lettering. Tap a date to open its Day timeline. Month starts each week on Monday by default. Under **Card Settings**, choose Sunday to make it the first column.
+Month highlights today’s whole tile in the calendar card’s active colour. On wider displays, event names appear beneath the date when space allows. They use the same small, softer text as dashboard card sublabels and keep their event colours. Tap a date to open its Day timeline. Month starts each week on Monday by default. Under **Card Settings**, choose Sunday to make it the first column.
 
 ## Check event details
 

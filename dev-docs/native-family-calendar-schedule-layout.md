@@ -22,7 +22,7 @@ The toolbar, calendar grid, event details and editing controls share a rounded p
 
 - Place a card at its actual local start and end. Events that meet at an endpoint can reuse the same lane. Order simultaneous starts by longest duration, then by their stable order in the source list.
 - Show up to three side-by-side lanes in a day column. Keep lane widths consistent across each connected group of overlaps. An event becomes a full-width card again in the next group when it has no conflict.
-- Give each card its own hit area. Wrap the title onto as many complete lines as fit inside the card. The hourly ruler shows when events fall. Tapping a block opens its full title and exact start and end times.
+- Inset timed cards from the hour rules and both sides of their lane. Use the drawn card bounds for its hit area. Left-align the title and vertically centre as many complete lines as fit. The hourly ruler shows when events fall. Tapping a block opens its full title and exact start and end times.
 - Keep event counts out of the date heading. An ellipsis indicates incomplete calendar data. Tapping a crowded or very short event opens the event list. The date heading opens a single-day timeline, whose heading opens the same list. The agenda lists every available event independently and offers paging for dense sources.
 - An overnight timed event continues into the next column. Mark the clipped edges and keep its real dates and times in details. All-day events occupy their own band and leave timed lanes available.
 
@@ -35,7 +35,7 @@ The toolbar, calendar grid, event details and editing controls share a rounded p
 
 ## Native implementation and acceptance
 
-Reuse the existing bounded event snapshot, Schedule lane assignment, and Day agenda. Draw the grid and event cards with LVGL primitives and calculate touch targets from the same geometry. Keep the all-day placements in fixed-size arrays and avoid one widget per event. Resolve overlaps before drawing and reuse the resulting layout while scrolling.
+Reuse the existing bounded event snapshot, Schedule lane assignment, and Day agenda. Draw the grid and event cards with LVGL primitives and calculate touch targets from the same geometry. Keep the all-day placements in fixed-size arrays and avoid one widget per event. After assigning lanes, measure each title at its available width, allowing for profile markers. Store the wrapped line count with the timed block or all-day span so scroll repaints can centre the title without measuring it again.
 
 Day and Multi Day follow a drag to the latest finger position at each display refresh. A quick flick glides briefly, and touching the timeline stops it. During a swipe, repaint the ruler, changed grid lines and affected timed cards. Keep the dashboard hidden under the full-screen calendar so background updates cannot force a full-panel repaint. Draw the dashboard background behind the live clock and status widgets while the dashboard is hidden. Closing the calendar restores the dashboard and its clock-bar title. Both views share the existing LVGL draw buffer.
 
