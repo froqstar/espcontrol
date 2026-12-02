@@ -1,0 +1,48 @@
+panel:
+  name: Family Calendar panel action
+  description: Read edit capabilities, resolve an event, or write to an opted-in Local Calendar.
+  fields:
+    command:
+      name: Command
+      required: true
+      selector:
+        select:
+          options:
+            - capabilities
+            - detail
+            - create
+            - update
+            - delete
+    entity_id:
+      name: Calendar
+      required: true
+      selector:
+        entity:
+          filter:
+            - domain: calendar
+              integration: local_calendar
+    start:
+      name: Selected event start
+      selector:
+        text:
+    end:
+      name: Selected event end
+      selector:
+        text:
+    title:
+      name: Selected event title
+      selector:
+        text:
+    ticket:
+      name: Event edit ticket
+      selector:
+        text:
+    request_id:
+      name: Write request ID
+      selector:
+        text:
+    fields:
+      name: Event fields as JSON
+      selector:
+        text:
+          multiline: true
