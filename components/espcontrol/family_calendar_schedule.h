@@ -78,10 +78,14 @@ inline int local_minute(int64_t seconds, bool round_up = false) {
 
 struct ScheduleBlock {
   uint16_t start{0}, end{0};
-  uint8_t index{SCHEDULE_NO_EVENT}, lane{0}, lanes{1};
-  bool continues_before{false}, continues_after{false};
+  uint8_t index{SCHEDULE_NO_EVENT};
+  uint8_t lane : 2, lanes : 2, continues_before : 1, continues_after : 1;
   uint8_t title_lines{1};
+
+  constexpr ScheduleBlock() : lane(0), lanes(1), continues_before(0), continues_after(0) {}
 };
+
+static_assert(SCHEDULE_LANES < 4 && sizeof(ScheduleBlock) <= 8);
 
 inline bool schedule_block(LocalDay day, const Event &event, ScheduleBlock &block) {
   if (event.all_day || !event.interval.overlaps(day.instants)) return false;

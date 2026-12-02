@@ -6,6 +6,7 @@
 #include "family_calendar_cache.h"
 #include "family_calendar_agenda.h"
 #include "family_calendar_detail.h"
+#include "family_calendar_month.h"
 #include "family_calendar_next.h"
 #include "family_calendar_pager.h"
 #include "family_calendar_profiles.h"
@@ -78,6 +79,51 @@ static void local_days() {
   const auto all_day = parse("2026-03-28", "2026-03-30");
   assert(all_day.active_at(spring.instants.start, spring.date));
   assert(!all_day.active_at(spring.instants.end, {spring.date.day + 1}));
+}
+
+static void month_tile_summaries() {
+  CompactSnapshot events;
+  MonthCell cells[MAX_VIEW_DAYS]{};
+  MonthMidnights midnights;
+  const auto march = view_window(civil_date(2026, 3, 15), CalendarView::MONTH, true);
+  auto add = [&](const char *start, const char *end, uint8_t slices) {
+    auto event = parse(start, end);
+    event.slices = slices;
+    assert(events.append(event, "Event") == AppendResult::ADDED);
+  };
+  add("2026-02-18", "2026-04-02", 0b101001);
+  add("2026-03-28T23:00:00Z", "2026-03-29T23:00:00Z", 0x7f);
+  add("2026-03-29T23:00:00Z", "2026-03-30T23:00:00Z", 0x7f);
+  add("2026-10-24T23:30:00Z", "2026-10-25T01:30:00Z", 0x7f);
+  while (events.count() < events.CAPACITY) add("2026-03-29", "2026-03-30", 0x7f);
+  events.sort();
+
+  auto compare = [&](Window grid, const Window *published) {
+    collect_month_events(cells, midnights, grid.range, events, published);
+    for (int i = 0; i < grid.range.days; ++i) {
+      const auto day = local_day({grid.range.first.day + i});
+      const auto slice = published ? published->slice_for(day.date) : 0;
+      size_t shown = 0;
+      const auto total = slice == MAX_SLICES ? 0 : events.day_rows(day, {}, 0, 2,
+          [&](size_t index, const Event &, const char *) { assert(cells[i].events[shown++] == index); },
+          published ? 1u << slice : 0);
+      assert(cells[i].total == total);
+    }
+  };
+  compare(march, &march);
+  compare(march, nullptr);
+  const auto day_window = view_window(civil_date(2026, 3, 29), CalendarView::DAY, false);
+  compare(march, &day_window);
+  assert(setenv("TZ", "UTC0", 1) == 0);
+  tzset();
+  compare(march, &march);  // Same first date, different midnight at the DST boundary.
+  assert(setenv("TZ", "GMT0BST,M3.5.0/1,M10.5.0", 1) == 0);
+  tzset();
+  const auto october = view_window(civil_date(2026, 10, 15), CalendarView::MONTH, false);
+  compare(october, &october);
+  compare(october, &march);
+  events.clear();
+  compare(october, &october);
 }
 
 static void bounded_rows() {
@@ -584,6 +630,7 @@ static void dense_day_pages() {
 int main() {
   civil_dates_and_instants();
   local_days();
+  month_tile_summaries();
   bounded_rows();
   response_coverage();
   view_windows();

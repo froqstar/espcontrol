@@ -11,6 +11,7 @@
 #include "family_calendar_bench.h"
 #include "family_calendar_cache.h"
 #include "family_calendar_detail.h"
+#include "family_calendar_month.h"
 #include "family_calendar_nav_icons.h"
 #include "family_calendar_pager.h"
 #include "family_calendar_profiles.h"
@@ -40,12 +41,6 @@ struct VerticalDrag {
     moved = true;
     return delta;
   }
-};
-
-struct MonthCell {
-  uint16_t total{0};
-  uint16_t events[2]{};
-  bool complete{false};
 };
 
 struct Editor;
@@ -120,6 +115,7 @@ struct View {
   char detail_text[MAX_TITLE_BYTES + MAX_LOCATION_BYTES + MAX_NOTES_BYTES + 330 + MAX_PROFILES * (MAX_PROFILE_NAME_BYTES + 2)]{};
   DayAgenda agenda;
   MonthCell month[MAX_VIEW_DAYS];
+  MonthMidnights month_midnights;
   ScheduleDay schedule[MAX_SLICE_DAYS];
   ScheduleAllDayBand schedule_band;
   std::array<int, SCHEDULE_ALL_DAY_ROWS> band_heights{};
@@ -424,17 +420,17 @@ inline int month_header(const View &view);
 inline void prepare_month(View &view, uint8_t changed_slices) {
   const bool whole_weeks = !view.cache || view.cache->window() == view.window;
   bool complete = false;
-  int64_t midnight = local_midnight(view.window.range.first);
-  for (int index = 0; index < view.window.range.days; ++index) {
-    const Date date{view.window.range.first.day + index};
-    auto &cell = view.month[index];
+  const auto range = view.window.range;
+  if (view.cache) {
+    const auto published = view.cache->window();
+    collect_month_events(view.month, view.month_midnights, range, view.cache->snapshot(), &published);
+  } else {
+    collect_month_events(view.month, view.month_midnights, range, *view.fixture, nullptr);
+  }
+  for (int index = 0; index < range.days; ++index) {
+    const Date date{range.first.day + index};
     if (!whole_weeks || index % 7 == 0) complete = coverage(view, {date, 1}, 1) == ReadState::READY;
-    const int64_t next = local_midnight({date.day + 1});
-    size_t shown = 0;
-    cell.total = day_rows(view, LocalDay{date, {midnight, next}}, 0, std::size(cell.events),
-                         [&](size_t event, const Event &, const char *) { cell.events[shown++] = event; });
-    cell.complete = complete;
-    midnight = next;
+    view.month[index].complete = complete;
   }
   if (changed_slices == UINT8_MAX) {
     lv_obj_invalidate(view.date_grid);
