@@ -92,7 +92,7 @@ struct View {
   EventPreview preview;
   AgendaPager pager;
   PreviewState preview_state{PreviewState::NONE};
-  int pane_top{DEFAULT_PANE_TOP}, pane_bottom{0}, row_height{0};
+  int pane_top{DEFAULT_PANE_TOP}, pane_bottom{0}, row_height{0}, footer_height{0};
   int heading_width{0}, heading_action_width{0};
   int schedule_top{480}, schedule_scale{60}, schedule_now{-1};
   uint8_t multi_days{1}, schedule_limit{0}, schedule_band_rows{1};
@@ -553,7 +553,7 @@ inline void render_event_text(View &view) {
   lv_label_set_text_static(view.event_text, view.detail_text);
 }
 
-inline void layout_footer(View &view, const char *status, bool action) {
+inline void layout_footer(View &view, const char *status, bool action, bool loading = false) {
   constexpr int inset = 6;
   const int bottom = lv_obj_get_style_height(view.panel, LV_PART_MAIN) - 2 * view.panel_padding;
   lv_point_t text_size{};
@@ -565,7 +565,9 @@ inline void layout_footer(View &view, const char *status, bool action) {
   }
   const int button = action ? lv_obj_get_style_height(view.later, LV_PART_MAIN) : 0;
   const int height = std::max<int>(text_size.y, button);
-  view.pane_bottom = bottom - (height ? height + inset : 0);
+  // Keep the last settled grid height while a silent refresh is in flight.
+  if (!loading || height) view.footer_height = height ? height + inset : 0;
+  view.pane_bottom = bottom - view.footer_height;
   lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.later, !action);
   lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(view.read_status, !*status);
   lv_label_set_text_static(view.read_status, status);
@@ -659,8 +661,8 @@ inline void render(View &view) {
   lv_label_set_text_static(view.later_label, espcontrol_i18n(can_retry ? "Retry" : "More"));
   const char *status = "";
   switch (state) {
-    case ReadState::READY: break;
-    case ReadState::LOADING: status = espcontrol_i18n("Loading"); break;
+    case ReadState::READY:
+    case ReadState::LOADING: break;
     case ReadState::PARTIAL: status = espcontrol_i18n("Partial calendar data"); break;
     case ReadState::STALE: {
       status = espcontrol_i18n(ha_api_state_connected() ? "Calendar may be out of date" : "Offline");
@@ -696,7 +698,7 @@ inline void render(View &view) {
     status = espcontrol_i18n("Calendar timed out\nCheck action permissions");
   if (paging) {
     switch (view.pager.state) {
-      case AgendaPageState::LOADING: status = espcontrol_i18n("Loading"); break;
+      case AgendaPageState::LOADING: status = ""; break;
       case AgendaPageState::UNAVAILABLE: status = espcontrol_i18n(ha_api_state_connected() ? "Calendar unavailable" : "Offline"); break;
       case AgendaPageState::CHANGED: status = espcontrol_i18n("Calendar changed"); break;
       case AgendaPageState::READY:
@@ -710,7 +712,8 @@ inline void render(View &view) {
         break;
     }
   }
-  layout_footer(view, status, !detail_open && (more || can_retry));
+  const bool loading = paging ? view.pager.state == AgendaPageState::LOADING : state == ReadState::LOADING;
+  layout_footer(view, status, !detail_open && (more || can_retry), loading);
   if (!hide_calendar && schedule) {
     measure_schedule_band(view);
     scroll_schedule(view, view.schedule_top);
