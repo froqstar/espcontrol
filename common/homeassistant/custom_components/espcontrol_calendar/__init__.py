@@ -12,7 +12,7 @@ from time import monotonic
 
 import voluptuous as vol
 
-from homeassistant.auth.permissions.const import POLICY_CONTROL
+from homeassistant.auth.permissions.const import POLICY_CONTROL, POLICY_READ
 from homeassistant.components.calendar import (
     DATA_COMPONENT,
     EVENT_DESCRIPTION,
@@ -30,6 +30,8 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv, entity_registry
 from homeassistant.util import dt as dt_util
 
+from .profiles import ProfileEdit, ProfileOverrides, profile_mask, profile_names
+
 DOMAIN = "espcontrol_calendar"
 PROTOCOL = 1
 MAX_SOURCES = 8
@@ -39,7 +41,10 @@ SESSION_SECONDS = 600
 MAX_FIELDS_BYTES = 2500
 TEXT_LIMITS = {"title": 120, "location": 120, "notes": 512}
 FREQUENCIES = {"daily": "DAILY", "weekly": "WEEKLY", "monthly": "MONTHLY", "yearly": "YEARLY"}
-COMMANDS = ("capabilities", "detail", "create", "update", "delete")
+COMMANDS = ("capabilities", "events", "detail", "create", "update", "delete")
+MAX_PROJECTED_BYTES = 3500
+MAX_PROJECTED_EVENTS = 32
+MAX_EVENT_OFFSET = MAX_PROJECTED_EVENTS * 32
 FEATURES = {
     "create": CalendarEntityFeature.CREATE_EVENT,
     "update": CalendarEntityFeature.UPDATE_EVENT,
@@ -60,6 +65,8 @@ ACTION_SCHEMA = vol.Schema({
     vol.Optional("ticket"): vol.Match(r"^[a-f0-9]{32}$"),
     vol.Optional("request_id"): vol.Match(r"^[a-f0-9]{32}$"),
     vol.Optional("fields"): vol.All(str, vol.Length(max=MAX_FIELDS_BYTES)),
+    vol.Optional("profile_names"): vol.All(str, vol.Length(max=2048)),
+    vol.Optional("offset"): vol.All(vol.Coerce(int), vol.Range(min=0, max=MAX_EVENT_OFFSET)),
 })
 
 
@@ -112,11 +119,16 @@ def fits(value: str, limit: int) -> bool:
     return "\0" not in value and len(value.encode()) <= limit
 
 
-def form(payload: str, *, creating: bool) -> dict:
+def form(payload: str, *, creating: bool) -> tuple[dict, list[str] | None | ProfileEdit]:
     if not fits(payload, MAX_FIELDS_BYTES):
         raise ValueError("Event data too long")
     fields = json.loads(payload)
-    if not isinstance(fields, dict) or fields.keys() - {"title", "start", "end", "location", "notes", "repeat"}:
+    if not isinstance(fields, dict):
+        raise ValueError("Invalid event fields")
+    profiles = fields.pop("profiles", ProfileEdit.UNCHANGED)
+    if profiles is not ProfileEdit.UNCHANGED and profiles is not None:
+        profiles = profile_names(profiles)
+    if fields.keys() - {"title", "start", "end", "location", "notes", "repeat"}:
         raise ValueError("Invalid event fields")
     if any(not isinstance(value, str) for value in fields.values()):
         raise ValueError("Event fields must be text")
@@ -135,13 +147,45 @@ def form(payload: str, *, creating: bool) -> dict:
         if not creating or repeat not in FREQUENCIES:
             raise ValueError("Unsupported repeat")
         event[EVENT_RRULE] = f"FREQ={FREQUENCIES[repeat]}"
-    return event
+    return event, profiles
+
+
+def project_events(events: list[CalendarEvent], profiles: ProfileOverrides, source: str,
+                   requested: list[str], offset: int | None) -> str:
+    """Send the same bounded native rows as calendar.get_events with an optional mask."""
+    rows: list[str] = []
+    revision = hashlib.sha256() if offset is not None else None
+    used = 0
+    partial = False
+    for index, event in enumerate(events):
+        override, series = profiles.get(source, event)
+        mask = profile_mask(series if override is None else override, requested)
+        status = "T" if event.status == "tentative" else "-"
+        title = panel_title(event.summary)
+        row = f"{event.start.isoformat()}|{event.end.isoformat()}|{status}{mask}|{title}\n"
+        escaped = json.dumps(row, ensure_ascii=True)
+        if revision is not None:
+            revision.update(escaped.encode())
+        if index < (offset or 0) or partial:
+            continue
+        # Account for the native action envelope, status line, page header and end marker.
+        next_size = used + len(escaped) - 2
+        if len(rows) == MAX_PROJECTED_EVENTS or next_size > MAX_PROJECTED_BYTES - 64:
+            partial = True
+            if revision is None:
+                break
+            continue
+        used = next_size
+        rows.append(row)
+    page = f"FCP1 {revision.hexdigest()[:16]}\n" if revision is not None else ""
+    return page + ("FC2P\n" if partial else "FC2C\n") + "".join(rows) + "."
 
 
 @dataclass(frozen=True, slots=True)
 class EditTicket:
     source: str
     event: CalendarEvent
+    profiles: tuple[list[str] | None, list[str] | None]
     expires: float
 
 
@@ -161,15 +205,18 @@ class PanelCalendar:
         self.tickets: OrderedDict[str, EditTicket] = OrderedDict()
         self.receipts: OrderedDict[str, WriteReceipt] = OrderedDict()
         self.write_lock = asyncio.Lock()
+        self.profiles = ProfileOverrides(hass)
 
     async def action(self, call: ServiceCall) -> dict:
         data = call.data
         source = data["entity_id"]
+        command = data["command"]
         if source not in self.sources:
             return result("read_only")
         if user_id := call.context.user_id:
             user = await self.hass.auth.async_get_user(user_id)
-            if not user or not user.permissions.check_entity(source, POLICY_CONTROL):
+            policy = POLICY_READ if command == "events" else POLICY_CONTROL
+            if not user or not user.permissions.check_entity(source, policy):
                 return result("read_only")
         registry = entity_registry.async_get(self.hass).async_get(source)
         if not registry or registry.platform != "local_calendar":
@@ -177,22 +224,34 @@ class PanelCalendar:
         entity = self.hass.data[DATA_COMPONENT].get_entity(source)
         if not entity or not entity.available:
             return result("unavailable")
-        command = data["command"]
         features = {name: bool(entity.supported_features & flag) for name, flag in FEATURES.items()}
         if command == "capabilities":
-            return result("ok", **features)
+            return result("ok", profile_overrides=True, **features)
+        if command == "events":
+            return await self.read_events(registry.id, entity, data)
         if command == "detail":
-            return await self.detail(source, entity, data, features)
+            return await self.detail(source, registry.id, entity, data, features)
         if not features[command]:
             return result("read_only")
         async with self.write_lock:
-            return await self.write(source, entity, command, data)
+            return await self.write(source, registry.id, entity, command, data)
+
+    async def read_events(self, identity: str, entity: CalendarEntity, data) -> dict:
+        try:
+            start, end = interval(data.get("start", ""), data.get("end", ""))
+            if not isinstance(start, datetime) or end - start > timedelta(days=7, hours=1):
+                return result("invalid")
+            names = profile_names(json.loads(data.get("profile_names", "[]")), unique=False)
+            events = await entity.async_get_events(self.hass, start, end)
+            return result("ok", events=project_events(events, self.profiles, identity, names, data.get("offset")))
+        except (ValueError, OverflowError, HomeAssistantError):
+            return result("unavailable")
 
     async def events_on(self, entity: CalendarEntity, start: date | datetime) -> list[CalendarEvent]:
         day = overlap_start(start)
         return await entity.async_get_events(self.hass, day, day + timedelta(days=1))
 
-    async def detail(self, source: str, entity: CalendarEntity, data, features: dict) -> dict:
+    async def detail(self, source: str, identity: str, entity: CalendarEntity, data, features: dict) -> dict:
         try:
             start, end = interval(data.get("start", ""), data.get("end", ""))
             matches = list(islice((
@@ -212,16 +271,21 @@ class PanelCalendar:
         if not (features["update"] or features["delete"]):
             return result("read_only")
         ticket = secrets.token_hex(16)
-        self.tickets[ticket] = EditTicket(source, event, monotonic() + SESSION_SECONDS)
+        profiles = self.profiles.get(identity, event)
+        try:
+            names = profile_names(json.loads(data.get("profile_names", "[]")), unique=False)
+        except ValueError:
+            return result("invalid")
+        self.tickets[ticket] = EditTicket(source, event, profiles, monotonic() + SESSION_SECONDS)
         if len(self.tickets) > MAX_TICKETS:
             self.tickets.popitem(last=False)
         return result(
             "ok", ticket=ticket, update=features["update"], delete=features["delete"],
             event={**values, "start": event.start.isoformat(), "end": event.end.isoformat(),
-                   "occurrence": bool(event.recurrence_id)},
+                   "occurrence": bool(event.recurrence_id), "profile_mask": profile_mask(profiles[0], names)},
         )
 
-    async def write(self, source: str, entity: CalendarEntity, command: str, data) -> dict:
+    async def write(self, source: str, identity: str, entity: CalendarEntity, command: str, data) -> dict:
         request_id = data.get("request_id")
         token = data.get("ticket", "")
         payload = data.get("fields", "")
@@ -232,11 +296,16 @@ class PanelCalendar:
         if (receipt := self.receipts.get(request_id)) and receipt.expires > now:
             return result(receipt.status if receipt.fingerprint == fingerprint else "invalid")
         try:
-            patch = form(payload, creating=command == "create") if command != "delete" else None
+            patch, profiles = (form(payload, creating=command == "create") if command != "delete"
+                               else (None, ProfileEdit.UNCHANGED))
         except (ValueError, OverflowError):
             return result("invalid")
 
         if command == "create":
+            uid = secrets.token_hex(16) if isinstance(profiles, list) else ""
+            recurrence = ""
+            if uid:
+                patch["uid"] = uid
             mutation = entity.async_create_event(**patch)
         else:
             ticket = self.tickets.get(token)
@@ -247,13 +316,16 @@ class PanelCalendar:
                 events = await self.events_on(entity, event_interval(selected)[0])
                 match = next((event for event in events if event.uid == selected.uid and
                               event.recurrence_id == selected.recurrence_id), None)
-                if not match or event_version(match) != event_version(selected):
+                if (not match or event_version(match) != event_version(selected)
+                        or self.profiles.get(identity, match) != ticket.profiles):
                     self.tickets.pop(token, None)
                     return result("conflict")
             except (ValueError, OverflowError, HomeAssistantError):
                 return result("unavailable")
             if self.tickets.pop(token, None) is not ticket or ticket.expires <= monotonic():
                 return result("conflict")
+            uid = selected.uid
+            recurrence = selected.recurrence_id or ""
             if command == "delete":
                 mutation = entity.async_delete_event(selected.uid, recurrence_id=selected.recurrence_id)
             else:
@@ -266,6 +338,9 @@ class PanelCalendar:
             self.receipts.popitem(last=False)
         try:
             await mutation
+            if uid and (profiles is not ProfileEdit.UNCHANGED or command == "delete"):
+                await self.profiles.save(identity, uid, recurrence, profiles if isinstance(profiles, list) else None,
+                                         deleting=command == "delete")
         except (HomeAssistantError, ValueError, OSError):
             return result("unknown")
         self.receipts[request_id] = WriteReceipt(fingerprint, "saved", expiry)
@@ -275,5 +350,6 @@ class PanelCalendar:
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     """Register the versioned panel action."""
     bridge = PanelCalendar(hass, config[DOMAIN]["writable_calendars"])
+    await bridge.profiles.load()
     hass.services.async_register(DOMAIN, "panel", bridge.action, ACTION_SCHEMA, supports_response=SupportsResponse.ONLY)
     return True

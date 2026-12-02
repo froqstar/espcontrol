@@ -71,6 +71,8 @@ struct View {
   Editor *editor{nullptr};
   uint32_t write_connection{0};
   uint8_t write_sources{0}, write_checked{0}, create_sources{0}, edit_sources{0}, delete_sources{0};
+  uint8_t profile_sources{0};
+  bool profile_refresh_pending{false};
   uint8_t write_probe{MAX_SOURCES};
   lv_timer_t *timeout{nullptr};
   uint32_t request{0}, last_read{0}, read_connection{0};
@@ -647,7 +649,8 @@ inline void finish_preview(View &view, bool succeeded) {
   queue_reads(view);
 }
 
-inline void accept(uint32_t call, uint32_t connection, ReadKind kind, const esphome::api::ActionResponse &response) {
+inline void accept(uint32_t call, uint32_t connection, ReadKind kind, bool profiled,
+                   const esphome::api::ActionResponse &response) {
   auto *view = active();
   if (!view || view->request != call) return;
   clear_request(*view);
@@ -656,7 +659,7 @@ inline void accept(uint32_t call, uint32_t connection, ReadKind kind, const esph
   if (response.is_success() && ha_api_state_connected() &&
       connection == ha_read_coordinator().connection_generation()) {
     const auto json = response.get_json();
-    const auto *payload = json["response"].as<const char *>();
+    const auto *payload = profiled ? json["response"]["events"].as<const char *>() : json["response"].as<const char *>();
     const auto limit = kind == ReadKind::PREVIEW ? MAX_DETAIL_RESPONSE_BYTES :
         kind == ReadKind::PAGE ? MAX_PAGE_RESPONSE_BYTES : MAX_RESPONSE_BYTES;
     const auto size = payload ? strnlen(payload, limit + 1) : 0;
@@ -679,7 +682,19 @@ inline void accept(uint32_t call, uint32_t connection, ReadKind kind, const esph
   if (view->diagnostics) log_memory("action settled");
 }
 
-inline bool send_calendar_read(View &view, std::string_view entity, Interval interval, const char *projection, ReadKind kind) {
+inline bool add_profile_names(esphome::api::HomeassistantActionRequest &request, const CalendarProfiles &profiles,
+                              std::string &wire) {
+  JsonDocument json;
+  auto names = json.to<JsonArray>();
+  for (uint8_t index = 0; index < profiles.count; ++index)
+    names.add(static_cast<const char *>(profiles.entries[index].name));
+  if (json.overflowed() || !serializeJson(json, wire)) return false;
+  ha_action_add_data(request, "profile_names", wire.c_str());
+  return true;
+}
+
+inline bool send_calendar_read(View &view, std::string_view entity, Interval interval, const char *projection,
+                               ReadKind kind, bool profiled = false) {
   if (!ha_api_state_connected() || !ha_internal_heap_available("calendar read")) return false;
   char start[24], end[24];
   if (!interval.valid() || !format_utc(interval.start, start) || !format_utc(interval.end, end)) return false;
@@ -687,14 +702,27 @@ inline bool send_calendar_read(View &view, std::string_view entity, Interval int
   static uint32_t sequence = 0;
   const uint32_t call = 0x43000000u | (++sequence & 0x00ffffffu);
   esphome::api::HomeassistantActionRequest request;
-  if (!ha_action_begin(request, "calendar.get_events", false, 3, call)) return false;
+  std::string names;
+  char offset[6];
+  const bool page = kind == ReadKind::PAGE;
+  if (!ha_action_begin(request, profiled ? "espcontrol_calendar.panel" : "calendar.get_events", false,
+                       profiled ? 5 + page : 3, call)) return false;
   request.wants_response = true;
-  ha_set_action_string(request.response_template, projection);
+  if (profiled) {
+    ha_action_add_data(request, "command", "events");
+    if (!add_profile_names(request, view.profiles, names)) return false;
+    if (page) {
+      std::snprintf(offset, sizeof(offset), "%u", static_cast<unsigned>(view.pager.offset()));
+      ha_action_add_data(request, "offset", offset);
+    }
+  } else {
+    ha_set_action_string(request.response_template, projection);
+  }
   auto &target = request.data.emplace_back();
   ha_set_action_string(target.key, "entity_id");
   target.value = decltype(target.value)(entity.data(), entity.size());
-  ha_action_add_data(request, "start_date_time", start);
-  ha_action_add_data(request, "end_date_time", end);
+  ha_action_add_data(request, profiled ? "start" : "start_date_time", start);
+  ha_action_add_data(request, profiled ? "end" : "end_date_time", end);
   const auto connection = ha_read_coordinator().connection_generation();
   view.timeout = lv_timer_create([](lv_timer_t *timer) {
     auto *current = active();
@@ -712,8 +740,8 @@ inline bool send_calendar_read(View &view, std::string_view entity, Interval int
   }, 12000, reinterpret_cast<void *>(static_cast<uintptr_t>(kind)));
   if (!view.timeout) return false;
   view.request = call;
-  if (!ha_register_action_response_callback(call, [call, connection, kind](const esphome::api::ActionResponse &response) {
-        accept(call, connection, kind, response);
+  if (!ha_register_action_response_callback(call, [call, connection, kind, profiled](const esphome::api::ActionResponse &response) {
+        accept(call, connection, kind, profiled, response);
       }) || !ha_action_send(request)) {
     cancel_request(view);
     return false;
@@ -724,7 +752,7 @@ inline bool send_calendar_read(View &view, std::string_view entity, Interval int
 inline bool send_read(View &view) {
   const auto range = view.window.slice(view.slice);
   return send_calendar_read(view, view.sources[view.source_index], {local_midnight(range.first), local_midnight(range.end())},
-                            RESPONSE_TEMPLATE, ReadKind::RANGE);
+                            RESPONSE_TEMPLATE, ReadKind::RANGE, view.profile_sources & (1u << view.source_index));
 }
 
 inline bool send_preview(View &view) {
@@ -739,9 +767,10 @@ inline void show_agenda_page(View &view) {
   cancel_request(view);
   view.agenda_scroll = 0;
   view.pager.state = AgendaPageState::LOADING;
-  const auto projection = agenda_page_template(view.pager.offset());
+  const bool profiled = view.profile_sources & (1u << view.pager.source);
+  const auto projection = profiled ? std::string{} : agenda_page_template(view.pager.offset());
   if (!send_calendar_read(view, view.sources[view.pager.source], local_day(view.date).instants,
-                          projection.c_str(), ReadKind::PAGE)) view.pager.state = AgendaPageState::UNAVAILABLE;
+                          projection.c_str(), ReadKind::PAGE, profiled)) view.pager.state = AgendaPageState::UNAVAILABLE;
   render(view);
 }
 

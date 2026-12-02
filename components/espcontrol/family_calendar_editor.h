@@ -13,6 +13,8 @@ enum class EditField : uint8_t { TITLE, FIRST_DATE, FIRST_TIME, LAST_DATE, LAST_
 struct Editor {
   lv_obj_t *panel{nullptr}, *fields{nullptr}, *keyboard{nullptr}, *status{nullptr};
   lv_obj_t *destination{nullptr}, *repeat{nullptr}, *all_day{nullptr}, *summary{nullptr}, *save{nullptr};
+  lv_obj_t *profile_fields{nullptr}, *default_profiles{nullptr};
+  std::array<lv_obj_t *, MAX_PROFILES> profile_checks{};
   std::array<lv_obj_t *, static_cast<size_t>(EditField::COUNT)> text{};
   std::array<lv_obj_t *, 2> time_rows{};
   std::array<uint8_t, MAX_SOURCES> destinations{};
@@ -24,7 +26,7 @@ struct Editor {
   WriteIntent queued{WriteIntent::NONE}, sent{WriteIntent::NONE};
   uint32_t saved_at{0};
   uint8_t source{0};
-  bool ready{false}, saved{false}, reconcile{false};
+  bool ready{false}, saved{false}, reconcile{false}, profiles_dirty{false};
 };
 
 inline void editor_message(Editor &editor, const char *message) {
@@ -33,8 +35,12 @@ inline void editor_message(Editor &editor, const char *message) {
 
 inline void editor_ready(Editor &editor, bool ready) {
   editor.ready = ready;
-  if (ready) lv_obj_clear_state(editor.save, LV_STATE_DISABLED);
-  else lv_obj_add_state(editor.save, LV_STATE_DISABLED);
+  const auto set_ready = [ready](lv_obj_t *control) {
+    if (control) lv_obj_set_state(control, LV_STATE_DISABLED, !ready);
+  };
+  set_ready(editor.save);
+  set_ready(editor.default_profiles);
+  for (auto *profile : editor.profile_checks) set_ready(profile);
 }
 
 inline void destroy_editor(View &view) {
@@ -185,6 +191,51 @@ inline void queue_editor_save(lv_event_t *) {
   editor_message(editor, "Saving");
 }
 
+inline void paint_editor_profiles(View &view) {
+  auto &editor = *view.editor;
+  if (!editor.profile_fields) return;
+  const uint8_t source = editor.destination ? editor.destinations[lv_dropdown_get_selected(editor.destination)] : editor.source;
+  lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(editor.profile_fields, !(view.profile_sources & (1u << source)));
+  for (uint8_t index = 0; index < view.profiles.count; ++index)
+    lvgl_flags::set<LV_OBJ_FLAG_HIDDEN>(editor.profile_checks[index],
+        lv_obj_has_state(editor.default_profiles, LV_STATE_CHECKED));
+}
+
+inline bool build_editor_profiles(View &view) {
+  auto &editor = *view.editor;
+  const auto eligible = editor.destination ? view.create_sources : 1u << editor.source;
+  if (!(view.profile_sources & eligible)) return true;
+  editor.profile_fields = editor_row(view, "Profiles");
+  if (!editor.profile_fields) return false;
+  const auto checkbox = [&](const char *text) {
+    auto *field = lv_checkbox_create(editor.profile_fields);
+    if (!field) return field;
+    lv_obj_set_height(field, 45);
+    lv_checkbox_set_text_static(field, text);
+    lv_obj_set_style_text_font(field, view.font, LV_PART_MAIN);
+    lv_obj_add_event_cb(field, [](lv_event_t *) {
+      auto *current = active();
+      if (!accepts_input(current) || !current->editor || !current->editor->ready) return;
+      current->editor->profiles_dirty = true;
+      paint_editor_profiles(*current);
+    }, LV_EVENT_VALUE_CHANGED, nullptr);
+    return field;
+  };
+  editor.default_profiles = checkbox(espcontrol_i18n("Use default profiles"));
+  if (!editor.default_profiles) return false;
+  lv_obj_add_state(editor.default_profiles, LV_STATE_CHECKED);
+  for (uint8_t index = 0; index < view.profiles.count; ++index) {
+    editor.profile_checks[index] = checkbox(view.profiles.entries[index].name);
+    if (!editor.profile_checks[index]) return false;
+  }
+  if (editor.destination) lv_obj_add_event_cb(editor.destination, [](lv_event_t *) {
+    auto *current = active();
+    if (accepts_input(current) && current->editor) paint_editor_profiles(*current);
+  }, LV_EVENT_VALUE_CHANGED, nullptr);
+  paint_editor_profiles(view);
+  return true;
+}
+
 inline bool build_editor_form(View &view) {
   auto &editor = *view.editor;
   auto *row = editor_row(view, "Calendar");
@@ -227,6 +278,7 @@ inline bool build_editor_form(View &view) {
       !editor_field(view, EditField::FIRST_TIME, "Start time", "HH:MM", 5) ||
       !editor_field(view, EditField::LAST_DATE, "End date", "YYYY-MM-DD", 10) ||
       !editor_field(view, EditField::LAST_TIME, "End time", "HH:MM", 5) ||
+      !build_editor_profiles(view) ||
       !editor_field(view, EditField::LOCATION, "Location", nullptr, EDIT_LOCATION_BYTES) ||
       !editor_field(view, EditField::NOTES, "Notes", nullptr, EDIT_NOTES_BYTES)) return false;
   if (editor.action == Action::ADD) {
@@ -329,7 +381,8 @@ inline void open_editor(View &view, Action action) {
   editor_message(editor, "");
 }
 
-inline bool detail_editor(Editor &editor, JsonObjectConst result) {
+inline bool detail_editor(View &view, JsonObjectConst result) {
+  auto &editor = *view.editor;
   if (!copy_edit_field(editor.ticket, sizeof(editor.ticket), result["ticket"].as<const char *>()) ||
       std::strlen(editor.ticket) != EDIT_TICKET_BYTES ||
       !result[editor.action == Action::EDIT ? "update" : "delete"].as<bool>()) return false;
@@ -349,6 +402,17 @@ inline bool detail_editor(Editor &editor, JsonObjectConst result) {
     lv_textarea_set_text(editor.text[0], title);
     lv_textarea_set_text(editor.text[5], editor.location);
     lv_textarea_set_text(editor.text[6], editor.notes);
+    if (editor.default_profiles) {
+      const auto *raw_mask = event["profile_mask"].as<const char *>();
+      uint32_t mask = 0;
+      const std::string_view value = raw_mask ? raw_mask : "";
+      if (value.size() == 2 && profile_hex(value, mask)) {
+        lv_obj_clear_state(editor.default_profiles, LV_STATE_CHECKED);
+        for (uint8_t index = 0; index < view.profiles.count; ++index)
+          if (mask & (1u << index)) lv_obj_add_state(editor.profile_checks[index], LV_STATE_CHECKED);
+        paint_editor_profiles(view);
+      }
+    }
   }
   editor_message(editor, event["occurrence"].as<bool>() ? "This occurrence" : "");
   return true;
@@ -365,6 +429,10 @@ inline void finish_write(View &view, WriteIntent intent, uint8_t source, JsonObj
       if (result["create"].as<bool>()) view.create_sources |= bit;
       if (result["update"].as<bool>()) view.edit_sources |= bit;
       if (result["delete"].as<bool>()) view.delete_sources |= bit;
+      if (view.profiles.count && result["profile_overrides"].as<bool>() && !(view.profile_sources & bit)) {
+        view.profile_sources |= bit;
+        view.profile_refresh_pending = true;
+      }
     }
     return render(view);
   }
@@ -372,7 +440,7 @@ inline void finish_write(View &view, WriteIntent intent, uint8_t source, JsonObj
   auto &editor = *view.editor;
   editor.sent = WriteIntent::NONE;
   if (intent == WriteIntent::DETAIL) {
-    const bool ready = status == "ok" && detail_editor(editor, result);
+    const bool ready = status == "ok" && detail_editor(view, result);
     editor_ready(editor, ready);
     if (!ready) editor_message(editor, status == "conflict" ? "Event changed" : "Editing unavailable");
   } else if (status == "saved") {
@@ -418,7 +486,8 @@ inline bool launch_write(View &view, WriteIntent intent, uint8_t source, esphome
   return true;
 }
 
-inline bool write_form(Editor &editor, std::string &wire) {
+inline bool write_form(View &view, std::string &wire) {
+  auto &editor = *view.editor;
   const auto text = [&](EditField field) { return lv_textarea_get_text(editor.text[static_cast<size_t>(field)]); };
   const char *title = text(EditField::TITLE), *location = text(EditField::LOCATION), *notes = text(EditField::NOTES);
   if (!title[0] || strnlen(title, EDIT_TITLE_BYTES + 1) > EDIT_TITLE_BYTES ||
@@ -436,6 +505,16 @@ inline bool write_form(Editor &editor, std::string &wire) {
   fields["end"] = static_cast<const char *>(end);
   if (std::strcmp(location, editor.location) != 0) fields["location"] = location;
   if (std::strcmp(notes, editor.notes) != 0) fields["notes"] = notes;
+  if (editor.profiles_dirty && (view.profile_sources & (1u << editor.source))) {
+    if (lv_obj_has_state(editor.default_profiles, LV_STATE_CHECKED)) {
+      fields["profiles"] = nullptr;
+    } else {
+      auto selected = fields["profiles"].to<JsonArray>();
+      for (uint8_t index = 0; index < view.profiles.count; ++index)
+        if (lv_obj_has_state(editor.profile_checks[index], LV_STATE_CHECKED))
+          selected.add(static_cast<const char *>(view.profiles.entries[index].name));
+    }
+  }
   if (editor.repeat) {
     static constexpr const char *choices[] = {"", "daily", "weekly", "monthly", "yearly"};
     const auto selected = lv_dropdown_get_selected(editor.repeat);
@@ -449,15 +528,17 @@ inline bool send_write(View &view, WriteIntent intent, uint8_t source) {
   static uint32_t sequence = 0;
   const uint32_t call = 0x45000000u | (++sequence & 0x00ffffffu);
   constexpr const char *commands[] = {"", "capabilities", "detail", "create", "update", "delete"};
-  constexpr size_t fields[] = {0, 2, 5, 4, 5, 4};
+  constexpr size_t fields[] = {0, 2, 6, 4, 5, 4};
   const uint8_t kind = static_cast<uint8_t>(intent);
   esphome::api::HomeassistantActionRequest request;
   if (!ha_action_begin(request, "espcontrol_calendar.panel", false, fields[kind], call)) return false;
   ha_action_add_data(request, "command", commands[kind]);
   ha_action_add_data(request, "entity_id", view.source_names[source]);
+  // The native action stores references to its fields until launch_write sends it.
+  char start[24], end[24];
+  std::string wire;
   if (intent == WriteIntent::DETAIL) {
     const auto &event = view.selection.event;
-    char start[24], end[24];
     if (event.all_day) {
       char first[11], last[11];
       if (!write_date({static_cast<int32_t>(event.interval.start)}, first) ||
@@ -468,11 +549,11 @@ inline bool send_write(View &view, WriteIntent intent, uint8_t source) {
     ha_action_add_data(request, "start", start);
     ha_action_add_data(request, "end", end);
     ha_action_add_data(request, "title", view.selection.title);
+    if ((view.profile_sources & (1u << source)) && !add_profile_names(request, view.profiles, wire)) return false;
   } else if (intent != WriteIntent::CAPABILITIES) {
     auto &editor = *view.editor;
-    std::string wire;
     if (intent != WriteIntent::DELETE) {
-      if (!write_form(editor, wire)) {
+      if (!write_form(view, wire)) {
         editor_ready(editor, true);
         editor_message(editor, "Check event details");
         return true;
@@ -498,6 +579,8 @@ inline void update_editor(View &view) {
     view.write_connection = connection;
     const bool had_controls = view.create_sources || view.edit_sources || view.delete_sources;
     view.write_checked = view.create_sources = view.edit_sources = view.delete_sources = 0;
+    view.profile_sources = 0;
+    view.profile_refresh_pending = false;
     if (view.editor && view.editor->sent != WriteIntent::NONE) {
       cancel_request(view);
       finish_write(view, view.editor->sent, view.editor->source, {});
@@ -529,7 +612,11 @@ inline void update_editor(View &view) {
     const uint8_t bit = 1u << source;
     if (!(view.write_sources & bit) || view.write_checked & bit) continue;
     if (!send_write(view, WriteIntent::CAPABILITIES, source)) view.write_checked |= bit;
-    break;
+    return;
+  }
+  if (view.profile_refresh_pending) {
+    view.profile_refresh_pending = false;
+    show_range(view);
   }
 }
 

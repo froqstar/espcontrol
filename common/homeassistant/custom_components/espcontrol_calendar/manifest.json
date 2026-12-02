@@ -5,5 +5,5 @@
   "dependencies": ["calendar"],
   "documentation": "https://jtenniswood.github.io/espcontrol/card-types/family-calendar",
   "iot_class": "local_push",
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

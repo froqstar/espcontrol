@@ -368,6 +368,8 @@ inline const char *espcontrol_i18n_cs(const char *text) {
   if (std::strcmp(text, "Saving") == 0) return "Ukládání";
   if (std::strcmp(text, "Saved") == 0) return "Uloženo";
   if (std::strcmp(text, "This occurrence") == 0) return "Tento výskyt";
+  if (std::strcmp(text, "Profiles") == 0) return "Profily";
+  if (std::strcmp(text, "Use default profiles") == 0) return "Použít výchozí profily";
   if (std::strcmp(text, "Editing unavailable") == 0) return "Úpravy nejsou dostupné";
   if (std::strcmp(text, "Event changed") == 0) return "Událost se změnila";
   if (std::strcmp(text, "Check event details") == 0) return "Zkontrolujte údaje události";
@@ -721,6 +723,8 @@ inline const char *espcontrol_i18n_da(const char *text) {
   if (std::strcmp(text, "Saving") == 0) return "Gemmer";
   if (std::strcmp(text, "Saved") == 0) return "Gemt";
   if (std::strcmp(text, "This occurrence") == 0) return "Denne forekomst";
+  if (std::strcmp(text, "Profiles") == 0) return "Profiler";
+  if (std::strcmp(text, "Use default profiles") == 0) return "Brug standardprofiler";
   if (std::strcmp(text, "Editing unavailable") == 0) return "Redigering er ikke tilgængelig";
   if (std::strcmp(text, "Event changed") == 0) return "Begivenheden er ændret";
   if (std::strcmp(text, "Check event details") == 0) return "Kontrollér begivenhedens detaljer";
@@ -1070,6 +1074,8 @@ inline const char *espcontrol_i18n_de(const char *text) {
   if (std::strcmp(text, "Saving") == 0) return "Wird gespeichert";
   if (std::strcmp(text, "Saved") == 0) return "Gespeichert";
   if (std::strcmp(text, "This occurrence") == 0) return "Dieser Termin";
+  if (std::strcmp(text, "Profiles") == 0) return "Profile";
+  if (std::strcmp(text, "Use default profiles") == 0) return "Standardprofile verwenden";
   if (std::strcmp(text, "Editing unavailable") == 0) return "Bearbeitung nicht verfügbar";
   if (std::strcmp(text, "Event changed") == 0) return "Termin wurde geändert";
   if (std::strcmp(text, "Check event details") == 0) return "Termindetails prüfen";
@@ -1430,6 +1436,8 @@ inline const char *espcontrol_i18n_es(const char *text) {
   if (std::strcmp(text, "Saving") == 0) return "Guardando";
   if (std::strcmp(text, "Saved") == 0) return "Guardado";
   if (std::strcmp(text, "This occurrence") == 0) return "Esta ocurrencia";
+  if (std::strcmp(text, "Profiles") == 0) return "Perfiles";
+  if (std::strcmp(text, "Use default profiles") == 0) return "Usar perfiles predeterminados";
   if (std::strcmp(text, "Editing unavailable") == 0) return "Edición no disponible";
   if (std::strcmp(text, "Event changed") == 0) return "El evento ha cambiado";
   if (std::strcmp(text, "Check event details") == 0) return "Revisa los datos del evento";
@@ -1793,6 +1801,8 @@ inline const char *espcontrol_i18n_fi(const char *text) {
   if (std::strcmp(text, "Saving") == 0) return "Tallennetaan";
   if (std::strcmp(text, "Saved") == 0) return "Tallennettu";
   if (std::strcmp(text, "This occurrence") == 0) return "Tämä esiintymä";
+  if (std::strcmp(text, "Profiles") == 0) return "Profiilit";
+  if (std::strcmp(text, "Use default profiles") == 0) return "Käytä oletusprofiileja";
   if (std::strcmp(text, "Editing unavailable") == 0) return "Muokkaus ei ole käytettävissä";
   if (std::strcmp(text, "Event changed") == 0) return "Tapahtuma muuttui";
   if (std::strcmp(text, "Check event details") == 0) return "Tarkista tapahtuman tiedot";
@@ -2144,6 +2154,8 @@ inline const char *espcontrol_i18n_fr(const char *text) {
   if (std::strcmp(text, "Saving") == 0) return "Enregistrement";
   if (std::strcmp(text, "Saved") == 0) return "Enregistré";
   if (std::strcmp(text, "This occurrence") == 0) return "Cette occurrence";
+  if (std::strcmp(text, "Profiles") == 0) return "Profils";
+  if (std::strcmp(text, "Use default profiles") == 0) return "Utiliser les profils par défaut";
   if (std::strcmp(text, "Editing unavailable") == 0) return "Modification indisponible";
   if (std::strcmp(text, "Event changed") == 0) return "L’événement a changé";
   if (std::strcmp(text, "Check event details") == 0) return "Vérifiez les détails de l’événement";
@@ -2510,6 +2522,8 @@ inline const char *espcontrol_i18n_he(const char *text) {
   if (std::strcmp(text, "Saving") == 0) return "מתבצעת שמירה";
   if (std::strcmp(text, "Saved") == 0) return "נשמר";
   if (std::strcmp(text, "This occurrence") == 0) return "מופע זה";
+  if (std::strcmp(text, "Profiles") == 0) return "פרופילים";
+  if (std::strcmp(text, "Use default profiles") == 0) return "שימוש בפרופילים כברירת מחדל";
   if (std::strcmp(text, "Editing unavailable") == 0) return "העריכה אינה זמינה";
   if (std::strcmp(text, "Event changed") == 0) return "האירוע השתנה";
   if (std::strcmp(text, "Check event details") == 0) return "יש לבדוק את פרטי האירוע";
@@ -2873,6 +2887,8 @@ inline const char *espcontrol_i18n_hu(const char *text) {
   if (std::strcmp(text, "Saving") == 0) return "Mentés folyamatban";
   if (std::strcmp(text, "Saved") == 0) return "Mentve";
   if (std::strcmp(text, "This occurrence") == 0) return "Ez az előfordulás";
+  if (std::strcmp(text, "Profiles") == 0) return "Profilok";
+  if (std::strcmp(text, "Use default profiles") == 0) return "Alapértelmezett profilok használata";
   if (std::strcmp(text, "Editing unavailable") == 0) return "A szerkesztés nem érhető el";
   if (std::strcmp(text, "Event changed") == 0) return "Az esemény megváltozott";
   if (std::strcmp(text, "Check event details") == 0) return "Ellenőrizze az esemény adatait";
@@ -3228,6 +3244,8 @@ inline const char *espcontrol_i18n_it(const char *text) {
   if (std::strcmp(text, "Saving") == 0) return "Salvataggio in corso";
   if (std::strcmp(text, "Saved") == 0) return "Salvato";
   if (std::strcmp(text, "This occurrence") == 0) return "Questa occorrenza";
+  if (std::strcmp(text, "Profiles") == 0) return "Profili";
+  if (std::strcmp(text, "Use default profiles") == 0) return "Usa i profili predefiniti";
   if (std::strcmp(text, "Editing unavailable") == 0) return "Modifica non disponibile";
   if (std::strcmp(text, "Event changed") == 0) return "L’evento è cambiato";
   if (std::strcmp(text, "Check event details") == 0) return "Controlla i dettagli dell’evento";
@@ -3585,6 +3603,8 @@ inline const char *espcontrol_i18n_nb(const char *text) {
   if (std::strcmp(text, "Saving") == 0) return "Lagrer";
   if (std::strcmp(text, "Saved") == 0) return "Lagret";
   if (std::strcmp(text, "This occurrence") == 0) return "Denne forekomsten";
+  if (std::strcmp(text, "Profiles") == 0) return "Profiler";
+  if (std::strcmp(text, "Use default profiles") == 0) return "Bruk standardprofiler";
   if (std::strcmp(text, "Editing unavailable") == 0) return "Redigering er utilgjengelig";
   if (std::strcmp(text, "Event changed") == 0) return "Hendelsen ble endret";
   if (std::strcmp(text, "Check event details") == 0) return "Kontroller hendelsesdetaljene";
@@ -3938,6 +3958,8 @@ inline const char *espcontrol_i18n_nl(const char *text) {
   if (std::strcmp(text, "Saving") == 0) return "Bezig met opslaan";
   if (std::strcmp(text, "Saved") == 0) return "Opgeslagen";
   if (std::strcmp(text, "This occurrence") == 0) return "Dit exemplaar";
+  if (std::strcmp(text, "Profiles") == 0) return "Profielen";
+  if (std::strcmp(text, "Use default profiles") == 0) return "Standaardprofielen gebruiken";
   if (std::strcmp(text, "Editing unavailable") == 0) return "Bewerken niet beschikbaar";
   if (std::strcmp(text, "Event changed") == 0) return "De afspraak is gewijzigd";
   if (std::strcmp(text, "Check event details") == 0) return "Controleer de afspraakgegevens";
@@ -4296,6 +4318,8 @@ inline const char *espcontrol_i18n_pl(const char *text) {
   if (std::strcmp(text, "Saving") == 0) return "Zapisywanie";
   if (std::strcmp(text, "Saved") == 0) return "Zapisano";
   if (std::strcmp(text, "This occurrence") == 0) return "To wystąpienie";
+  if (std::strcmp(text, "Profiles") == 0) return "Profile";
+  if (std::strcmp(text, "Use default profiles") == 0) return "Użyj domyślnych profili";
   if (std::strcmp(text, "Editing unavailable") == 0) return "Edycja niedostępna";
   if (std::strcmp(text, "Event changed") == 0) return "Wydarzenie się zmieniło";
   if (std::strcmp(text, "Check event details") == 0) return "Sprawdź szczegóły wydarzenia";
@@ -4656,6 +4680,8 @@ inline const char *espcontrol_i18n_pt_br(const char *text) {
   if (std::strcmp(text, "Saving") == 0) return "Salvando";
   if (std::strcmp(text, "Saved") == 0) return "Salvo";
   if (std::strcmp(text, "This occurrence") == 0) return "Esta ocorrência";
+  if (std::strcmp(text, "Profiles") == 0) return "Perfis";
+  if (std::strcmp(text, "Use default profiles") == 0) return "Usar perfis padrão";
   if (std::strcmp(text, "Editing unavailable") == 0) return "Edição indisponível";
   if (std::strcmp(text, "Event changed") == 0) return "O evento foi alterado";
   if (std::strcmp(text, "Check event details") == 0) return "Confira os detalhes do evento";
@@ -5016,6 +5042,8 @@ inline const char *espcontrol_i18n_pt(const char *text) {
   if (std::strcmp(text, "Saving") == 0) return "A guardar";
   if (std::strcmp(text, "Saved") == 0) return "Guardado";
   if (std::strcmp(text, "This occurrence") == 0) return "Esta ocorrência";
+  if (std::strcmp(text, "Profiles") == 0) return "Perfis";
+  if (std::strcmp(text, "Use default profiles") == 0) return "Usar perfis predefinidos";
   if (std::strcmp(text, "Editing unavailable") == 0) return "Edição indisponível";
   if (std::strcmp(text, "Event changed") == 0) return "O evento foi alterado";
   if (std::strcmp(text, "Check event details") == 0) return "Verifique os detalhes do evento";
@@ -5377,6 +5405,8 @@ inline const char *espcontrol_i18n_ro(const char *text) {
   if (std::strcmp(text, "Saving") == 0) return "Se salvează";
   if (std::strcmp(text, "Saved") == 0) return "Salvat";
   if (std::strcmp(text, "This occurrence") == 0) return "Această apariție";
+  if (std::strcmp(text, "Profiles") == 0) return "Profiluri";
+  if (std::strcmp(text, "Use default profiles") == 0) return "Folosește profilurile implicite";
   if (std::strcmp(text, "Editing unavailable") == 0) return "Editarea nu este disponibilă";
   if (std::strcmp(text, "Event changed") == 0) return "Evenimentul s-a schimbat";
   if (std::strcmp(text, "Check event details") == 0) return "Verifică detaliile evenimentului";
@@ -5742,6 +5772,8 @@ inline const char *espcontrol_i18n_ru(const char *text) {
   if (std::strcmp(text, "Saving") == 0) return "Сохранение";
   if (std::strcmp(text, "Saved") == 0) return "Сохранено";
   if (std::strcmp(text, "This occurrence") == 0) return "Этот экземпляр";
+  if (std::strcmp(text, "Profiles") == 0) return "Профили";
+  if (std::strcmp(text, "Use default profiles") == 0) return "Использовать профили по умолчанию";
   if (std::strcmp(text, "Editing unavailable") == 0) return "Редактирование недоступно";
   if (std::strcmp(text, "Event changed") == 0) return "Событие изменилось";
   if (std::strcmp(text, "Check event details") == 0) return "Проверьте сведения о событии";
@@ -6102,6 +6134,8 @@ inline const char *espcontrol_i18n_sk(const char *text) {
   if (std::strcmp(text, "Saving") == 0) return "Ukladá sa";
   if (std::strcmp(text, "Saved") == 0) return "Uložené";
   if (std::strcmp(text, "This occurrence") == 0) return "Tento výskyt";
+  if (std::strcmp(text, "Profiles") == 0) return "Profily";
+  if (std::strcmp(text, "Use default profiles") == 0) return "Použiť predvolené profily";
   if (std::strcmp(text, "Editing unavailable") == 0) return "Úpravy nie sú dostupné";
   if (std::strcmp(text, "Event changed") == 0) return "Udalosť sa zmenila";
   if (std::strcmp(text, "Check event details") == 0) return "Skontrolujte podrobnosti udalosti";
@@ -6460,6 +6494,8 @@ inline const char *espcontrol_i18n_sl(const char *text) {
   if (std::strcmp(text, "Saving") == 0) return "Shranjevanje";
   if (std::strcmp(text, "Saved") == 0) return "Shranjeno";
   if (std::strcmp(text, "This occurrence") == 0) return "Ta pojavitev";
+  if (std::strcmp(text, "Profiles") == 0) return "Profili";
+  if (std::strcmp(text, "Use default profiles") == 0) return "Uporabi privzete profile";
   if (std::strcmp(text, "Editing unavailable") == 0) return "Urejanje ni na voljo";
   if (std::strcmp(text, "Event changed") == 0) return "Dogodek se je spremenil";
   if (std::strcmp(text, "Check event details") == 0) return "Preverite podrobnosti dogodka";
@@ -6816,6 +6852,8 @@ inline const char *espcontrol_i18n_sv(const char *text) {
   if (std::strcmp(text, "Saving") == 0) return "Sparar";
   if (std::strcmp(text, "Saved") == 0) return "Sparat";
   if (std::strcmp(text, "This occurrence") == 0) return "Den här förekomsten";
+  if (std::strcmp(text, "Profiles") == 0) return "Profiler";
+  if (std::strcmp(text, "Use default profiles") == 0) return "Använd standardprofiler";
   if (std::strcmp(text, "Editing unavailable") == 0) return "Redigering är inte tillgänglig";
   if (std::strcmp(text, "Event changed") == 0) return "Händelsen har ändrats";
   if (std::strcmp(text, "Check event details") == 0) return "Kontrollera händelsens uppgifter";
@@ -7180,6 +7218,8 @@ inline const char *espcontrol_i18n_tr(const char *text) {
   if (std::strcmp(text, "Saving") == 0) return "Kaydediliyor";
   if (std::strcmp(text, "Saved") == 0) return "Kaydedildi";
   if (std::strcmp(text, "This occurrence") == 0) return "Bu tekrar";
+  if (std::strcmp(text, "Profiles") == 0) return "Profiller";
+  if (std::strcmp(text, "Use default profiles") == 0) return "Varsayılan profilleri kullan";
   if (std::strcmp(text, "Editing unavailable") == 0) return "Düzenleme kullanılamıyor";
   if (std::strcmp(text, "Event changed") == 0) return "Etkinlik değişti";
   if (std::strcmp(text, "Check event details") == 0) return "Etkinlik ayrıntılarını kontrol edin";
@@ -7546,6 +7586,8 @@ inline const char *espcontrol_i18n_uk(const char *text) {
   if (std::strcmp(text, "Saving") == 0) return "Збереження";
   if (std::strcmp(text, "Saved") == 0) return "Збережено";
   if (std::strcmp(text, "This occurrence") == 0) return "Цей екземпляр";
+  if (std::strcmp(text, "Profiles") == 0) return "Профілі";
+  if (std::strcmp(text, "Use default profiles") == 0) return "Використовувати типові профілі";
   if (std::strcmp(text, "Editing unavailable") == 0) return "Редагування недоступне";
   if (std::strcmp(text, "Event changed") == 0) return "Подія змінилася";
   if (std::strcmp(text, "Check event details") == 0) return "Перевірте дані події";
@@ -7921,6 +7963,8 @@ inline const char *espcontrol_i18n_key_en(const char *key) {
   if (std::strcmp(key, "calendar_editor_saving") == 0) return "Saving";
   if (std::strcmp(key, "calendar_editor_saved") == 0) return "Saved";
   if (std::strcmp(key, "calendar_editor_occurrence") == 0) return "This occurrence";
+  if (std::strcmp(key, "calendar_editor_profiles") == 0) return "Profiles";
+  if (std::strcmp(key, "calendar_editor_default_profiles") == 0) return "Use default profiles";
   if (std::strcmp(key, "calendar_editor_unavailable") == 0) return "Editing unavailable";
   if (std::strcmp(key, "calendar_editor_changed") == 0) return "Event changed";
   if (std::strcmp(key, "calendar_editor_check_details") == 0) return "Check event details";
@@ -8289,6 +8333,8 @@ inline const char *espcontrol_i18n_key_cs(const char *key) {
   if (std::strcmp(key, "calendar_editor_saving") == 0) return "Ukládání";
   if (std::strcmp(key, "calendar_editor_saved") == 0) return "Uloženo";
   if (std::strcmp(key, "calendar_editor_occurrence") == 0) return "Tento výskyt";
+  if (std::strcmp(key, "calendar_editor_profiles") == 0) return "Profily";
+  if (std::strcmp(key, "calendar_editor_default_profiles") == 0) return "Použít výchozí profily";
   if (std::strcmp(key, "calendar_editor_unavailable") == 0) return "Úpravy nejsou dostupné";
   if (std::strcmp(key, "calendar_editor_changed") == 0) return "Událost se změnila";
   if (std::strcmp(key, "calendar_editor_check_details") == 0) return "Zkontrolujte údaje události";
@@ -8648,6 +8694,8 @@ inline const char *espcontrol_i18n_key_da(const char *key) {
   if (std::strcmp(key, "calendar_editor_saving") == 0) return "Gemmer";
   if (std::strcmp(key, "calendar_editor_saved") == 0) return "Gemt";
   if (std::strcmp(key, "calendar_editor_occurrence") == 0) return "Denne forekomst";
+  if (std::strcmp(key, "calendar_editor_profiles") == 0) return "Profiler";
+  if (std::strcmp(key, "calendar_editor_default_profiles") == 0) return "Brug standardprofiler";
   if (std::strcmp(key, "calendar_editor_unavailable") == 0) return "Redigering er ikke tilgængelig";
   if (std::strcmp(key, "calendar_editor_changed") == 0) return "Begivenheden er ændret";
   if (std::strcmp(key, "calendar_editor_check_details") == 0) return "Kontrollér begivenhedens detaljer";
@@ -9003,6 +9051,8 @@ inline const char *espcontrol_i18n_key_de(const char *key) {
   if (std::strcmp(key, "calendar_editor_saving") == 0) return "Wird gespeichert";
   if (std::strcmp(key, "calendar_editor_saved") == 0) return "Gespeichert";
   if (std::strcmp(key, "calendar_editor_occurrence") == 0) return "Dieser Termin";
+  if (std::strcmp(key, "calendar_editor_profiles") == 0) return "Profile";
+  if (std::strcmp(key, "calendar_editor_default_profiles") == 0) return "Standardprofile verwenden";
   if (std::strcmp(key, "calendar_editor_unavailable") == 0) return "Bearbeitung nicht verfügbar";
   if (std::strcmp(key, "calendar_editor_changed") == 0) return "Termin wurde geändert";
   if (std::strcmp(key, "calendar_editor_check_details") == 0) return "Termindetails prüfen";
@@ -9370,6 +9420,8 @@ inline const char *espcontrol_i18n_key_es(const char *key) {
   if (std::strcmp(key, "calendar_editor_saving") == 0) return "Guardando";
   if (std::strcmp(key, "calendar_editor_saved") == 0) return "Guardado";
   if (std::strcmp(key, "calendar_editor_occurrence") == 0) return "Esta ocurrencia";
+  if (std::strcmp(key, "calendar_editor_profiles") == 0) return "Perfiles";
+  if (std::strcmp(key, "calendar_editor_default_profiles") == 0) return "Usar perfiles predeterminados";
   if (std::strcmp(key, "calendar_editor_unavailable") == 0) return "Edición no disponible";
   if (std::strcmp(key, "calendar_editor_changed") == 0) return "El evento ha cambiado";
   if (std::strcmp(key, "calendar_editor_check_details") == 0) return "Revisa los datos del evento";
@@ -9741,6 +9793,8 @@ inline const char *espcontrol_i18n_key_fi(const char *key) {
   if (std::strcmp(key, "calendar_editor_saving") == 0) return "Tallennetaan";
   if (std::strcmp(key, "calendar_editor_saved") == 0) return "Tallennettu";
   if (std::strcmp(key, "calendar_editor_occurrence") == 0) return "Tämä esiintymä";
+  if (std::strcmp(key, "calendar_editor_profiles") == 0) return "Profiilit";
+  if (std::strcmp(key, "calendar_editor_default_profiles") == 0) return "Käytä oletusprofiileja";
   if (std::strcmp(key, "calendar_editor_unavailable") == 0) return "Muokkaus ei ole käytettävissä";
   if (std::strcmp(key, "calendar_editor_changed") == 0) return "Tapahtuma muuttui";
   if (std::strcmp(key, "calendar_editor_check_details") == 0) return "Tarkista tapahtuman tiedot";
@@ -10099,6 +10153,8 @@ inline const char *espcontrol_i18n_key_fr(const char *key) {
   if (std::strcmp(key, "calendar_editor_saving") == 0) return "Enregistrement";
   if (std::strcmp(key, "calendar_editor_saved") == 0) return "Enregistré";
   if (std::strcmp(key, "calendar_editor_occurrence") == 0) return "Cette occurrence";
+  if (std::strcmp(key, "calendar_editor_profiles") == 0) return "Profils";
+  if (std::strcmp(key, "calendar_editor_default_profiles") == 0) return "Utiliser les profils par défaut";
   if (std::strcmp(key, "calendar_editor_unavailable") == 0) return "Modification indisponible";
   if (std::strcmp(key, "calendar_editor_changed") == 0) return "L’événement a changé";
   if (std::strcmp(key, "calendar_editor_check_details") == 0) return "Vérifiez les détails de l’événement";
@@ -10473,6 +10529,8 @@ inline const char *espcontrol_i18n_key_he(const char *key) {
   if (std::strcmp(key, "calendar_editor_saving") == 0) return "מתבצעת שמירה";
   if (std::strcmp(key, "calendar_editor_saved") == 0) return "נשמר";
   if (std::strcmp(key, "calendar_editor_occurrence") == 0) return "מופע זה";
+  if (std::strcmp(key, "calendar_editor_profiles") == 0) return "פרופילים";
+  if (std::strcmp(key, "calendar_editor_default_profiles") == 0) return "שימוש בפרופילים כברירת מחדל";
   if (std::strcmp(key, "calendar_editor_unavailable") == 0) return "העריכה אינה זמינה";
   if (std::strcmp(key, "calendar_editor_changed") == 0) return "האירוע השתנה";
   if (std::strcmp(key, "calendar_editor_check_details") == 0) return "יש לבדוק את פרטי האירוע";
@@ -10844,6 +10902,8 @@ inline const char *espcontrol_i18n_key_hu(const char *key) {
   if (std::strcmp(key, "calendar_editor_saving") == 0) return "Mentés folyamatban";
   if (std::strcmp(key, "calendar_editor_saved") == 0) return "Mentve";
   if (std::strcmp(key, "calendar_editor_occurrence") == 0) return "Ez az előfordulás";
+  if (std::strcmp(key, "calendar_editor_profiles") == 0) return "Profilok";
+  if (std::strcmp(key, "calendar_editor_default_profiles") == 0) return "Alapértelmezett profilok használata";
   if (std::strcmp(key, "calendar_editor_unavailable") == 0) return "A szerkesztés nem érhető el";
   if (std::strcmp(key, "calendar_editor_changed") == 0) return "Az esemény megváltozott";
   if (std::strcmp(key, "calendar_editor_check_details") == 0) return "Ellenőrizze az esemény adatait";
@@ -11206,6 +11266,8 @@ inline const char *espcontrol_i18n_key_it(const char *key) {
   if (std::strcmp(key, "calendar_editor_saving") == 0) return "Salvataggio in corso";
   if (std::strcmp(key, "calendar_editor_saved") == 0) return "Salvato";
   if (std::strcmp(key, "calendar_editor_occurrence") == 0) return "Questa occorrenza";
+  if (std::strcmp(key, "calendar_editor_profiles") == 0) return "Profili";
+  if (std::strcmp(key, "calendar_editor_default_profiles") == 0) return "Usa i profili predefiniti";
   if (std::strcmp(key, "calendar_editor_unavailable") == 0) return "Modifica non disponibile";
   if (std::strcmp(key, "calendar_editor_changed") == 0) return "L’evento è cambiato";
   if (std::strcmp(key, "calendar_editor_check_details") == 0) return "Controlla i dettagli dell’evento";
@@ -11570,6 +11632,8 @@ inline const char *espcontrol_i18n_key_nb(const char *key) {
   if (std::strcmp(key, "calendar_editor_saving") == 0) return "Lagrer";
   if (std::strcmp(key, "calendar_editor_saved") == 0) return "Lagret";
   if (std::strcmp(key, "calendar_editor_occurrence") == 0) return "Denne forekomsten";
+  if (std::strcmp(key, "calendar_editor_profiles") == 0) return "Profiler";
+  if (std::strcmp(key, "calendar_editor_default_profiles") == 0) return "Bruk standardprofiler";
   if (std::strcmp(key, "calendar_editor_unavailable") == 0) return "Redigering er utilgjengelig";
   if (std::strcmp(key, "calendar_editor_changed") == 0) return "Hendelsen ble endret";
   if (std::strcmp(key, "calendar_editor_check_details") == 0) return "Kontroller hendelsesdetaljene";
@@ -11927,6 +11991,8 @@ inline const char *espcontrol_i18n_key_nl(const char *key) {
   if (std::strcmp(key, "calendar_editor_saving") == 0) return "Bezig met opslaan";
   if (std::strcmp(key, "calendar_editor_saved") == 0) return "Opgeslagen";
   if (std::strcmp(key, "calendar_editor_occurrence") == 0) return "Dit exemplaar";
+  if (std::strcmp(key, "calendar_editor_profiles") == 0) return "Profielen";
+  if (std::strcmp(key, "calendar_editor_default_profiles") == 0) return "Standaardprofielen gebruiken";
   if (std::strcmp(key, "calendar_editor_unavailable") == 0) return "Bewerken niet beschikbaar";
   if (std::strcmp(key, "calendar_editor_changed") == 0) return "De afspraak is gewijzigd";
   if (std::strcmp(key, "calendar_editor_check_details") == 0) return "Controleer de afspraakgegevens";
@@ -12293,6 +12359,8 @@ inline const char *espcontrol_i18n_key_pl(const char *key) {
   if (std::strcmp(key, "calendar_editor_saving") == 0) return "Zapisywanie";
   if (std::strcmp(key, "calendar_editor_saved") == 0) return "Zapisano";
   if (std::strcmp(key, "calendar_editor_occurrence") == 0) return "To wystąpienie";
+  if (std::strcmp(key, "calendar_editor_profiles") == 0) return "Profile";
+  if (std::strcmp(key, "calendar_editor_default_profiles") == 0) return "Użyj domyślnych profili";
   if (std::strcmp(key, "calendar_editor_unavailable") == 0) return "Edycja niedostępna";
   if (std::strcmp(key, "calendar_editor_changed") == 0) return "Wydarzenie się zmieniło";
   if (std::strcmp(key, "calendar_editor_check_details") == 0) return "Sprawdź szczegóły wydarzenia";
@@ -12660,6 +12728,8 @@ inline const char *espcontrol_i18n_key_pt_br(const char *key) {
   if (std::strcmp(key, "calendar_editor_saving") == 0) return "Salvando";
   if (std::strcmp(key, "calendar_editor_saved") == 0) return "Salvo";
   if (std::strcmp(key, "calendar_editor_occurrence") == 0) return "Esta ocorrência";
+  if (std::strcmp(key, "calendar_editor_profiles") == 0) return "Perfis";
+  if (std::strcmp(key, "calendar_editor_default_profiles") == 0) return "Usar perfis padrão";
   if (std::strcmp(key, "calendar_editor_unavailable") == 0) return "Edição indisponível";
   if (std::strcmp(key, "calendar_editor_changed") == 0) return "O evento foi alterado";
   if (std::strcmp(key, "calendar_editor_check_details") == 0) return "Confira os detalhes do evento";
@@ -13027,6 +13097,8 @@ inline const char *espcontrol_i18n_key_pt(const char *key) {
   if (std::strcmp(key, "calendar_editor_saving") == 0) return "A guardar";
   if (std::strcmp(key, "calendar_editor_saved") == 0) return "Guardado";
   if (std::strcmp(key, "calendar_editor_occurrence") == 0) return "Esta ocorrência";
+  if (std::strcmp(key, "calendar_editor_profiles") == 0) return "Perfis";
+  if (std::strcmp(key, "calendar_editor_default_profiles") == 0) return "Usar perfis predefinidos";
   if (std::strcmp(key, "calendar_editor_unavailable") == 0) return "Edição indisponível";
   if (std::strcmp(key, "calendar_editor_changed") == 0) return "O evento foi alterado";
   if (std::strcmp(key, "calendar_editor_check_details") == 0) return "Verifique os detalhes do evento";
@@ -13396,6 +13468,8 @@ inline const char *espcontrol_i18n_key_ro(const char *key) {
   if (std::strcmp(key, "calendar_editor_saving") == 0) return "Se salvează";
   if (std::strcmp(key, "calendar_editor_saved") == 0) return "Salvat";
   if (std::strcmp(key, "calendar_editor_occurrence") == 0) return "Această apariție";
+  if (std::strcmp(key, "calendar_editor_profiles") == 0) return "Profiluri";
+  if (std::strcmp(key, "calendar_editor_default_profiles") == 0) return "Folosește profilurile implicite";
   if (std::strcmp(key, "calendar_editor_unavailable") == 0) return "Editarea nu este disponibilă";
   if (std::strcmp(key, "calendar_editor_changed") == 0) return "Evenimentul s-a schimbat";
   if (std::strcmp(key, "calendar_editor_check_details") == 0) return "Verifică detaliile evenimentului";
@@ -13769,6 +13843,8 @@ inline const char *espcontrol_i18n_key_ru(const char *key) {
   if (std::strcmp(key, "calendar_editor_saving") == 0) return "Сохранение";
   if (std::strcmp(key, "calendar_editor_saved") == 0) return "Сохранено";
   if (std::strcmp(key, "calendar_editor_occurrence") == 0) return "Этот экземпляр";
+  if (std::strcmp(key, "calendar_editor_profiles") == 0) return "Профили";
+  if (std::strcmp(key, "calendar_editor_default_profiles") == 0) return "Использовать профили по умолчанию";
   if (std::strcmp(key, "calendar_editor_unavailable") == 0) return "Редактирование недоступно";
   if (std::strcmp(key, "calendar_editor_changed") == 0) return "Событие изменилось";
   if (std::strcmp(key, "calendar_editor_check_details") == 0) return "Проверьте сведения о событии";
@@ -14137,6 +14213,8 @@ inline const char *espcontrol_i18n_key_sk(const char *key) {
   if (std::strcmp(key, "calendar_editor_saving") == 0) return "Ukladá sa";
   if (std::strcmp(key, "calendar_editor_saved") == 0) return "Uložené";
   if (std::strcmp(key, "calendar_editor_occurrence") == 0) return "Tento výskyt";
+  if (std::strcmp(key, "calendar_editor_profiles") == 0) return "Profily";
+  if (std::strcmp(key, "calendar_editor_default_profiles") == 0) return "Použiť predvolené profily";
   if (std::strcmp(key, "calendar_editor_unavailable") == 0) return "Úpravy nie sú dostupné";
   if (std::strcmp(key, "calendar_editor_changed") == 0) return "Udalosť sa zmenila";
   if (std::strcmp(key, "calendar_editor_check_details") == 0) return "Skontrolujte podrobnosti udalosti";
@@ -14503,6 +14581,8 @@ inline const char *espcontrol_i18n_key_sl(const char *key) {
   if (std::strcmp(key, "calendar_editor_saving") == 0) return "Shranjevanje";
   if (std::strcmp(key, "calendar_editor_saved") == 0) return "Shranjeno";
   if (std::strcmp(key, "calendar_editor_occurrence") == 0) return "Ta pojavitev";
+  if (std::strcmp(key, "calendar_editor_profiles") == 0) return "Profili";
+  if (std::strcmp(key, "calendar_editor_default_profiles") == 0) return "Uporabi privzete profile";
   if (std::strcmp(key, "calendar_editor_unavailable") == 0) return "Urejanje ni na voljo";
   if (std::strcmp(key, "calendar_editor_changed") == 0) return "Dogodek se je spremenil";
   if (std::strcmp(key, "calendar_editor_check_details") == 0) return "Preverite podrobnosti dogodka";
@@ -14865,6 +14945,8 @@ inline const char *espcontrol_i18n_key_sv(const char *key) {
   if (std::strcmp(key, "calendar_editor_saving") == 0) return "Sparar";
   if (std::strcmp(key, "calendar_editor_saved") == 0) return "Sparat";
   if (std::strcmp(key, "calendar_editor_occurrence") == 0) return "Den här förekomsten";
+  if (std::strcmp(key, "calendar_editor_profiles") == 0) return "Profiler";
+  if (std::strcmp(key, "calendar_editor_default_profiles") == 0) return "Använd standardprofiler";
   if (std::strcmp(key, "calendar_editor_unavailable") == 0) return "Redigering är inte tillgänglig";
   if (std::strcmp(key, "calendar_editor_changed") == 0) return "Händelsen har ändrats";
   if (std::strcmp(key, "calendar_editor_check_details") == 0) return "Kontrollera händelsens uppgifter";
@@ -15237,6 +15319,8 @@ inline const char *espcontrol_i18n_key_tr(const char *key) {
   if (std::strcmp(key, "calendar_editor_saving") == 0) return "Kaydediliyor";
   if (std::strcmp(key, "calendar_editor_saved") == 0) return "Kaydedildi";
   if (std::strcmp(key, "calendar_editor_occurrence") == 0) return "Bu tekrar";
+  if (std::strcmp(key, "calendar_editor_profiles") == 0) return "Profiller";
+  if (std::strcmp(key, "calendar_editor_default_profiles") == 0) return "Varsayılan profilleri kullan";
   if (std::strcmp(key, "calendar_editor_unavailable") == 0) return "Düzenleme kullanılamıyor";
   if (std::strcmp(key, "calendar_editor_changed") == 0) return "Etkinlik değişti";
   if (std::strcmp(key, "calendar_editor_check_details") == 0) return "Etkinlik ayrıntılarını kontrol edin";
@@ -15611,6 +15695,8 @@ inline const char *espcontrol_i18n_key_uk(const char *key) {
   if (std::strcmp(key, "calendar_editor_saving") == 0) return "Збереження";
   if (std::strcmp(key, "calendar_editor_saved") == 0) return "Збережено";
   if (std::strcmp(key, "calendar_editor_occurrence") == 0) return "Цей екземпляр";
+  if (std::strcmp(key, "calendar_editor_profiles") == 0) return "Профілі";
+  if (std::strcmp(key, "calendar_editor_default_profiles") == 0) return "Використовувати типові профілі";
   if (std::strcmp(key, "calendar_editor_unavailable") == 0) return "Редагування недоступне";
   if (std::strcmp(key, "calendar_editor_changed") == 0) return "Подія змінилася";
   if (std::strcmp(key, "calendar_editor_check_details") == 0) return "Перевірте дані події";

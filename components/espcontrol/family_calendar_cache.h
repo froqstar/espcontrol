@@ -120,6 +120,7 @@ class EventRangeCache {
             std::strcmp(candidate.title(cached), title) != 0) continue;
         cached.slices |= membership;
         cached.tentative = event.tentative;
+        cached.profiles = event.profiles;
         break;
       }
       if (match == candidate.count()) {

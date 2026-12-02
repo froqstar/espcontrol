@@ -60,4 +60,8 @@ espcontrol_calendar:
 
 In the configurator, open **Family profiles** and turn on **Allow editing on this panel** for each Local Calendar you want this card to edit. On the panel, tap **+ Event** to create an event. Choose the calendar, enter a title and set the dates using `YYYY-MM-DD`. For an all-day event, the end date is the last day you want included. For a timed event, enter the start and end as 24-hour times, such as `14:30`. Location, notes and repeat are optional.
 
+With version 0.2.0 or later of the EspControl Calendar integration, you can change who an individual event belongs to. In **Add event** or **Edit event**, turn off **Use default profiles** and select the people you want. Leave every name clear to show it under **Unassigned**. Turn **Use default profiles** back on to inherit the calendar’s profiles, or the series’ profiles for an individual occurrence. A profile selection made when creating a repeating event applies to the whole series.
+
+Home Assistant stores these overrides separately from the event details. To see the same assignments on another panel, configure the same profile names and enable **Allow editing on this panel** for that Local Calendar there too.
+
 Open an eligible event for **Edit** or **Delete**. For a repeating event, the action applies to the selected occurrence. If the panel shows **Check calendar to confirm** after saving, check whether the change is present before trying again. Google Calendar, CalDAV and subscribed calendars can be read through Home Assistant. Make changes to those calendars in Home Assistant or the calendar provider's app.

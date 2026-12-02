@@ -2,7 +2,8 @@
 """Exercise the optional calendar action against Home Assistant Local Calendar."""
 
 import asyncio
-from datetime import datetime
+from datetime import datetime, timedelta
+from importlib import import_module
 import json
 from pathlib import Path
 import shutil
@@ -10,11 +11,12 @@ from tempfile import TemporaryDirectory
 from types import MappingProxyType
 
 from homeassistant import bootstrap, loader
-from homeassistant.components.calendar import DATA_COMPONENT
+from homeassistant.components.calendar import DATA_COMPONENT, CalendarEvent
 from homeassistant.components.esphome.manager import ESPHomeManager
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry
 
 
 DOMAIN = "espcontrol_calendar"
@@ -65,6 +67,7 @@ async def check(directory: Path) -> None:
         }
         assert await action("capabilities") == {
             "protocol": 1, "status": "ok", "create": True, "update": True, "delete": True,
+            "profile_overrides": True,
         }
         assert (await action("capabilities", OTHER))["status"] == "read_only"
         assert (await action("create", OTHER, request_id="1" * 32, fields=json.dumps(fields)))["status"] == "read_only"
@@ -142,8 +145,67 @@ async def check(directory: Path) -> None:
         assert json.loads(response["response_data"]) == {"response": {"protocol": 1, "status": "saved"}}
         starts = [event.start.isoformat() for event in await events() if event.summary == timed["title"]]
         assert starts == ["2026-12-08T08:30:00+00:00", "2026-12-09T08:30:00+00:00"]
+
+        # The bridge attaches a series override to the UID supplied at creation.
+        swimming = {**timed, "title": "Autumn swim", "profiles": ["Alex", "Sam"]}
+        assert (await action("create", request_id="9" * 32, fields=json.dumps(swimming)))["status"] == "saved"
+        event_range = {"start": "2026-12-08T00:00:00Z", "end": "2026-12-10T00:00:00Z",
+                       "profile_names": json.dumps(["Sam", "Guest", "alex"])}
+        projected = (await action("events", **event_range))["events"]
+        assert projected.startswith("FC2C\n")
+        assert projected.count("|-05|Autumn swim\n") == 2, projected
+        assert projected.count("|---|Morning practice\n") == 2
+        before = (await action("events", offset=0, **event_range))["events"]
+        assert before.startswith("FCP1 ") and before[22:] == projected
+        assert (await action("events", OTHER, **event_range))["status"] == "read_only"
+        assert (await action("events", **{**event_range, "end": "2027-01-01T00:00:00Z"}))["status"] == "invalid"
+
+        second = {"title": swimming["title"], "start": "2026-12-09T08:30:00Z", "end": "2026-12-09T09:00:00Z"}
+        old = await action("detail", **second)
+        details = await action("detail", **second)
+        assert details["event"]["profile_mask"] == "--"
+        assert (await action("update", ticket=details["ticket"], request_id="a" * 32,
+                             fields=json.dumps({**second, "profiles": []})))["status"] == "saved"
+        assert (await action("update", ticket=old["ticket"], request_id="b" * 32,
+                             fields=json.dumps(second)))["status"] == "conflict"
+        edited = (await action("events", offset=0, **event_range))["events"]
+        assert edited[:22] != before[:22]
+        assert edited.count("|-05|Autumn swim\n") == 1 and edited.count("|-00|Autumn swim\n") == 1
+        details = await action("detail", **second)
+        assert details["event"]["profile_mask"] == "00"
+        assert (await action("update", ticket=details["ticket"], request_id="c" * 32,
+                             fields=json.dumps({**second, "profiles": None})))["status"] == "saved"
+        assert (await action("events", offset=0, **event_range))["events"] == before
+        assert (await action("create", request_id="d" * 32, fields=json.dumps({
+            **fields, "profiles": ["Alex", "alex"],
+        })))["status"] == "invalid"
+        registry = entity_registry.async_get(hass).async_get(SOURCE)
+        profiles_module = import_module(f"custom_components.{DOMAIN}.profiles")
+        loaded = profiles_module.ProfileOverrides(hass)
+        await loaded.load()
+        restored = [loaded.get(registry.id, event)[1] for event in await events() if event.summary == swimming["title"]]
+        assert restored == [["Alex", "Sam"], ["Alex", "Sam"]], restored
+
+        bridge = import_module(f"custom_components.{DOMAIN}")
+        start = datetime.fromisoformat(event_range["start"])
+        dense = [CalendarEvent(start + timedelta(minutes=index), start + timedelta(minutes=index + 1),
+                               f"Event {index:02d} " + "📅" * 23) for index in range(70)]
+        offset = 0
+        first_revision = None
+        while offset < len(dense):
+            page = bridge.project_events(dense, loaded, registry.id, ["Alex"], offset)
+            assert len(json.dumps({"response": {"protocol": 1, "status": "ok", "events": page}})) <= 3500
+            lines = page.splitlines()
+            if first_revision is None:
+                first_revision = lines[0]
+            assert lines[0] == first_revision and lines[-1] == "."
+            assert 0 < len(lines[2:-1]) <= 32
+            assert f"Event {offset:02d}" in lines[2]
+            offset += len(lines[2:-1])
+            assert lines[1] == ("FC2P" if offset < len(dense) else "FC2C")
         print("Local Calendar action passed source permission, bounded detail, deduplication, saved and conflicting writes, "
-              "ambiguous selection, recurring occurrence edit/delete, missing acknowledgements, and the ESPHome response envelope.")
+              "ambiguous selection, recurring occurrence edit/delete, missing acknowledgements, the ESPHome response "
+              "envelope, and persisted per-event profile overrides.")
     finally:
         await hass.async_stop(force=True)
 

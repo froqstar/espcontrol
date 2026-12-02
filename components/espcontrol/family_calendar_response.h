@@ -2,6 +2,7 @@
 
 #include <string_view>
 
+#include "config_field_decode.h"
 #include "family_calendar_events.h"
 
 namespace espcontrol::family_calendar {
@@ -49,9 +50,11 @@ enum class Coverage { COMPLETE, PARTIAL, MALFORMED };
 template<typename Snapshot>
 Coverage decode_response(std::string_view payload, uint8_t source, uint8_t profiles, Snapshot &scratch) {
   if (payload.size() < 6 || payload.size() > MAX_RESPONSE_BYTES || payload.back() != '.' ||
-      (payload.substr(0, 5) != "FC1C\n" && payload.substr(0, 5) != "FC1P\n")) {
+      payload.substr(0, 2) != "FC" || (payload[2] != '1' && payload[2] != '2') ||
+      (payload[3] != 'C' && payload[3] != 'P') || payload[4] != '\n') {
     return Coverage::MALFORMED;
   }
+  const size_t status_size = payload[2] == '2' ? 3 : 1;
   bool partial = payload[3] == 'P';
   payload.remove_prefix(5);
   payload.remove_suffix(1);
@@ -63,7 +66,9 @@ Coverage decode_response(std::string_view payload, uint8_t source, uint8_t profi
     const auto first = line.find('|');
     if (first == std::string_view::npos) return Coverage::MALFORMED;
     const auto second = line.find('|', first + 1);
-    if (second == std::string_view::npos || line.size() - second < 3 || line[second + 2] != '|') {
+    if (second == std::string_view::npos) return Coverage::MALFORMED;
+    const auto title = second + status_size + 2;
+    if (line.size() < title || line[title - 1] != '|') {
       return Coverage::MALFORMED;
     }
     Event event;
@@ -75,7 +80,12 @@ Coverage decode_response(std::string_view payload, uint8_t source, uint8_t profi
       return Coverage::MALFORMED;
     }
     event.tentative = status == 'T';
-    const auto appended = scratch.append(event, line.substr(second + 3));
+    if (status_size == 3 && line.substr(second + 2, 2) != "--") {
+      const int high = hex_digit(line[second + 2]), low = hex_digit(line[second + 3]);
+      if (high < 0 || low < 0) return Coverage::MALFORMED;
+      event.profiles = static_cast<uint8_t>((high << 4) | low);
+    }
+    const auto appended = scratch.append(event, line.substr(title));
     if (appended == AppendResult::INVALID) return Coverage::MALFORMED;
     if (appended == AppendResult::NO_SPACE) partial = true;
   }

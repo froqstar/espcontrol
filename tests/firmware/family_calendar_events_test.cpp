@@ -112,6 +112,16 @@ static void bounded_rows() {
 }
 
 static void response_coverage() {
+  {
+    EventSnapshot<3, 80> profiled;
+    assert(decode_response("FC2C\n2026-12-02|2026-12-03|---|Default\n"
+                           "2026-12-03|2026-12-04|-00|Unassigned\n"
+                           "2026-12-04|2026-12-05|T82|Override\n.", 2, 0x0c, profiled) == Coverage::COMPLETE);
+    assert(profiled.count() == 3 && profiled.event(0).profiles == 0x0c && profiled.event(0).source == 2);
+    assert(profiled.event(1).profiles == 0 && profiled.event(2).profiles == 0x82 && profiled.event(2).tentative);
+    profiled.clear();
+    assert(decode_response("FC2C\n2026-12-02|2026-12-03|-z2|Invalid\n.", 0, 0, profiled) == Coverage::MALFORMED);
+  }
   EventSnapshot<2, 80> scratch;
   assert(decode_response("FC1C\n.", 0, 0, scratch) == Coverage::COMPLETE);
   assert(scratch.count() == 0);

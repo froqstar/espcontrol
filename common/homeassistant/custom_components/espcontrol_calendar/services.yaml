@@ -1,6 +1,6 @@
 panel:
   name: Family Calendar panel action
-  description: Read edit capabilities, resolve an event, or write to an opted-in Local Calendar.
+  description: Read event summaries and edit capabilities, resolve an event, or write to an opted-in Local Calendar.
   fields:
     command:
       name: Command
@@ -9,6 +9,7 @@ panel:
         select:
           options:
             - capabilities
+            - events
             - detail
             - create
             - update
@@ -46,3 +47,13 @@ panel:
       selector:
         text:
           multiline: true
+    profile_names:
+      name: Panel profile names as JSON
+      selector:
+        text:
+    offset:
+      name: Event page offset
+      selector:
+        number:
+          min: 0
+          max: 1024
