@@ -18,15 +18,15 @@ For a card at least two columns wide, turn on **Show next event on wide cards** 
 
 ## Organise calendars by profile
 
-In the configurator, open **Family profiles** to add up to eight names and colours. Assign each calendar to one or more of those profiles. Any calendar left unassigned is available under **Unassigned** on the panel. Calendars start in read-only mode.
+In the configurator, open **Family profiles** to add up to eight names and colours. Assign each calendar to one or more of those profiles. The panel shows events from all configured calendars, including unassigned events. Calendars start in read-only mode.
 
-On the panel, tap **Filter**, choose whose events to show, then tap **Done**. Shared events appear once when any of their profiles is selected. Tap **Show all** to restore every profile, or choose **Refresh** to request the current range from Home Assistant.
+Profile colours help identify events. An event assigned to several profiles appears once.
 
 ## Browse events
 
 Use **Today** to return to the current date. The arrows move by one day, week, or month, depending on the view. Automatic opens Schedule on a 10-inch landscape panel, Week on mid-sized landscape panels, and Day on compact panels.
 
-Tap the name of the current view to pick **Day**, **Week**, **Month**, or **Schedule**. Switching views keeps the selected date. In today's Day view, tap **Tomorrow** to go straight to the next day's agenda.
+Tap the name of the current view to pick **Day**, **Week**, **Month**, or **Schedule**. Switching views keeps the selected date. Choose **Refresh** in the same menu to reload the current range. In today's Day view, tap **Tomorrow** to go straight to the next day's agenda.
 
 Swipe up or down in the Day agenda to browse events. All-day events appear above timed events. An arrow before a time means the event started on an earlier date.
 
@@ -38,7 +38,7 @@ On a wide display, the Week grid uses a shared row for multi-day all-day events.
 
 In Month view, tap any date to open its Day agenda, then use **Back** to return to the grid. Compact displays show an event count or dot. Wider displays can show event titles and an overflow count when there is room and all data for that date has loaded.
 
-In Schedule, swipe up or down to browse the hours. The day headings and all-day band stay pinned. Multi-day all-day events span the dates they cover. Timed events that overlap appear side by side in up to three lanes. Tap an event for details, or tap the day heading to reach the full agenda when the grid is crowded or an event is too short to tap comfortably. Family filter chips are visible on wide screens when profiles are configured.
+In Schedule, swipe up or down to browse the hours. The day headings and all-day band stay pinned. Multi-day all-day events span the dates they cover. Timed events that overlap appear side by side in up to three lanes. Tap an event for details, or tap the day heading to reach the full agenda when the grid is crowded or an event is too short to tap comfortably.
 
 Switch between one-hour and half-hour lines to change the scale. The arrows move by the number of days on screen, and **Today** brings the current time into view. A 10-inch landscape screen shows five days by default. Use **Maximum days in Schedule** to fit up to seven days where space allows. Compact screens show one day.
 
@@ -48,7 +48,7 @@ Tap an event to see its local dates and times, assigned profiles, and source cal
 
 If Home Assistant goes offline, the panel can show the last loaded range and its refresh time, including after you close and reopen the same card. A date outside that range shows that it hasn't loaded. The panel keeps one calendar range in memory and clears it when the dashboard configuration changes or the device needs the memory.
 
-If the panel reports a timeout while Home Assistant is connected, check **Allow the device to perform Home Assistant actions** in the ESPHome integration, then use **Refresh** in the calendar’s Filter menu.
+If the panel reports a timeout while Home Assistant is connected, check **Allow the device to perform Home Assistant actions** in the ESPHome integration, then use **Refresh** in the calendar’s view menu.
 
 ## Create and edit Local Calendar events
 
@@ -62,7 +62,7 @@ espcontrol_calendar:
 
 In the configurator, open **Family profiles** and turn on **Allow editing on this panel** for each Local Calendar you want this card to edit. On the panel, tap **+ Event** to create an event. Choose the calendar, enter a title and set the dates using `YYYY-MM-DD`. For an all-day event, the end date is the last day you want included. For a timed event, enter the start and end as 24-hour times, such as `14:30`. Location, notes and repeat are optional.
 
-With version 0.2.0 or later of the EspControl Calendar integration, you can change who an individual event belongs to. In **Add event** or **Edit event**, turn off **Use default profiles** and select the people you want. Leave every name clear to show it under **Unassigned**. Turn **Use default profiles** back on to inherit the calendar’s profiles, or the series’ profiles for an individual occurrence. A profile selection made when creating a repeating event applies to the whole series.
+With version 0.2.0 or later of the EspControl Calendar integration, you can change who an individual event belongs to. In **Add event** or **Edit event**, turn off **Use default profiles** and select the people you want. Leave every name clear to mark the event as **Unassigned**. Turn **Use default profiles** back on to inherit the calendar’s profiles, or the series’ profiles for an individual occurrence. A profile selection made when creating a repeating event applies to the whole series.
 
 Home Assistant stores these overrides separately from the event details. To see the same assignments on another panel, configure the same profile names and enable **Allow editing on this panel** for that Local Calendar there too.
 

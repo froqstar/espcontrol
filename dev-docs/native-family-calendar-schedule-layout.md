@@ -3,8 +3,7 @@
 The 10-inch landscape panel opens **Schedule** when a card uses the **Automatic** start view. Start with five days on the 1280 × 800 display. Its default 30-minute scale keeps several hours visible while giving event labels room. Saved Day, Week, Month, Schedule, and maximum-day choices still apply. Compact screens open **Day** automatically and display fewer columns in Schedule.
 
 ```text
-‹ Dashboard     2–6 December 2026           ‹  Today  ›   Schedule   Filter   + Event
-  Show all       ● Alex       ● Sam       ● School       Unassigned
+‹ Dashboard     2–6 December 2026           ‹  Today  ›   Schedule   + Event
                 Wed 2        Thu 3        Fri 4          Sat 5          Sun 6
 All day         ┌──────────── Family away ────────────┐  ┌ Concert ┐
                 ┌ School ┐                +2 more
@@ -17,7 +16,7 @@ All day         ┌──────────── Family away ────
                          └────────┘
 ```
 
-The date range and navigation sit above a slim row of labelled family filters. A light grid separates the days and times. Rounded event blocks borrow their colour from the configured profile and adapt to EspControl’s light or dark theme. Shared events show a few profile markers within one block. **+ Event** appears for an editable calendar.
+The date range and navigation sit directly above the day headings. A light grid separates the days and times. Rounded event blocks borrow their colour from the configured profile and adapt to EspControl’s light or dark theme. Shared events show a few profile markers within one block. **+ Event** appears for an editable calendar.
 
 ## Timed overlaps
 
@@ -31,12 +30,12 @@ The date range and navigation sit above a slim row of labelled family filters. A
 
 - Pin the date headings and all-day band while the hours scroll. Give wide screens room for two rows of all-day events and compact screens one row. Keep each multi-day event in a consistent row across the visible dates and show its title once.
 - Use local calendar dates with an exclusive end date. An all-day event from Monday through Wednesday ends at Thursday’s boundary. When a span extends outside the visible range, use a continuation marker at the corresponding edge.
-- Route crowded dates to Day through the all-day band or day heading. The Day agenda puts all-day events above timed events and uses the same profile filter. A hidden event is still reachable from the agenda, including when a band row is used by a multi-day span.
-- Give each visible span a single hit target across its drawn width. An empty part of the band can still open that date’s agenda. A profile filter changes the timed grid, all-day band, and overflow together.
+- Route crowded dates to Day through the all-day band or day heading. The Day agenda puts all-day events above timed events. A hidden event is still reachable from the agenda, including when a band row is used by a multi-day span.
+- Give each visible span a single hit target across its drawn width. An empty part of the band can still open that date’s agenda.
 
 ## Native implementation and acceptance
 
-Reuse the existing bounded event snapshot, Schedule lane assignment, and Day agenda. Draw the grid, event cards, and family filters with LVGL primitives and calculate touch targets from the same geometry. Keep the all-day placements in fixed-size arrays and avoid one widget per event or filter. Resolve overlaps before drawing and reuse the resulting layout while scrolling.
+Reuse the existing bounded event snapshot, Schedule lane assignment, and Day agenda. Draw the grid and event cards with LVGL primitives and calculate touch targets from the same geometry. Keep the all-day placements in fixed-size arrays and avoid one widget per event. Resolve overlaps before drawing and reuse the resulting layout while scrolling.
 
 | Fixture | Expected result |
 | --- | --- |
@@ -44,7 +43,7 @@ Reuse the existing bounded event snapshot, Schedule lane assignment, and Day age
 | Four overlaps, repeated titles, and a ten-minute event | The day affordance reaches all events with each event intact. The day count is exact only when the range is complete. |
 | One all-day event, a three-day holiday, and a timed overnight event | A fixed all-day band shows the holiday once across three dates. The overnight event stays in the timed grid. |
 | More all-day events than fit and a span crossing the visible range | The span marks continuation and the busy dates offer an agenda route. The visible bands stay fixed when swiping the hours. |
-| Two shared profiles and an unassigned event | Selecting either shared profile shows the shared event once. The Unassigned chip controls the unassigned event. |
+| Two shared profiles and an unassigned event | The shared event appears once with its profile markers, and the unassigned event is visible alongside it. |
 | 1280 × 800, portrait P4, and 480 × 480 S3 | All controls remain reachable, the effective viewport determines the grid, and the compact display can reach every event through Day. |
 
 The parent requirements set the hardware budget for active heap, opening latency, and touch feedback. Repeat the fixtures with both themes, both UK clock changes, and a real dashboard workload before qualifying a firmware release. [Family Calendar requirements and UI plan](https://github.com/jtenniswood/espcontrol/pull/2555)
