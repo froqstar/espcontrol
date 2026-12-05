@@ -389,6 +389,8 @@ for required in (
         raise SystemExit(f"P4 artwork job safety contract missing: {required}")
 
 jpeg_decoder = (ROOT / "components" / "artwork_image" / "jpeg_image.cpp").read_text(encoding="utf-8")
+if 'CONFIG_IDF_TARGET_ESP32S31' not in jpeg_decoder:
+    raise SystemExit("Hardware JPEG path must cover ESP32-S31 as well as ESP32-P4")
 # Exercise buffer ownership on success and failure instead of requiring a
 # particular spelling of manual cleanup; the decoder now uses scoped ownership.
 subprocess.run(
@@ -396,11 +398,11 @@ subprocess.run(
 )
 
 if 'if (err == ESP_ERR_NOT_SUPPORTED) {' not in jpeg_decoder:
-    raise SystemExit("P4 JPEG unsupported-format fallback must be handled explicitly")
-if 'ESP_LOGD(TAG, "ESP32-P4 JPEG format is not hardware-supported; using software decoder");' not in jpeg_decoder:
-    raise SystemExit("P4 JPEG unsupported-format fallback must be debug-level")
-if 'ESP_LOGW(TAG, "ESP32-P4 JPEG hardware rejected image (error %d); using software decoder", err);' not in jpeg_decoder:
-    raise SystemExit("P4 JPEG unexpected hardware failures must remain warnings")
+    raise SystemExit("Hardware JPEG unsupported-format fallback must be handled explicitly")
+if 'ESP_LOGD(TAG, "JPEG format is not hardware-supported; using software decoder");' not in jpeg_decoder:
+    raise SystemExit("Hardware JPEG unsupported-format fallback must be debug-level")
+if 'ESP_LOGW(TAG, "JPEG hardware rejected image (error %d); using software decoder", err);' not in jpeg_decoder:
+    raise SystemExit("Hardware JPEG unexpected failures must remain warnings")
 
 image_cards = (ROOT / "components" / "espcontrol" / "button_grid_image.h").read_text(encoding="utf-8")
 for required in (

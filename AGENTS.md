@@ -60,6 +60,12 @@
   point for Guition panel timings, touch and backlight pins, and need checking
   against real hardware: the JC8048F550 definition declares big-endian RGB565, but
   the panel latches the framebuffer words little-endian.
+- The IDF hardware JPEG driver (P4 and S31) rejects any image whose
+  `width * height` is not divisible by 8 — for example a 630x470 HA camera
+  snapshot. Those always take the software-decoder fallback; the driver logs
+  `Picture sizes not divisible by 8` before the fallback. Most photos and
+  standard camera resolutions pass, so do not treat a software fallback as a
+  hardware-path failure without checking the image dimensions.
 
 ## Pull requests
 

@@ -772,9 +772,10 @@ inline size_t image_card_estimated_buffer_bytes(int width, int height) {
 
 inline size_t image_card_estimated_pipeline_bytes(int width, int height) {
   size_t frame_bytes = image_card_estimated_buffer_bytes(width, height);
-#if defined(CONFIG_IDF_TARGET_ESP32P4)
-  // Active image, replacement image, P4 JPEG output/scaling workspace and a
-  // conservative compressed-transfer allowance can coexist during refresh.
+#if defined(CONFIG_IDF_TARGET_ESP32P4) || defined(CONFIG_IDF_TARGET_ESP32S31)
+  // Active image, replacement image, hardware JPEG output/scaling workspace
+  // and a conservative compressed-transfer allowance can coexist during
+  // refresh.
   return frame_bytes * 3u + 256u * 1024u;
 #else
   return frame_bytes * 2u +

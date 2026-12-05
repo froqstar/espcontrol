@@ -16,7 +16,8 @@
 
 #include "artwork_image.h"
 #include "image_pipeline_policy.h"
-#if defined(USE_ESP_IDF) && defined(CONFIG_IDF_TARGET_ESP32P4)
+// The ESP32-P4 and ESP32-S31 share the same JPEG decoder and PPA driver APIs.
+#if defined(USE_ESP_IDF) && (defined(CONFIG_IDF_TARGET_ESP32P4) || defined(CONFIG_IDF_TARGET_ESP32S31))
 #include "driver/jpeg_decode.h"
 #include "driver/ppa.h"
 #endif
@@ -34,7 +35,7 @@ static void jpeg_error_exit(j_common_ptr cinfo) {
 static constexpr size_t MAX_JPEG_DOWNLOAD_SIZE = 2 * 1024 * 1024;  // 2 MB
 static constexpr uint32_t JPEG_DECODE_BUDGET_MS = 12;
 
-#if defined(USE_ESP_IDF) && defined(CONFIG_IDF_TARGET_ESP32P4)
+#if defined(USE_ESP_IDF) && (defined(CONFIG_IDF_TARGET_ESP32P4) || defined(CONFIG_IDF_TARGET_ESP32S31))
 static jpeg_decoder_handle_t p4_jpeg_decoder() {
   static jpeg_decoder_handle_t decoder = nullptr;
   static bool attempted = false;
@@ -45,7 +46,7 @@ static jpeg_decoder_handle_t p4_jpeg_decoder() {
     config.timeout_ms = 100;
     esp_err_t err = jpeg_new_decoder_engine(&config, &decoder);
     if (err != ESP_OK) {
-      ESP_LOGW(TAG, "Could not initialize ESP32-P4 JPEG hardware (error %d); using software decoder", err);
+      ESP_LOGW(TAG, "Could not initialize JPEG hardware (error %d); using software decoder", err);
       decoder = nullptr;
     }
   }
@@ -125,7 +126,7 @@ static bool p4_scale_rgb565(const uint8_t *source, uint32_t source_stride_pixels
       source_width, source_height, target_width, target_height,
       PPA_SCALE_FRACTIONAL_STEPS, PPA_MAX_SCALE_UNITS);
   if (!plan.valid) {
-    ESP_LOGW(TAG, "ESP32-P4 PPA could not represent exact cover scale; using CPU scaling");
+    ESP_LOGW(TAG, "PPA could not represent exact cover scale; using CPU scaling");
     return false;
   }
   memset(scaled, 0, target_size);
@@ -152,7 +153,7 @@ static bool p4_scale_rgb565(const uint8_t *source, uint32_t source_stride_pixels
   config.mode = PPA_TRANS_MODE_BLOCKING;
   esp_err_t err = ppa_do_scale_rotate_mirror(client, &config);
   if (err != ESP_OK) {
-    ESP_LOGW(TAG, "ESP32-P4 PPA scaling failed (error %d); using CPU scaling", err);
+    ESP_LOGW(TAG, "PPA scaling failed (error %d); using CPU scaling", err);
     return false;
   }
   return true;
@@ -185,11 +186,11 @@ int HOT JpegDecoder::decode(uint8_t *buffer, size_t size) {
     ESP_LOGV(TAG, "Download not complete. Size: %zu/%zu", size, this->download_size_);
     return 0;
   }
-#if defined(USE_ESP_IDF) && defined(CONFIG_IDF_TARGET_ESP32P4)
+#if defined(USE_ESP_IDF) && (defined(CONFIG_IDF_TARGET_ESP32P4) || defined(CONFIG_IDF_TARGET_ESP32S31))
   if (!this->decode_started_ && this->image_->hardware_acceleration_enabled()) {
     int hardware_result = this->decode_hardware_(buffer, size);
     if (hardware_result != 0) return hardware_result;
-    ESP_LOGD(TAG, "Using software JPEG fallback on ESP32-P4");
+    ESP_LOGD(TAG, "Hardware JPEG declined; using software decoder");
   }
 #endif
   if (!this->decode_started_) {
@@ -201,7 +202,7 @@ int HOT JpegDecoder::decode(uint8_t *buffer, size_t size) {
   return this->decode_scanlines_();
 }
 
-#if defined(USE_ESP_IDF) && defined(CONFIG_IDF_TARGET_ESP32P4)
+#if defined(USE_ESP_IDF) && (defined(CONFIG_IDF_TARGET_ESP32P4) || defined(CONFIG_IDF_TARGET_ESP32S31))
 int JpegDecoder::decode_hardware_(uint8_t *buffer, size_t size) {
   if (!p4_jpeg_hardware_target_supported(
         this->image_->image_type() == image::ImageType::IMAGE_TYPE_RGB565)) {
@@ -218,11 +219,26 @@ int JpegDecoder::decode_hardware_(uint8_t *buffer, size_t size) {
     return 0;
   }
 
-  // The ESP32-P4 decoder reports an output surface aligned to 16 pixels in
-  // both dimensions, independently of the JPEG's chroma sampling mode.
-  uint32_t padded_width = align_up(info.width, 16);
-  uint32_t padded_height = align_up(info.height, 16);
-  const uint64_t requested_output_size = uint64_t{padded_width} * padded_height * 2;
+  // The decoder rounds each dimension up to its MCU block (8x8 for 4:4:4,
+  // 16x8 for 4:2:2, 16x16 for 4:2:0) and writes exactly that padded surface.
+  // Mirror the rounding so the workspace and row stride match the driver; a
+  // reported output size that disagrees falls back to the software decoder.
+  uint32_t mcux = 8, mcuy = 8;
+  if (info.sample_method == JPEG_DOWN_SAMPLING_YUV422) {
+    mcux = 16;
+  } else if (info.sample_method == JPEG_DOWN_SAMPLING_YUV420) {
+    mcux = 16;
+    mcuy = 16;
+  }
+  const uint32_t process_width = (info.width + mcux - 1) / mcux * mcux;
+  const uint32_t process_height = (info.height + mcuy - 1) / mcuy * mcuy;
+  const uint64_t requested_output_size = uint64_t{process_width} * process_height * 2;
+  // Allocate the 16-pixel-padded surface regardless of sampling: the driver
+  // requires cache-line-aligned buffers, and the padded allocation always
+  // covers the MCU-rounded output.
+  const uint64_t padded_width = align_up(info.width, 16);
+  const uint64_t padded_height = align_up(info.height, 16);
+  const uint64_t padded_output_size = padded_width * padded_height * 2;
   const int target_width = this->image_->get_fixed_width();
   const int target_height = this->image_->get_fixed_height();
   const bool fixed_target = target_width > 0 && target_height > 0;
@@ -237,12 +253,12 @@ int JpegDecoder::decode_hardware_(uint8_t *buffer, size_t size) {
   // new display frame before committing to a full-resolution hardware decode.
   const uint64_t display_bytes = target_pixels * (this->image_->get_bpp() / 8);
   const uint64_t scaled_bytes = scale_cover ? (target_pixels * 2 + 63) / 64 * 64 : 0;
-  const uint64_t required = size + requested_output_size + scaled_bytes + display_bytes +
+  const uint64_t required = size + padded_output_size + scaled_bytes + display_bytes +
                             IMAGE_PIPELINE_PSRAM_HEADROOM_BYTES;
   multi_heap_info_t psram{};
   heap_caps_get_info(&psram, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
   if (required > psram.total_free_bytes ||
-      std::max({uint64_t{size}, requested_output_size, scaled_bytes, display_bytes}) > psram.largest_free_block) {
+      std::max({uint64_t{size}, padded_output_size, scaled_bytes, display_bytes}) > psram.largest_free_block) {
     ESP_LOGD(TAG, "Using software JPEG for %ux%u source and %dx%d target under PSRAM pressure",
              static_cast<unsigned>(info.width), static_cast<unsigned>(info.height), target_width, target_height);
     return 0;
@@ -251,9 +267,9 @@ int JpegDecoder::decode_hardware_(uint8_t *buffer, size_t size) {
   P4JpegWorkspace workspace;
   if (!p4_ensure_jpeg_buffer(workspace.input, workspace.input_capacity, size,
                              JPEG_DEC_ALLOC_INPUT_BUFFER) ||
-      !p4_ensure_jpeg_buffer(workspace.output, workspace.output_capacity, requested_output_size,
-                             JPEG_DEC_ALLOC_OUTPUT_BUFFER)) {
-    ESP_LOGW(TAG, "ESP32-P4 JPEG workspace allocation failed; using software decoder");
+      !p4_ensure_jpeg_buffer(workspace.output, workspace.output_capacity,
+                             static_cast<size_t>(padded_output_size), JPEG_DEC_ALLOC_OUTPUT_BUFFER)) {
+    ESP_LOGW(TAG, "JPEG hardware workspace allocation failed; using software decoder");
     return 0;
   }
   memcpy(workspace.input, buffer, size);
@@ -271,18 +287,21 @@ int JpegDecoder::decode_hardware_(uint8_t *buffer, size_t size) {
   uint32_t started_at = millis();
   esp_err_t err = jpeg_decoder_process(decoder, &decode_config, workspace.input, size,
                                        workspace.output, workspace.output_capacity, &output_size);
-  if (err != ESP_OK || output_size < requested_output_size) {
-    if (err == ESP_ERR_NOT_SUPPORTED) {
-      ESP_LOGD(TAG, "ESP32-P4 JPEG format is not hardware-supported; using software decoder");
-    } else {
-      ESP_LOGW(TAG, "ESP32-P4 JPEG hardware rejected image (error %d); using software decoder", err);
-    }
+  if (err == ESP_ERR_NOT_SUPPORTED) {
+    ESP_LOGD(TAG, "JPEG format is not hardware-supported; using software decoder");
+    return 0;
+  }
+  // The driver reports the exact MCU-rounded surface it wrote. Anything else
+  // means its output layout differs from the rounding assumed above, so keep
+  // the software decoder instead of misreading the stride.
+  if (err != ESP_OK || output_size != requested_output_size) {
+    ESP_LOGW(TAG, "JPEG hardware rejected image (error %d); using software decoder", err);
     return 0;
   }
 
   bool ppa_scaled = false;
   if (scale_cover) {
-    ppa_scaled = p4_scale_rgb565(workspace.output, padded_width, info.width, info.height,
+    ppa_scaled = p4_scale_rgb565(workspace.output, process_width, info.width, info.height,
                                  target_width, target_height, workspace.scaled,
                                  workspace.scaled_capacity);
   }
@@ -297,14 +316,14 @@ int JpegDecoder::decode_hardware_(uint8_t *buffer, size_t size) {
       return DECODE_ERROR_OUT_OF_MEMORY;
     }
     this->draw_rgb565_frame(info.width, info.height,
-                            static_cast<size_t>(padded_width) * 2, workspace.output);
+                            static_cast<size_t>(process_width) * 2, workspace.output);
   }
 
   if (this->has_failed()) {
     return DECODE_ERROR_OUT_OF_MEMORY;
   }
   this->decoded_bytes_ = size;
-  ESP_LOGI(TAG, "ESP32-P4 hardware JPEG decoded %lux%lu in %lu ms (PPA scale: %s)",
+  ESP_LOGI(TAG, "Hardware JPEG decoded %lux%lu in %lu ms (PPA scale: %s)",
            static_cast<unsigned long>(info.width), static_cast<unsigned long>(info.height),
            static_cast<unsigned long>(millis() - started_at),
            ppa_scaled ? "yes" : "no");
