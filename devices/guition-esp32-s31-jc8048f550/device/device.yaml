@@ -213,6 +213,10 @@ api:
 
 wifi:
   use_psram: true
+  # Cap transmit power at 18 dBm instead of the module maximum: a reduced
+  # level keeps the PA out of its distortion region and is also used for PHY
+  # calibration (CONFIG_ESP_PHY_MAX_WIFI_TX_POWER).
+  output_power: 18.0
 
 # ---------------------------------------------------------------------------
 # Backlight (LEDC PWM output + monochromatic light entity)
