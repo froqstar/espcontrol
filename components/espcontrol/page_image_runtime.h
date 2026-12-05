@@ -19,6 +19,7 @@ struct PageImageOptions {
 };
 struct PageImageSnapshot {
   bool ready{false}, pending{false}, failed{false}, cached{false}, resource_failure{false};
+  bool animated{false};
   uint64_t asset{0};
 };
 
@@ -47,6 +48,8 @@ class PageImageRequests {
   // Read only while delivering the current stamped completion. A local
   // allocation refusal does not imply that the image source became invalid.
   virtual bool resource_failure(size_t) const { return false; }
+  // Classification of the surface delivered by a successful completion.
+  virtual bool image_is_animated(size_t) const { return false; }
   // Retire the token before calling cancel: cancellation may deliver a result.
   virtual void cancel(size_t slot) = 0;
   // The caller has detached the old LVGL source. Defer surface cleanup until
@@ -135,6 +138,17 @@ class PageImageRuntime final : public PageImageFrames {
     return Slots;
   }
 
+  // A tap can claim the same background transfer before it has finished.
+  // Keep its request ID so late completions still go through the normal fence.
+  bool claim_preload(size_t slot, Token previous, Token opening) {
+    if (!bound_to(slot, previous) || !origin_.valid(opening) || !origin_.connected() ||
+        slots_[slot].connection != origin_.connection_generation()) return false;
+    auto& s = slots_[slot];
+    if (!s.state.pending && !s.state.ready) return false;
+    ++s.change;
+    s.binding = opening;
+    return true;
+  }
   bool bind(size_t slot, Token binding) {
     if (!observing_ || stopping_ || retiring_ || slot >= Slots || !origin_.valid(binding) ||
         !Identity::eligible(binding))
@@ -181,7 +195,7 @@ class PageImageRuntime final : public PageImageFrames {
       s.release = true;
     }
     s.state = retain_completed && previous.ready
-                  ? PageImageSnapshot{true, false, false, previous.cached, false, previous.asset}
+                  ? PageImageSnapshot{true, false, false, previous.cached, false, previous.animated, previous.asset}
                   : PageImageSnapshot{};
     ++revision_;
     requests_.cancel(slot);
@@ -280,7 +294,8 @@ class PageImageRuntime final : public PageImageFrames {
     const uint64_t request = next_request_++;
     s.request = request;
     const bool retain = options.retain_completed && completed.ready;
-    s.state = {retain, true, false, retain && completed.cached, false, retain ? completed.asset : 0};
+    s.state = {retain, true, false, retain && completed.cached, false, retain && completed.animated,
+               retain ? completed.asset : 0};
     ++revision_;
     const bool accepted = requests_.start(slot, request, url, options, this, receive);
     if (s.request != request || !current(slot, binding)) return false;
@@ -383,7 +398,8 @@ class PageImageRuntime final : public PageImageFrames {
     auto& s = self.slots_[slot];
     if (request == 0 || request != s.request || !s.state.pending || !self.current(slot, s.binding)) return;
     s.state = {success || s.state.ready, false, !success, success ? cached : s.state.cached,
-               !success && self.requests_.resource_failure(slot), success ? request : s.state.asset};
+               !success && self.requests_.resource_failure(slot),
+               success ? self.requests_.image_is_animated(slot) : s.state.animated, success ? request : s.state.asset};
     ++self.revision_;
   }
   PageImageRequests& requests_;

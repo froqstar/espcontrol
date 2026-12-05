@@ -549,7 +549,7 @@
               "clock_font_size": "\"140\""
             },
             "backlightPwmFrequency": {
-              "wifi": "1000Hz",
+              "wifi": "20000Hz",
               "ethernet": "20000Hz"
             }
           }
@@ -589,7 +589,7 @@
         "firmware": {
           "package": {
             "backlightPwmFrequency": {
-              "wifi": "1000Hz",
+              "wifi": "20000Hz",
               "ethernet": "20000Hz"
             }
           }
@@ -1531,7 +1531,7 @@
         "firmware": {
           "package": {
             "backlightPwmFrequency": {
-              "wifi": "1000Hz",
+              "wifi": "20000Hz",
               "ethernet": "20000Hz"
             }
           }

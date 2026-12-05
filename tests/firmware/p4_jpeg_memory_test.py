@@ -16,21 +16,26 @@ source = r'''
 #include <algorithm>
 #include <cassert>
 #include <cstdint>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <unordered_map>
 #include "image_pipeline_policy.h"
 static std::unordered_map<void *, size_t> live;
+static size_t live_bytes = 0, peak_bytes = 0;
 static int allocation_count = 0, fail_allocation = 0;
 static void *tracked_alloc(size_t size) {
   if (++allocation_count == fail_allocation) return nullptr;
   void *ptr = std::malloc(size);
   assert(ptr);
   live[ptr] = size;
+  live_bytes += size;
+  peak_bytes = std::max(peak_bytes, live_bytes);
   return ptr;
 }
 static void tracked_free(void *ptr) {
   if (!ptr) return;
+  live_bytes -= live.at(ptr);
   assert(live.erase(ptr) == 1);
   std::free(ptr);
 }
@@ -45,14 +50,12 @@ using jpeg_dec_buffer_alloc_direction_t = int;
 constexpr int ESP_OK = 0, ESP_ERR_NOT_SUPPORTED = 1, ESP_ERR_INVALID_ARG = 2;
 constexpr int JPEG_DEC_ALLOC_INPUT_BUFFER = 0, JPEG_DEC_ALLOC_OUTPUT_BUFFER = 1;
 constexpr int JPEG_DOWN_SAMPLING_GRAY = 1, JPEG_DECODE_OUT_FORMAT_RGB565 = 0;
-constexpr int JPEG_DOWN_SAMPLING_YUV422 = 2, JPEG_DOWN_SAMPLING_YUV420 = 3;
 constexpr int JPEG_DEC_RGB_ELEMENT_ORDER_RGB = 0, JPEG_DEC_RGB_ELEMENT_ORDER_BGR = 1;
 constexpr int JPEG_YUV_RGB_CONV_STD_BT601 = 0, DECODE_ERROR_OUT_OF_MEMORY = -3;
 struct jpeg_decode_memory_alloc_cfg_t { int buffer_direction; };
 struct jpeg_decode_picture_info_t { uint32_t width, height; int sample_method; };
 struct jpeg_decode_cfg_t { int output_format, rgb_order, conv_std; };
 static uint32_t source_size = 64;
-static int source_sample = 0;  // Mirrors the driver's sampling report.
 static bool corrupt_output = false;
 static bool driver_available = true, valid_header = true, scaling_succeeds = true;
 static int driver_error = ESP_OK;
@@ -64,6 +67,12 @@ struct multi_heap_info_t { size_t total_free_bytes, largest_free_block; };
 static multi_heap_info_t available{32 << 20, 32 << 20};
 constexpr int MALLOC_CAP_SPIRAM = 1, MALLOC_CAP_8BIT = 2;
 static void heap_caps_get_info(multi_heap_info_t *info, int) { *info = available; }
+constexpr int JPEG_DOWN_SAMPLING_YUV444 = 2, JPEG_DOWN_SAMPLING_YUV422 = 3, JPEG_DOWN_SAMPLING_YUV420 = 4;
+#include "p4_jpeg_layout.h"
+namespace p4 = esphome::artwork_image::p4;
+static uint32_t source_height = 0;
+static int sampling = JPEG_DOWN_SAMPLING_YUV420;
+static uint32_t driver_bytes = 0;
 static uint32_t align_up(uint32_t n, uint32_t alignment) {
   return (n + alignment - 1) / alignment * alignment;
 }
@@ -74,7 +83,7 @@ static void *jpeg_alloc_decoder_mem(size_t size, jpeg_decode_memory_alloc_cfg_t 
   return p;
 }
 static int jpeg_decoder_get_info(uint8_t *, size_t, jpeg_decode_picture_info_t *info) {
-  *info = {source_size, source_size, source_sample};
+  *info = {source_size, source_height ? source_height : source_size, sampling};
   return valid_header ? ESP_OK : ESP_ERR_NOT_SUPPORTED;
 }
 // Emulate the IDF driver: it rounds each dimension up to its MCU block
@@ -82,20 +91,21 @@ static int jpeg_decoder_get_info(uint8_t *, size_t, jpeg_decode_picture_info_t *
 // surface, refusing buffers too small for it.
 static uint64_t driver_surface_bytes() {
   uint32_t mcux = 8, mcuy = 8;
-  if (source_sample == JPEG_DOWN_SAMPLING_YUV422) {
+  if (sampling == JPEG_DOWN_SAMPLING_YUV422) {
     mcux = 16;
-  } else if (source_sample == JPEG_DOWN_SAMPLING_YUV420) {
+  } else if (sampling == JPEG_DOWN_SAMPLING_YUV420) {
     mcux = 16;
     mcuy = 16;
   }
   uint64_t w = ((uint64_t)source_size + mcux - 1) / mcux * mcux;
-  uint64_t h = ((uint64_t)source_size + mcuy - 1) / mcuy * mcuy;
+  uint64_t h = ((uint64_t)source_height ? source_height : source_size);
+  h = ((uint64_t)h + mcuy - 1) / mcuy * mcuy;
   return w * h * 2;
 }
 static int jpeg_decoder_process(jpeg_decoder_handle_t, jpeg_decode_cfg_t *, uint8_t *,
                                 size_t, uint8_t *, size_t capacity, uint32_t *written) {
   if (driver_error != ESP_OK) return driver_error;
-  uint64_t actual = driver_surface_bytes();
+  uint64_t actual = driver_bytes ? driver_bytes : driver_surface_bytes();
   if (corrupt_output) actual += 2;
   if (actual > capacity) return ESP_ERR_INVALID_ARG;
   *written = static_cast<uint32_t>(actual);
@@ -121,7 +131,12 @@ struct JpegDecoder {
   size_t decoded_bytes_ = 0;
   bool size_succeeds = true, draw_fails = false, drew_frame = false;
   size_t drew_stride = 0;
-  bool set_size(int, int) { return size_succeeds; }
+  void *destination = nullptr;
+  bool set_size(int, int) {
+    if (!size_succeeds) return false;
+    destination = tracked_alloc(image_->target_side * image_->target_side * 2);
+    return destination != nullptr;
+  }
   bool has_failed() const { return draw_fails; }
   void draw_rgb565_frame(int, int, size_t stride, const uint8_t *data) {
     assert(live.count(const_cast<uint8_t *>(data)) == 1);
@@ -130,8 +145,9 @@ struct JpegDecoder {
   }
   int decode_hardware_(uint8_t *, size_t);
 };
-static bool p4_scale_rgb565(const uint8_t *, uint32_t, uint32_t, uint32_t,
+static bool p4_scale_rgb565(const uint8_t *source, uint32_t, uint32_t, uint32_t,
                            uint32_t w, uint32_t h, uint8_t *&scaled, size_t &capacity) {
+  assert(live.count(const_cast<uint8_t *>(source)) == 1);
   capacity = w * h * 2;
   scaled = static_cast<uint8_t *>(tracked_alloc(capacity));
   return scaled && scaling_succeeds;
@@ -146,6 +162,8 @@ int main() {
   JpegDecoder decoder{&image};
   auto run = [&](int expected) {
     assert(decoder.decode_hardware_(compressed, sizeof(compressed)) == expected);
+    tracked_free(decoder.destination);
+    decoder.destination = nullptr;
     assert(live.empty());  // Success, fallback and error must all return scratch.
   };
   // With the same original and free heap, a tile can fit the hardware
@@ -180,6 +198,19 @@ int main() {
     run(sizeof(compressed));
     assert(decoder.drew_frame && decoder.decoded_bytes_ == sizeof(compressed));
   }
+  // IDF reports 360 rows for 4:2:2 and 4:4:4, and 368 for 4:2:0.
+  source_size = 640;
+  source_height = 360;
+  for (auto mode : {JPEG_DOWN_SAMPLING_YUV422, JPEG_DOWN_SAMPLING_YUV444, JPEG_DOWN_SAMPLING_YUV420}) {
+    sampling = mode;
+    driver_bytes = 640 * (mode == JPEG_DOWN_SAMPLING_YUV420 ? 368 : 360) * 2;
+    run(sizeof(compressed));
+    --driver_bytes;
+    run(0);
+  }
+  assert(p4::jpeg_layout({321, 180, JPEG_DOWN_SAMPLING_YUV444}).stride == 328);
+  assert(p4::jpeg_layout({321, 180, JPEG_DOWN_SAMPLING_YUV422}).stride == 336);
+  driver_bytes = 0;
   // Fail input, output and scaling allocation. Scaling can fall back to CPU.
   image.mode = ImageResizeMode::COVER;
   for (int nth = 1; nth <= 3; ++nth) {
@@ -216,33 +247,61 @@ int main() {
   image.rgb565 = true;
   image.mode = ImageResizeMode::FIT;
   image.target_side = 32;
+  source_height = 0;
   source_size = 60;
-  source_sample = JPEG_DOWN_SAMPLING_YUV420;  // 16x16 MCU -> 64x64 surface.
+  sampling = JPEG_DOWN_SAMPLING_YUV420;  // 16x16 MCU -> 64x64 surface.
   decoder.drew_frame = false;
   run(sizeof(compressed));
   assert(decoder.drew_frame && decoder.drew_stride == 64 * 2);
-  source_sample = JPEG_DOWN_SAMPLING_YUV422;  // 16x8 MCU -> 64x56 surface.
+  sampling = JPEG_DOWN_SAMPLING_YUV422;  // 16x8 MCU -> 64x56 surface.
   source_size = 52;
   decoder.drew_frame = false;
   run(sizeof(compressed));
   assert(decoder.drew_frame && decoder.drew_stride == 64 * 2);
-  source_sample = 0;  // 4:4:4 -> 8x8 MCU -> 56x56 surface.
+  sampling = JPEG_DOWN_SAMPLING_YUV444;  // 8x8 MCU -> 56x56 surface.
   decoder.drew_frame = false;
   run(sizeof(compressed));
   assert(decoder.drew_frame && decoder.drew_stride == 56 * 2);
   corrupt_output = true;
   run(0);
   corrupt_output = false;
-  source_sample = JPEG_DOWN_SAMPLING_GRAY;
+  sampling = JPEG_DOWN_SAMPLING_GRAY;
   run(0);
-  source_sample = 0;
+  sampling = JPEG_DOWN_SAMPLING_YUV444;
+
+  // Model a 10-inch display with a 256 KiB hardware input copy and a
+  // 1600-square RGB565 source. At peak, only the source and one 800-square
+  // surface should overlap. The downloaded JPEG and current display frame
+  // are owned by the caller and excluded from both sides of the comparison.
+  static uint8_t large_jpeg[256 * 1024]{};
+  image.rgb565 = true;
+  image.target_side = 800;
+  source_size = 1600;
+  const size_t source_bytes = source_size * source_size * 2;
+  const size_t target_bytes = image.target_side * image.target_side * 2;
+  auto check_peak = [&](ImageResizeMode mode, bool scale_ok, const char *label) {
+    image.mode = mode;
+    scaling_succeeds = scale_ok;
+    peak_bytes = 0;
+    assert(decoder.decode_hardware_(large_jpeg, sizeof(large_jpeg)) == sizeof(large_jpeg));
+    tracked_free(decoder.destination);
+    decoder.destination = nullptr;
+    assert(live.empty());
+    std::printf("%s peak: %zu bytes\n", label, peak_bytes);
+    assert(peak_bytes <= source_bytes + target_bytes);
+  };
+  check_peak(ImageResizeMode::COVER, true, "P4 hardware scale");
+  check_peak(ImageResizeMode::COVER, false, "P4 scale fallback");
+  check_peak(ImageResizeMode::FIT, true, "P4 fit");
 }
 '''
 
 with tempfile.TemporaryDirectory() as tmp:
     cpp, binary = Path(tmp) / "test.cpp", Path(tmp) / "test"
+    (Path(tmp) / "driver").mkdir()
+    (Path(tmp) / "driver/jpeg_decode.h").touch()
     cpp.write_text(source)
-    subprocess.run([sys.argv[1] if len(sys.argv) > 1 else "c++", "-std=c++17",
+    subprocess.run([sys.argv[1] if len(sys.argv) > 1 else "c++", "-std=c++17", "-I", tmp, "-I", str(root / "components/artwork_image"),
                     "-Wall", "-Wextra", "-Werror", "-Wno-unused-variable",
-                    "-I" + str(root / "components/artwork_image"), str(cpp), "-o", str(binary)], check=True)
+                    str(cpp), "-o", str(binary)], check=True)
     subprocess.run([str(binary)], check=True)

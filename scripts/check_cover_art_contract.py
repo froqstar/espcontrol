@@ -401,7 +401,7 @@ if 'if (err == ESP_ERR_NOT_SUPPORTED) {' not in jpeg_decoder:
     raise SystemExit("Hardware JPEG unsupported-format fallback must be handled explicitly")
 if 'ESP_LOGD(TAG, "JPEG format is not hardware-supported; using software decoder");' not in jpeg_decoder:
     raise SystemExit("Hardware JPEG unsupported-format fallback must be debug-level")
-if 'ESP_LOGW(TAG, "JPEG hardware rejected image (error %d); using software decoder", err);' not in jpeg_decoder:
+if 'ESP_LOGW(TAG, "JPEG hardware decode error=%d output=%u expected=%zu; using software decoder",' not in jpeg_decoder:
     raise SystemExit("Hardware JPEG unexpected failures must remain warnings")
 
 image_cards = (ROOT / "components" / "espcontrol" / "button_grid_image.h").read_text(encoding="utf-8")
